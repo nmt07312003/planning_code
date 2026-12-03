@@ -1,0 +1,425 @@
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Check, CalendarCheck, RotateCcw, Plus, Trash2 } from "lucide-react";
+import type { Journey30Entry, User } from "@open-sunsama/types";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
+import {
+  Button,
+  Input,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui";
+import { Sticker } from "@/components/stickers";
+import { DEFAULT_PREFERENCES } from "@/lib/themes";
+import { calendarDay, shiftDay } from "@/lib/planning-streak";
+import {
+  journeyDays,
+  toggleJourneyDay,
+  getJourneys30,
+  updateJourney30,
+  editJourney30,
+} from "@/lib/journey30";
+import { cn } from "@/lib/utils";
+
+export function Journey30Card() {
+  const { user, updateUser } = useAuth();
+  const client = useQueryClient();
+  const zone =
+    user?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const [today, setToday] = useState(() => calendarDay(new Date(), zone));
+  const [title, setTitle] = useState("Hành trình của mình");
+  const [editing, setEditing] = useState<Journey30Entry | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDate, setEditDate] = useState("");
+  const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const journeys = getJourneys30(user?.preferences);
+  const journey =
+    selectedId === "new"
+      ? undefined
+      : (journeys.find((item) => item.id === selectedId) ?? journeys[0]);
+  useEffect(() => {
+    const refresh = () => setToday(calendarDay(new Date(), zone));
+    refresh();
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [zone]);
+
+  async function save(
+    transform: (current: Journey30Entry[]) => Journey30Entry[]
+  ) {
+    if (busy.current) return false;
+    busy.current = true;
+    setSaving(true);
+    try {
+      const latest = client.getQueryData<User>(["auth", "me"]) ?? user;
+      const preferences = { ...DEFAULT_PREFERENCES, ...latest?.preferences };
+      const next = transform(getJourneys30(preferences));
+      if (next.length > 30)
+        throw new Error(
+          "Tối đa 30 hành trình. Bạn hãy xóa bớt trước khi tạo thêm nhé."
+        );
+      const { journey30: _legacy, ...otherPreferences } = preferences;
+      await updateUser({
+        preferences: { ...otherPreferences, journeys30: next },
+      });
+      return true;
+    } catch {
+      toast({
+        variant: "destructive",
+        title: "Chưa lưu được check-in",
+        description: "Bạn thử lại nhé. Dấu check cũ vẫn được giữ.",
+      });
+      return false;
+    } finally {
+      busy.current = false;
+      setSaving(false);
+    }
+  }
+  const days = journey ? journeyDays(journey, today) : [];
+  const count = days.filter((day) => day.checked).length;
+  const prettyDate = (date: string) => date.split("-").reverse().join("/");
+  const changeJourney = (
+    transform: (current: Journey30Entry) => Journey30Entry
+  ) =>
+    journey
+      ? save((items) => updateJourney30(items, journey.id, transform))
+      : Promise.resolve(false);
+  const start = async () => {
+    const item: Journey30Entry = {
+      id: crypto.randomUUID(),
+      title: title.trim() || "Hành trình của mình",
+      startDate: calendarDay(new Date(), zone),
+      checkedDates: [],
+    };
+    if (await save((items) => [...items, item])) setSelectedId(item.id);
+  };
+
+  return (
+    <section
+      className="mt-6 rounded-2xl border border-border/60 bg-card bg-gradient-to-br from-pastel-violet/30 to-transparent p-5"
+      aria-label="Hành trình 30 ngày"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <CalendarCheck className="h-5 w-5 text-primary" />
+            Hành trình 30 ngày
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Một chút đều đặn mỗi ngày. Bạn tự check, độc lập với công việc và
+            Giữ chuỗi.
+          </p>
+        </div>
+        <Sticker name="cap" size={42} tilt={8} />
+      </div>
+      <div
+        className="mt-4 flex flex-wrap items-center gap-2"
+        aria-label="Chọn hành trình"
+      >
+        {journeys.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={journey?.id === item.id}
+            disabled={saving}
+            className={cn(
+              "max-w-full break-words rounded-lg border px-3 py-2 text-sm",
+              journey?.id === item.id
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border hover:bg-accent"
+            )}
+            onClick={() => setSelectedId(item.id)}
+          >
+            {item.title}
+          </button>
+        ))}
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={saving || journeys.length >= 30}
+          onClick={() => {
+            setTitle("");
+            setSelectedId("new");
+          }}
+        >
+          <Plus className="mr-1.5 h-4 w-4" />
+          Thêm hành trình
+        </Button>
+      </div>
+      {journeys.length >= 30 && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Đã đủ 30 hành trình. Xóa bớt để thêm hành trình mới.
+        </p>
+      )}
+      {journey ? (
+        <>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold break-words">{journey.title}</h3>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={saving}
+              onClick={() => {
+                setEditing(journey);
+                setEditTitle(journey.title);
+                setEditDate(journey.startDate);
+              }}
+            >
+              Sửa hành trình
+            </Button>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {prettyDate(journey.startDate)} –{" "}
+            {prettyDate(shiftDay(journey.startDate, 29))}
+          </p>
+          <div className="mt-3 flex items-baseline gap-2">
+            <strong className="text-2xl text-primary">{count}/30 ngày</strong>
+            <span className="text-xs text-muted-foreground">
+              {count === 30
+                ? "Đủ 30 dấu check rồi, giỏi quá!"
+                : "Mỗi dấu check là một lần bạn dành thời gian cho mình."}
+            </span>
+          </div>
+          <div
+            className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
+            role="progressbar"
+            aria-label="Tiến độ hành trình"
+            aria-valuemin={0}
+            aria-valuemax={30}
+            aria-valuenow={count}
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width]"
+              style={{ width: `${(count / 30) * 100}%` }}
+            />
+          </div>
+          <div className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-10">
+            {days.map((day) => (
+              <button
+                key={day.date}
+                type="button"
+                disabled={day.future || saving}
+                aria-pressed={day.checked}
+                aria-label={`Ngày ${day.number}, ${prettyDate(day.date)}${day.today ? ", hôm nay" : ""}${day.checked ? ", đã check" : ""}`}
+                title={`${prettyDate(day.date)} · ${day.future ? "Chưa đến ngày" : day.checked ? "Bấm để bỏ check" : "Bấm để check"}`}
+                onClick={() =>
+                  void changeJourney((current) => ({
+                    ...current,
+                    ...toggleJourneyDay(
+                      current,
+                      day.date,
+                      calendarDay(new Date(), zone)
+                    ),
+                  }))
+                }
+                className={cn(
+                  "flex min-h-12 items-center justify-center gap-1 rounded-xl border text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default",
+                  day.checked
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border/60 bg-pastel-violet/50 hover:bg-pastel-violet",
+                  day.future && "opacity-40",
+                  day.today &&
+                    "ring-2 ring-primary/40 ring-offset-2 ring-offset-card"
+                )}
+              >
+                {day.checked && <Check className="h-3.5 w-3.5" />}
+                {day.number}
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground" aria-live="polite">
+              {saving
+                ? "Đang lưu…"
+                : "Viền sáng là hôm nay. Có thể check bù ngày đã qua hoặc bấm lại để bỏ check; ngày tương lai chưa mở."}
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={saving}
+              aria-label={`Xóa hành trình ${journey.title}`}
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+              onClick={async () => {
+                if (
+                  window.confirm(
+                    `Xóa “${journey.title}” và dấu check của hành trình này? Các hành trình khác vẫn được giữ.`
+                  )
+                ) {
+                  if (
+                    await save((items) =>
+                      items.filter((item) => item.id !== journey.id)
+                    )
+                  )
+                    setSelectedId(null);
+                }
+              }}
+            >
+              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+              Xóa hành trình
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={saving}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Bắt đầu hành trình mới từ hôm nay? 30 dấu check của hành trình hiện tại sẽ được làm mới."
+                  )
+                ) {
+                  void changeJourney((current) => ({
+                    ...current,
+                    startDate: calendarDay(new Date(), zone),
+                    checkedDates: [],
+                  }));
+                }
+              }}
+            >
+              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+              Bắt đầu lại
+            </Button>
+          </div>
+        </>
+      ) : (
+        <div className="mt-5">
+          <label
+            htmlFor="journey-title"
+            className="mb-2 block text-sm font-medium"
+          >
+            Tên hành trình
+          </label>
+          <Input
+            id="journey-title"
+            value={title}
+            maxLength={100}
+            onChange={(e) => setTitle(e.target.value)}
+            className="max-w-sm"
+          />
+          <div
+            className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-10"
+            aria-hidden="true"
+          >
+            {Array.from({ length: 30 }, (_, i) => (
+              <span
+                key={i}
+                className="flex min-h-12 items-center justify-center rounded-xl bg-pastel-violet/50 text-sm text-muted-foreground"
+              >
+                {i + 1}
+              </span>
+            ))}
+          </div>
+          <Button
+            className="mt-4"
+            disabled={saving || !title.trim()}
+            onClick={start}
+          >
+            {saving ? "Đang lưu…" : "Bắt đầu hành trình"}
+          </Button>
+          {journeys.length > 0 && (
+            <Button
+              variant="ghost"
+              className="ml-2 mt-4"
+              disabled={saving}
+              onClick={() => setSelectedId(null)}
+            >
+              Hủy
+            </Button>
+          )}
+          <p className="mt-2 text-xs text-muted-foreground">
+            Bắt đầu từ hôm nay; không tự đánh dấu khi bạn mở ứng dụng.
+          </p>
+        </div>
+      )}
+      <Dialog
+        open={!!editing}
+        onOpenChange={(open) => {
+          if (!open && !saving) setEditing(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md sm:rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>Sửa hành trình</DialogTitle>
+            <DialogDescription>
+              Đổi tên hoặc ngày bắt đầu. Dấu check còn nằm trong 30 ngày sẽ được
+              giữ.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="space-y-4"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (!editing || !editTitle.trim() || !editDate || saving) return;
+              const next = editJourney30(editing, editTitle, editDate);
+              const removed =
+                editing.checkedDates.length - next.checkedDates.length;
+              if (
+                removed &&
+                !window.confirm(
+                  `Đổi ngày bắt đầu sẽ bỏ ${removed} dấu check nằm ngoài khoảng 30 ngày mới. Tiếp tục?`
+                )
+              )
+                return;
+              if (
+                await save((items) =>
+                  updateJourney30(items, editing.id, (current) =>
+                    editJourney30(current, editTitle, editDate)
+                  )
+                )
+              )
+                setEditing(null);
+            }}
+          >
+            <label className="block text-sm font-medium">
+              Tên hành trình
+              <Input
+                value={editTitle}
+                maxLength={100}
+                required
+                disabled={saving}
+                onChange={(event) => setEditTitle(event.target.value)}
+                className="mt-2"
+              />
+            </label>
+            <label className="block text-sm font-medium">
+              Ngày bắt đầu
+              <Input
+                type="date"
+                value={editDate}
+                required
+                disabled={saving}
+                onChange={(event) => setEditDate(event.target.value)}
+                className="mt-2"
+              />
+            </label>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={saving}
+                onClick={() => setEditing(null)}
+              >
+                Hủy
+              </Button>
+              <Button
+                type="submit"
+                disabled={saving || !editTitle.trim() || !editDate}
+              >
+                Lưu thay đổi
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}

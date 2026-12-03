@@ -1,0 +1,136 @@
+param([switch]$BackupOnly)
+$ErrorActionPreference = 'Stop'
+Set-Location -LiteralPath $PSScriptRoot
+
+function Read-Compose {
+    $raw = & docker compose config --format json
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot read Docker Compose configuration.' }
+    return ($raw | Out-String | ConvertFrom-Json)
+}
+function Invoke-Docker {
+    param([string[]]$DockerArgs)
+    & docker @DockerArgs
+    if ($LASTEXITCODE -ne 0) { throw ('Docker command failed: ' + ($DockerArgs -join ' ')) }
+}
+function Find-Service {
+    param([string]$Service)
+    $ids = @(& docker compose ps -a -q $Service)
+    if ($LASTEXITCODE -ne 0 -or $ids.Count -ne 1 -or $ids[0] -notmatch '^[a-f0-9]{12,64}$') {
+        throw "Cannot find the existing $Service container. No update was performed. Use the OLD installation's project name and configuration."
+    }
+    return $ids[0]
+}
+function Assert-PlannerStorage {
+    param($Config, [string]$ProjectName, [string]$DatabaseVolume, [string]$FilesVolume, [string]$PostgresImage)
+    if ($Config.name -ne $ProjectName) { throw 'Project name changed. Update stopped to protect existing data.' }
+    foreach ($check in @(
+        @{ Service='postgres'; Target='/var/lib/postgresql/data'; Expected=$DatabaseVolume },
+        @{ Service='api'; Target='/app/secrets'; Expected=$FilesVolume }
+    )) {
+        $service = $Config.services.PSObject.Properties[$check.Service].Value
+        $mount = @($service.volumes | Where-Object { $_.target -eq $check.Target })
+        if ($mount.Count -ne 1 -or $mount[0].type -ne 'volume') { throw 'Expected an existing named data volume. Update stopped.' }
+        $definition = $Config.volumes.PSObject.Properties[$mount[0].source].Value
+        if ($definition.name -ne $check.Expected) { throw "Data volume changed for $($check.Service). Update stopped." }
+    }
+    if ($Config.services.postgres.image -ne $PostgresImage) { throw 'PostgreSQL image changed. This updater does not perform database-engine upgrades.' }
+}
+function Export-PlannerDatabase {
+    param([string]$Path)
+    # Copy raw stdout bytes. PowerShell 5 text redirection would corrupt a binary dump.
+    $info = New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName = 'docker'
+    $info.Arguments = 'compose exec -T postgres pg_dump -Fc -U opensunsama -d opensunsama'
+    $info.WorkingDirectory = $PSScriptRoot
+    $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
+    $info.RedirectStandardOutput = $true
+    $info.RedirectStandardError = $true
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $info
+    $stream = [IO.File]::Open($Path, [IO.FileMode]::CreateNew)
+    try {
+        [void]$process.Start()
+        $errorTask = $process.StandardError.ReadToEndAsync()
+        $process.StandardOutput.BaseStream.CopyTo($stream)
+        $process.WaitForExit()
+        $errorText = $errorTask.GetAwaiter().GetResult()
+        if ($process.ExitCode -ne 0) { throw 'Database backup failed; update cancelled.' }
+    } finally { $stream.Dispose(); $process.Dispose() }
+    if ((Get-Item -LiteralPath $Path).Length -lt 5) { throw 'Database backup is empty; update cancelled.' }
+    $verify = [IO.File]::OpenRead($Path)
+    try { $magic = New-Object byte[] 5; [void]$verify.Read($magic,0,5) } finally { $verify.Dispose() }
+    if ([Text.Encoding]::ASCII.GetString($magic) -ne 'PGDMP') { throw 'Database backup format check failed.' }
+}
+
+$oldApi = $null; $oldWeb = $null; $stopped = $false
+try {
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Install and open Docker Desktop first.' }
+    & docker info --format '{{.ServerVersion}}' | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Open Docker Desktop and wait until it is ready.' }
+    $original = Read-Compose
+    $oldDatabase = Find-Service 'postgres'
+    $oldApi = Find-Service 'api'
+    $oldWeb = Find-Service 'web'
+    $databaseInfo = (& docker inspect $oldDatabase | Out-String | ConvertFrom-Json)[0]
+    $apiInfo = (& docker inspect $oldApi | Out-String | ConvertFrom-Json)[0]
+    $databaseVolume = @($databaseInfo.Mounts | Where-Object { $_.Destination -eq '/var/lib/postgresql/data' -and $_.Type -eq 'volume' })
+    $filesVolume = @($apiInfo.Mounts | Where-Object { $_.Destination -eq '/app/secrets' -and $_.Type -eq 'volume' })
+    if ($databaseVolume.Count -ne 1 -or $filesVolume.Count -ne 1) { throw 'Existing database/photo volumes could not be identified. Nothing was changed.' }
+    $existingProject = $databaseInfo.Config.Labels.'com.docker.compose.project'
+    $existingPostgresImage = $databaseInfo.Config.Image
+    Assert-PlannerStorage $original $existingProject $databaseVolume[0].Name $filesVolume[0].Name $existingPostgresImage
+    if ($original.services.postgres.environment.POSTGRES_USER -ne 'opensunsama' -or $original.services.postgres.environment.POSTGRES_DB -ne 'opensunsama') {
+        throw 'This backup helper expects the original opensunsama database/user. Ask for a custom backup command before updating.'
+    }
+
+    $backup = Join-Path $PSScriptRoot ('backups\' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+    [void](New-Item -ItemType Directory -Path $backup)
+    $original | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath (Join-Path $backup 'compose-resolved.json') -Encoding UTF8
+    foreach ($name in @('.env','docker-compose.yml','docker-compose.override.yml','compose.yaml','compose.override.yaml')) {
+        if (Test-Path -LiteralPath (Join-Path $PSScriptRoot $name)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $backup }
+    }
+    Invoke-Docker -DockerArgs @('compose','start','postgres','redis')
+    $ready = $false
+    for ($attempt = 0; $attempt -lt 30; $attempt++) {
+        & docker compose exec -T postgres pg_isready -U opensunsama -d opensunsama 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { $ready = $true; break }
+        Start-Sleep -Milliseconds 500
+    }
+    if (-not $ready) { throw 'The existing database did not become ready. No update was started.' }
+    $stopped = $true
+    Invoke-Docker -DockerArgs @('compose','stop','web','api')
+    Write-Host 'Backing up database, photos, attachments and login keys...'
+    Export-PlannerDatabase (Join-Path $backup 'database.dump')
+    [void](New-Item -ItemType Directory -Path (Join-Path $backup 'api-secrets'))
+    Invoke-Docker -DockerArgs @('cp',"${oldApi}:/app/secrets/.",(Join-Path $backup 'api-secrets'))
+    'Backup complete' | Set-Content -LiteralPath (Join-Path $backup 'COMPLETE.txt')
+    Write-Host "Backup saved locally: $backup"
+
+    if (-not $BackupOnly) {
+        if (Test-Path -LiteralPath (Join-Path $PSScriptRoot '.git')) {
+            if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Install Git to download updates.' }
+            $changes = & git status --porcelain
+            if ($LASTEXITCODE -ne 0 -or $changes) { throw 'Local source files have changes. Resolve them before updating. No code was overwritten.' }
+            & git pull --ff-only
+            if ($LASTEXITCODE -ne 0) { throw 'Git pull failed. No new build was started.' }
+        } else { Write-Host 'ZIP installation: building the code currently in this folder.' }
+        $next = Read-Compose
+        Assert-PlannerStorage $next $existingProject $databaseVolume[0].Name $filesVolume[0].Name $existingPostgresImage
+        Invoke-Docker -DockerArgs @('compose','build','api','web')
+        Invoke-Docker -DockerArgs @('compose','up','-d','--no-build')
+        $stopped = $false
+        Write-Host 'Update completed. Open http://localhost:3000 and refresh the page.'
+        Start-Process 'http://localhost:3000'
+    } else {
+        Invoke-Docker -DockerArgs @('start',$oldApi,$oldWeb)
+        $stopped = $false
+    }
+} catch {
+    Write-Host $_.Exception.Message -ForegroundColor Red
+    if ($stopped -and $oldApi -and $oldWeb) {
+        & docker start $oldApi $oldWeb | Out-Null
+        Write-Host 'Tried to resume the existing app. The backups folder has been kept.'
+    }
+    exit 1
+}

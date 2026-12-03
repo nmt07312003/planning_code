@@ -1,0 +1,77 @@
+LIFE PLANNER — BẢN TRẮNG ĐỂ DÙNG RIÊNG
+
+Bộ này giữ đầy đủ chức năng: lịch, công việc, thư viện việc, lộ trình,
+giữ chuỗi và khu vườn Dành cho nbteaa (kể cả cây Tự tạo, ảnh cây, kế hoạch riêng).
+Không có dữ liệu IELTS/CCNA, công việc, tài khoản, ảnh hay bản sao lưu của người gửi.
+
+MỞ TRÊN WINDOWS
+1. Cài Docker Desktop và mở ứng dụng đó. Cần Internet trong lần dựng đầu tiên.
+2. Giải nén toàn bộ ZIP vào một thư mục trên máy của bạn.
+3. Mở thư mục life-planner, bấm đúp BAT_DAU.cmd.
+4. Chờ dựng xong. Trình duyệt sẽ mở http://localhost:3000.
+
+Lần đầu chưa có dữ liệu. Bạn tự thêm kế hoạch, lộ trình và trồng cây của mình.
+Các lần mở sau vẫn dùng BAT_DAU.cmd; dữ liệu của bạn được giữ trong Docker volumes.
+Để tạm dừng, bấm TAM_DUNG.cmd. Thao tác tạm dừng giữ lại dữ liệu.
+
+TÍNH NĂNG MỚI
+- Giữ chuỗi > Tạo nhóm chuỗi: chọn nhiều mẫu việc cho cùng một thói quen.
+  Ví dụ Reading/Listening đều nối chuỗi Học tiếng Anh. Chọn mục tiêu việc/ngày
+  và các ngày cần duy trì. Hoàn thành đúng ngày kế hoạch mới được tính.
+- Thống kê > cuối trang > Hành trình 30 ngày: tự đặt tên, bấm Bắt đầu,
+  rồi tự check mỗi ngày. Có thể bỏ check hoặc check bù ngày đã qua.
+  Không tự check khi hoàn thành công việc hoặc mở ứng dụng.
+  Có thể thêm nhiều hành trình, sửa tên/ngày bắt đầu và xóa từng hành trình.
+- Lộ trình > Mô tả & tệp đính kèm: lưu mô tả riêng cho mỗi bảng;
+  thêm ảnh/tài liệu (tối đa 10 MB/tệp), xem ảnh và tải tệp về máy.
+  Trong chi tiết từng thẻ, nút Ảnh/Đính kèm cũng lưu tệp riêng trên máy.
+  Ảnh lớn được tối ưu kích thước trước khi tải lên.
+- Lộ trình: bấm vòng tròn cạnh tên để hoàn thành/mở lại; ghi chú vẫn còn.
+- Tổng quan: có thể Thu gọn lịch tuần; lịch này dùng chung việc với Lịch/Bảng.
+
+- Khu vườn: Xóa cây trên cây đang chăm hoặc thùng rác trên cây kỷ niệm.
+  Có xác nhận và Hoàn tác ngay trên trang. Kế hoạch được giữ nguyên.
+  Sửa cây & ảnh > Gỡ ảnh > Lưu để dùng lại cây minh họa.
+
+CÁCH DÙNG HẰNG NGÀY
+1. Thư viện việc: tạo mẫu cho những việc thường làm, rồi chọn ngày muốn thêm.
+2. Tổng quan: xem tuần, chọn việc và kéo vào giờ trống để lên kế hoạch.
+3. Bảng công việc: chọn Hôm nay để tập trung làm việc, tick hoàn thành,
+   mở chi tiết để ghi chú, chia việc con hoặc bắt đầu tập trung.
+4. Lịch chi tiết: xem kỹ theo ngày/tuần/tháng, điều chỉnh giờ và thời lượng.
+Các màn này dùng chung dữ liệu. Không cần thêm lại cùng một việc ở từng màn.
+Nút thùng rác trên thẻ Tổng quan xóa công việc và các khung giờ liên kết;
+có 8 giây Hoàn tác. Mẫu trong thư viện vẫn được giữ.
+Nút Quay lại trên đầu trang trở về màn vừa xem: giữ tuần Tổng quan,
+ngày/chế độ/tìm kiếm của Bảng công việc và vị trí cuộn của các màn kế hoạch.
+Nút Cách dùng trên đầu trang mở hướng dẫn và lối tắt tới các màn.
+Xóa công việc ở Tổng quan, Bảng hoặc chi tiết sẽ ẩn cùng việc đó trên các màn;
+có 8 giây Hoàn tác ở thanh thông báo phía trên. Xóa thất bại sẽ hiện lại việc.
+Những việc chưa xếp giờ nằm ở hàng Chưa xếp giờ trên Tổng quan.
+Trong Lịch chi tiết, Bỏ khung giờ chỉ bỏ giờ; Xóa công việc trên các màn
+sẽ xóa cả công việc và các khung giờ liên kết của nó.
+
+NẾU DÙNG TERMINAL / MAC / LINUX
+Mở terminal tại thư mục life-planner và chạy:
+    docker compose up -d --build
+Sau đó mở: http://localhost:3000
+Tạm dừng:
+    docker compose stop
+
+NẾU KHÔNG MỞ ĐƯỢC
+- Kiểm tra Docker Desktop đã chạy.
+- Nếu báo cổng 3000 hoặc 3001 đang được dùng, dừng ứng dụng đang dùng cổng đó.
+- Xem trạng thái: docker compose ps
+- Xem nhật ký: docker compose logs --tail=80 api web
+
+DỮ LIỆU VÀ CHIA SẺ
+Mỗi người chạy trên máy riêng, có dữ liệu và khóa tự sinh riêng.
+Bộ này chỉ mở trên máy đang chạy; gửi ZIP này cho người bạn, không gửi địa chỉ localhost.
+Khu vườn vẫn có tên Dành cho nbteaa theo thiết kế đã yêu cầu.
+Không kèm .env thật, khóa đăng nhập, cơ sở dữ liệu hay dữ liệu Docker của người gửi.
+
+Mã nguồn dựa trên Open Sunsama và đã được tùy chỉnh.
+Giữ kèm LICENSE và README-UPSTREAM.md khi chuyển tiếp bộ mã nguồn.
+
+CAP NHAT TU GITHUB
+Xem GITHUB-CAP-NHAT.md. CAP_NHAT.cmd sao luu truoc khi build.
