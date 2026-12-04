@@ -1,0 +1,120 @@
+$ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path -Parent $PSScriptRoot
+. (Join-Path $repoRoot 'planner-installation.ps1')
+$tokens = $null; $parseErrors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $repoRoot 'CAP_NHAT.ps1'), [ref]$tokens, [ref]$parseErrors)
+if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
+$storageFunction = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Assert-PlannerStorage' }, $true)
+. ([scriptblock]::Create($storageFunction.Extent.Text))
+$script:checks = 0
+function Assert-True { param([bool]$Value, [string]$Message) if (-not $Value) { throw $Message }; $script:checks++ }
+function Assert-Rejected { param([scriptblock]$Action) try { & $Action } catch { $script:checks++; return }; throw 'Unsafe operation was accepted.' }
+function New-InstallationRecords {
+    param([string]$Project)
+    foreach ($service in @('api','web','postgres','redis')) {
+        $environment = @()
+        $mounts = @()
+        switch ($service) {
+            api { $environment=@('SINGLE_USER_MODE=true','DATABASE_URL=postgresql://opensunsama:test-password@postgres:5432/opensunsama'); $mounts=@(@{Destination='/app/secrets';Type='volume';Name="${Project}_api_secrets"}) }
+            postgres { $environment=@('POSTGRES_USER=opensunsama','POSTGRES_DB=opensunsama','POSTGRES_PASSWORD=test-password'); $mounts=@(@{Destination='/var/lib/postgresql/data';Type='volume';Name="${Project}_postgres_data"}) }
+            redis { $mounts=@(@{Destination='/data';Type='volume';Name="${Project}_redis_data"}) }
+        }
+        [pscustomobject]@{
+            Id=[Guid]::NewGuid().ToString('N')
+            State=[pscustomobject]@{Running=$false}
+            Config=[pscustomobject]@{Image=$(if($service -eq 'postgres'){'postgres:16-alpine'}else{'planner:local'});Env=$environment;Labels=@{'com.docker.compose.project'=$Project;'com.docker.compose.service'=$service;'com.docker.compose.oneoff'='False'}}
+            Mounts=$mounts
+        }
+    }
+}
+function New-ComposeConfig {
+    param([string]$Project)
+    ('{"name":"PROJECT","services":{"postgres":{"image":"postgres:16-alpine","environment":{"POSTGRES_USER":"opensunsama","POSTGRES_DB":"opensunsama","POSTGRES_PASSWORD":"test-password"},"volumes":[{"type":"volume","source":"postgres_data","target":"/var/lib/postgresql/data"}]},"api":{"environment":{"DATABASE_URL":"postgresql://opensunsama:test-password@postgres:5432/opensunsama"},"volumes":[{"type":"volume","source":"api_secrets","target":"/app/secrets"}]},"redis":{"volumes":[{"type":"volume","source":"redis_data","target":"/data"}]}},"volumes":{"postgres_data":{"name":"PROJECT_postgres_data"},"api_secrets":{"name":"PROJECT_api_secrets"},"redis_data":{"name":"PROJECT_redis_data"}}}'.Replace('PROJECT',$Project) | ConvertFrom-Json)
+}
+$records = @(New-InstallationRecords 'open-sunsama')
+$candidates = @(Get-PlannerCandidates $records)
+Assert-True ($candidates.Count -eq 1) 'Stopped installations must be detected.'
+$selected = Select-PlannerInstallation $candidates 'life-planner-friend' $false
+Assert-True ($selected.Project -eq 'open-sunsama') 'A new ZIP folder must resolve the original project.'
+$others = @(Get-PlannerCandidates @(New-InstallationRecords 'life-planner-friend'))
+$multiple = @($candidates) + @($others)
+Assert-True ((Select-PlannerInstallation $multiple 'life-planner-friend' $true).Project -eq 'life-planner-friend') 'An explicitly selected existing project must take precedence.'
+Assert-Rejected { Select-PlannerInstallation $multiple 'life-planner-friend' $false }
+Assert-Rejected { Select-PlannerInstallation $multiple 'unknown' $false }
+Assert-Rejected { Select-PlannerInstallation $candidates 'missing-explicit' $true }
+Assert-Rejected { Select-PlannerInstallation @() 'unknown' $false }
+Assert-True (@(Get-PlannerCandidates @($records | Where-Object { $_.Config.Labels.'com.docker.compose.service' -ne 'redis' })).Count -eq 0) 'Incomplete installations must be excluded.'
+Assert-True (@(Get-PlannerCandidates @($records + @($records[0]))).Count -eq 0) 'Replicas/duplicate services must not be selected.'
+$unrelated = @(New-InstallationRecords 'unrelated'); $unrelated[0].Config.Env=@('SINGLE_USER_MODE=false')
+Assert-True (@(Get-PlannerCandidates $unrelated).Count -eq 0) 'Unrelated API projects must be excluded.'
+$config = New-ComposeConfig 'open-sunsama'
+Assert-PlannerStorage $config $selected.Project $selected.DatabaseVolume $selected.FilesVolume $selected.PostgresImage $selected.RedisVolume
+Assert-PlannerConnection $config $selected
+foreach ($case in 1..5) {
+    $bad = New-ComposeConfig 'open-sunsama'
+    switch ($case) {
+        1 { $bad.name='other' }
+        2 { $bad.volumes.postgres_data.name='empty_database' }
+        3 { $bad.volumes.api_secrets.name='other_files' }
+        4 { $bad.services.postgres.image='postgres:17-alpine' }
+        5 { $bad.volumes.redis_data.name='other_redis' }
+    }
+    Assert-Rejected { Assert-PlannerStorage $bad $selected.Project $selected.DatabaseVolume $selected.FilesVolume $selected.PostgresImage $selected.RedisVolume }
+}
+$bad = New-ComposeConfig 'open-sunsama'; $bad.services.postgres.environment.POSTGRES_PASSWORD='different'
+Assert-Rejected { Assert-PlannerConnection $bad $selected }
+$bad = New-ComposeConfig 'open-sunsama'; $bad.services.api.environment.DATABASE_URL='postgresql://other/database'
+Assert-Rejected { Assert-PlannerConnection $bad $selected }
+$testRoot = Join-Path ([IO.Path]::GetTempPath()) ('planner-env-test-' + [Guid]::NewGuid().ToString('N'))
+[void](New-Item -ItemType Directory -Path $testRoot)
+try {
+    $envFile = Join-Path $testRoot '.env'
+    $originalText = "# local settings`r`nPOSTGRES_PASSWORD='local-test-value'"
+    [IO.File]::WriteAllText($envFile,$originalText,[Text.UTF8Encoding]::new($false))
+    Save-PlannerProject $testRoot 'open-sunsama'
+    $saved = [IO.File]::ReadAllText($envFile)
+    Assert-True ($saved.StartsWith($originalText)) 'Existing settings must be preserved.'
+    Assert-True ($saved.Contains('COMPOSE_PROJECT_NAME=open-sunsama')) 'The detected project must persist for BAT_DAU/TAM_DUNG.'
+    Save-PlannerProject $testRoot 'open-sunsama'
+    Assert-True ([IO.File]::ReadAllText($envFile) -eq $saved) 'Saving twice must not duplicate project settings.'
+} finally {
+    # Only remove the exact test file and its now-empty, verified temporary directory.
+    if ([IO.Path]::GetFullPath($testRoot).StartsWith([IO.Path]::GetFullPath([IO.Path]::GetTempPath())) -and (Split-Path -Leaf $testRoot) -like 'planner-env-test-*') {
+        Remove-Item -LiteralPath (Join-Path $testRoot '.env') -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $testRoot
+    } else { throw 'Unsafe test cleanup path.' }
+}
+
+# Mock every Docker call; executing CheckOnly must never build/start/stop anything.
+$global:plannerMockRecords = $records
+$global:plannerDockerCalls = @()
+function docker {
+    $global:LASTEXITCODE = 0
+    $arguments = @($args)
+    $text = $arguments -join ' '
+    $global:plannerDockerCalls += $text
+    if ($text -like 'info *') { return 'test-version' }
+    if ($text -like 'compose *config --format json') {
+        $project = 'life-planner-friend'
+        $index = [Array]::IndexOf($arguments,'-p')
+        if ($index -ge 0) { $project=$arguments[$index+1] }
+        return (New-ComposeConfig $project | ConvertTo-Json -Depth 20)
+    }
+    if ($text -like 'ps -a --filter label=com.docker.compose.service=api *') { return $global:plannerMockRecords[0].Id }
+    if ($text -like 'ps -a --filter label=com.docker.compose.project=open-sunsama *') { return ($global:plannerMockRecords | ForEach-Object { $_.Id }) }
+    if ($arguments[0] -eq 'inspect') {
+        $wanted = @($arguments | Select-Object -Skip 1)
+        return (ConvertTo-Json -InputObject @($global:plannerMockRecords | Where-Object { $_.Id -in $wanted }) -Depth 20)
+    }
+    throw "Unexpected/mutating Docker command in CheckOnly: $text"
+}
+$envBefore = Test-Path -LiteralPath (Join-Path $repoRoot '.env')
+if ($envBefore) { throw 'Run this test from a clean checkout without .env.' }
+$previousProject = $env:COMPOSE_PROJECT_NAME
+try {
+    $env:COMPOSE_PROJECT_NAME = $null
+    $result = & (Join-Path $repoRoot 'CAP_NHAT.ps1') -CheckOnly | Out-String | ConvertFrom-Json
+} finally { $env:COMPOSE_PROJECT_NAME = $previousProject }
+Assert-True ($result.Project -eq 'open-sunsama' -and $result.CheckOnly) 'CheckOnly must resolve the legacy project.'
+Assert-True (-not (Test-Path -LiteralPath (Join-Path $repoRoot '.env'))) 'CheckOnly must not write .env.'
+Write-Output "$script:checks checks passed; Docker was mocked, no containers or user data changed."

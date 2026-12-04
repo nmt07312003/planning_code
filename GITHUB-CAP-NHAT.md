@@ -6,16 +6,20 @@ Repo chỉ chứa mã nguồn. Dữ liệu công việc, hành trình, cây, ả
 
 ## Người đã dùng bộ ZIP cũ
 
-1. Trong thư mục cũ, giữ lại `.env` nếu có và `docker-compose.yml`. Không xóa Docker volumes.
-2. Tải code mới bằng **Code → Download ZIP**, giải nén vào một thư mục tạm.
-3. Chép code và các file `.cmd`/`.ps1` mới vào **thư mục đang dùng trước đây**. Giữ nguyên `.env` và `docker-compose.yml` cũ khi được hỏi ghi đè.
+1. Trong thư mục cũ, giữ lại `.env` nếu có và `docker-compose.yml`. Không xóa Docker volumes hay container cũ; dùng `TAM_DUNG.cmd` hoặc Stop nếu muốn dừng app.
+2. Tải code mới bằng **Code → Download ZIP**, giải nén toàn bộ.
+3. Có thể chép code mới vào thư mục cũ, hoặc dùng ngay thư mục giải nén mới. Chép `.env` cũ sang nếu có; giữ `docker-compose.yml` cũ nếu đã tùy chỉnh. Giữ đủ `CAP_NHAT.ps1` và `planner-installation.ps1` cùng với các file còn lại, không chạy riêng một file lấy từ ZIP chưa giải nén.
 4. Mở Docker Desktop. Đóng trang web trong lúc cập nhật.
-5. Bấm **CAP_NHAT.cmd**. Script kiểm tra các volume hiện có, sao lưu database cùng ảnh/tệp và khóa đăng nhập vào `backups`, rồi build API/web mới.
+5. Bấm **CAP_NHAT.cmd**. Script tìm bản Life Planner cũ (kể cả đã Stop), xác định đúng project và đối chiếu các volume/kết nối database. Nếu chắc chắn, nó thêm `COMPOSE_PROJECT_NAME` vào `.env` khi chưa có để các lần mở/dừng sau vẫn dùng đúng project cũ. Sau đó nó sao lưu database cùng ảnh/tệp và khóa đăng nhập vào `backups`, rồi build API/web mới.
 6. Khi hoàn tất, mở http://localhost:3000 và nhấn Ctrl+F5.
 
 Thư mục giải nén từ ZIP chưa có lịch sử Git, nên CAP_NHAT.cmd sẽ build code đã chép vào. Lần cập nhật tiếp theo, tải ZIP mới rồi làm lại bước 3–5.
 
-Nếu script báo không tìm thấy bản cài cũ hoặc volume không khớp, dừng tại đó và kiểm tra tên project/config. Không chạy BAT_DAU.cmd trong một thư mục mới để cố lấy lại dữ liệu.
+Ví dụ: bản cũ dùng project `open-sunsama`, nhưng ZIP mới nằm ở `D:\source_code\planning_code-main`. Nếu đó là bản Life Planner duy nhất trên máy, script sẽ nhận diện `open-sunsama`, giữ volume `open-sunsama_postgres_data` và `open-sunsama_api_secrets`. Máy người khác vẫn dùng project riêng của họ.
+
+Nếu có nhiều bản Life Planner, đặt `COMPOSE_PROJECT_NAME=tên-project-muốn-dùng` trong `.env` để chọn. Script sẽ không tự đoán khi nhiều bản cài cùng tồn tại.
+
+Nếu script báo không tìm thấy bản cài cũ, volume không khớp hoặc cấu hình database/khóa thay đổi, dừng tại đó. Các container cũ phải còn tồn tại để tự nhận diện; nếu đã xóa container nhưng vẫn giữ volume, cần kiểm tra cấu hình riêng. Không chạy BAT_DAU.cmd trong một thư mục mới để cố lấy lại dữ liệu.
 
 ## Dùng Git để nhận code tự động
 

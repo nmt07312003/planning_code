@@ -1,9 +1,13 @@
-param([switch]$BackupOnly)
+param([switch]$BackupOnly, [switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
+. (Join-Path $PSScriptRoot 'planner-installation.ps1')
 
 function Read-Compose {
-    $raw = & docker compose config --format json
+    param([string]$Project)
+    $dockerArguments = @('compose')
+    if ($Project) { $dockerArguments += @('-p',$Project) }
+    $raw = & docker @dockerArguments config --format json
     if ($LASTEXITCODE -ne 0) { throw 'Cannot read Docker Compose configuration.' }
     return ($raw | Out-String | ConvertFrom-Json)
 }
@@ -12,21 +16,15 @@ function Invoke-Docker {
     & docker @DockerArgs
     if ($LASTEXITCODE -ne 0) { throw ('Docker command failed: ' + ($DockerArgs -join ' ')) }
 }
-function Find-Service {
-    param([string]$Service)
-    $ids = @(& docker compose ps -a -q $Service)
-    if ($LASTEXITCODE -ne 0 -or $ids.Count -ne 1 -or $ids[0] -notmatch '^[a-f0-9]{12,64}$') {
-        throw "Cannot find the existing $Service container. No update was performed. Use the OLD installation's project name and configuration."
-    }
-    return $ids[0]
-}
 function Assert-PlannerStorage {
-    param($Config, [string]$ProjectName, [string]$DatabaseVolume, [string]$FilesVolume, [string]$PostgresImage)
+    param($Config, [string]$ProjectName, [string]$DatabaseVolume, [string]$FilesVolume, [string]$PostgresImage, [string]$RedisVolume)
     if ($Config.name -ne $ProjectName) { throw 'Project name changed. Update stopped to protect existing data.' }
-    foreach ($check in @(
+    $checks = @(
         @{ Service='postgres'; Target='/var/lib/postgresql/data'; Expected=$DatabaseVolume },
         @{ Service='api'; Target='/app/secrets'; Expected=$FilesVolume }
-    )) {
+    )
+    if ($RedisVolume) { $checks += @{ Service='redis'; Target='/data'; Expected=$RedisVolume } }
+    foreach ($check in $checks) {
         $service = $Config.services.PSObject.Properties[$check.Service].Value
         $mount = @($service.volumes | Where-Object { $_.target -eq $check.Target })
         if ($mount.Count -ne 1 -or $mount[0].type -ne 'volume') { throw 'Expected an existing named data volume. Update stopped.' }
@@ -68,21 +66,27 @@ try {
     if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Install and open Docker Desktop first.' }
     & docker info --format '{{.ServerVersion}}' | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Open Docker Desktop and wait until it is ready.' }
-    $original = Read-Compose
-    $oldDatabase = Find-Service 'postgres'
-    $oldApi = Find-Service 'api'
-    $oldWeb = Find-Service 'web'
-    $databaseInfo = (& docker inspect $oldDatabase | Out-String | ConvertFrom-Json)[0]
-    $apiInfo = (& docker inspect $oldApi | Out-String | ConvertFrom-Json)[0]
-    $databaseVolume = @($databaseInfo.Mounts | Where-Object { $_.Destination -eq '/var/lib/postgresql/data' -and $_.Type -eq 'volume' })
-    $filesVolume = @($apiInfo.Mounts | Where-Object { $_.Destination -eq '/app/secrets' -and $_.Type -eq 'volume' })
-    if ($databaseVolume.Count -ne 1 -or $filesVolume.Count -ne 1) { throw 'Existing database/photo volumes could not be identified. Nothing was changed.' }
-    $existingProject = $databaseInfo.Config.Labels.'com.docker.compose.project'
-    $existingPostgresImage = $databaseInfo.Config.Image
-    Assert-PlannerStorage $original $existingProject $databaseVolume[0].Name $filesVolume[0].Name $existingPostgresImage
-    if ($original.services.postgres.environment.POSTGRES_USER -ne 'opensunsama' -or $original.services.postgres.environment.POSTGRES_DB -ne 'opensunsama') {
-        throw 'This backup helper expects the original opensunsama database/user. Ask for a custom backup command before updating.'
+    $requested = Read-Compose
+    $envPath = Join-Path $PSScriptRoot '.env'
+    $explicitProject = [bool]$env:COMPOSE_PROJECT_NAME
+    if (Test-Path -LiteralPath $envPath) {
+        $explicitProject = $explicitProject -or ([IO.File]::ReadAllText($envPath) -match '(?m)^\s*COMPOSE_PROJECT_NAME\s*=')
     }
+    $installation = Select-PlannerInstallation -Candidates @(Read-PlannerCandidates) -PreferredProject $requested.name -ExplicitProject $explicitProject
+    $existingProject = $installation.Project
+    $existingPostgresImage = $installation.PostgresImage
+    $original = Read-Compose -Project $existingProject
+    Assert-PlannerStorage $original $existingProject $installation.DatabaseVolume $installation.FilesVolume $existingPostgresImage $installation.RedisVolume
+    Assert-PlannerConnection $original $installation
+    if ($CheckOnly) {
+        [pscustomobject]@{Project=$existingProject;DatabaseVolume=$installation.DatabaseVolume;FilesVolume=$installation.FilesVolume;RedisVolume=$installation.RedisVolume;CheckOnly=$true} | ConvertTo-Json
+        return
+    }
+    Save-PlannerProject -Root $PSScriptRoot -Project $existingProject
+    $env:COMPOSE_PROJECT_NAME = $existingProject
+    $oldApi = $installation.Api.Id
+    $oldWeb = $installation.Web.Id
+    Write-Host "Using existing Life Planner project: $existingProject"
 
     $backup = Join-Path $PSScriptRoot ('backups\' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
     [void](New-Item -ItemType Directory -Path $backup)
@@ -115,8 +119,9 @@ try {
             & git pull --ff-only
             if ($LASTEXITCODE -ne 0) { throw 'Git pull failed. No new build was started.' }
         } else { Write-Host 'ZIP installation: building the code currently in this folder.' }
-        $next = Read-Compose
-        Assert-PlannerStorage $next $existingProject $databaseVolume[0].Name $filesVolume[0].Name $existingPostgresImage
+        $next = Read-Compose -Project $existingProject
+        Assert-PlannerStorage $next $existingProject $installation.DatabaseVolume $installation.FilesVolume $existingPostgresImage $installation.RedisVolume
+        Assert-PlannerConnection $next $installation
         Invoke-Docker -DockerArgs @('compose','build','api','web')
         Invoke-Docker -DockerArgs @('compose','up','-d','--no-build')
         $stopped = $false

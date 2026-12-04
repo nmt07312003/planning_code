@@ -15,7 +15,9 @@ Repo chỉ có mã nguồn sạch. Mỗi người chạy app trên máy riêng v
 
 **Giữ nguyên `.env`, tên project và các volume Docker đang dùng.**
 
-Tải ZIP mới, chép code vào thư mục cũ, giữ lại `.env` và `docker-compose.yml` cũ, rồi chạy **CAP_NHAT.cmd**. Script sao lưu database cùng ảnh/tệp/khóa trước khi build. Với Git checkout sạch, nó tự chạy `git pull --ff-only` trước khi build.
+Tải ZIP mới, giữ lại `.env` và `docker-compose.yml` cũ nếu có, rồi chạy **CAP_NHAT.cmd**. Có thể chép code vào thư mục cũ hoặc giải nén sang thư mục mới: script sẽ tìm bản Life Planner hiện có, kể cả khi container đang dừng, và ghi nhớ đúng tên project vào `.env`.
+
+Script chỉ tiếp tục khi xác định được bản cài và đối chiếu đúng các volume, kết nối database và khóa đã cấu hình. Nếu có nhiều bản cài mà bạn chưa chọn project trong `.env`, nó sẽ dừng. Sau đó script sao lưu database cùng ảnh/tệp/khóa trước khi build. Với Git checkout sạch, nó tự chạy `git pull --ff-only` trước khi build.
 
 Xem từng bước trong **[GITHUB-CAP-NHAT.md](GITHUB-CAP-NHAT.md)**. Máy đã dùng bộ ZIP cũ không cần cài Git để cập nhật bằng ZIP.
 
@@ -34,7 +36,19 @@ Các bản sao lưu nằm trong `backups/`, được loại khỏi Git và Docke
 - `api_secrets`: khóa đăng nhập, ảnh cây và tệp đính kèm của Lộ trình.
 - `redis_data`: dữ liệu Redis của app.
 
-Tên đầy đủ thường có tiền tố project `life-planner-friend_`. Script cập nhật sẽ dừng nếu không tìm thấy bản cài cũ hoặc nếu cấu hình trỏ sang volume khác.
+Tên đầy đủ thường có tiền tố project `life-planner-friend_` hoặc `open-sunsama_`. Script cập nhật nhận diện tên thực tế của bản cũ, không gán cùng một tên cho mọi máy. Nó sẽ dừng nếu không tìm thấy bản cài cũ hoặc nếu cấu hình trỏ sang volume khác.
+
+Để chỉ kiểm tra nhận diện mà không sao lưu, ghi `.env`, dừng hay mở app, chạy:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\CAP_NHAT.ps1 -CheckOnly
+```
+
+Kiểm tra logic bộ cập nhật, không gọi Docker thật:
+
+```powershell
+powershell -NoProfile -File .\tests\update-helper.tests.ps1
+```
 
 ## Hướng dẫn và mã nguồn
 
