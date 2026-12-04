@@ -23,6 +23,49 @@ const setup = () => {
   };
 };
 
+describe("midnight serialization", () => {
+  it("creates and reloads a block ending at next midnight on the original day", async () => {
+    const raw = { ...block("late", "2026-12-04", "23:00"), endTime: "24:00" };
+    const post = vi.fn().mockResolvedValue({ data: raw });
+    const api = createTimeBlocksApi({ post } as unknown as OpenSunsamaClient);
+    const item = await api.create({
+      title: "Late study",
+      startTime: new Date(2026, 11, 4, 23),
+      endTime: new Date(2026, 11, 5),
+    });
+    expect(post.mock.calls[0]![1]).toMatchObject({
+      date: "2026-12-04",
+      startTime: "23:00",
+      endTime: "24:00",
+    });
+    expect(+item.endTime - +item.startTime).toBe(60 * 60_000);
+    expect(item.endTime.getDate()).toBe(5);
+  });
+
+  it("serializes resize and batch endpoints consistently", async () => {
+    const raw = { ...block("late", "2026-12-04", "23:45"), endTime: "24:00" };
+    const patch = vi.fn().mockResolvedValue({ data: raw });
+    const post = vi.fn().mockResolvedValue({ data: [raw] });
+    const api = createTimeBlocksApi({
+      patch,
+      post,
+    } as unknown as OpenSunsamaClient);
+    const input = {
+      startTime: new Date(2026, 11, 4, 23, 45),
+      endTime: new Date(2026, 11, 5),
+    };
+    await api.update("late", input);
+    expect(patch.mock.calls[0]![1]).toMatchObject({ endTime: "24:00" });
+    await api.batchCreate([{ title: "Late study", ...input }]);
+    expect(post.mock.calls[0]![1].timeBlocks[0]).toMatchObject({
+      endTime: "24:00",
+    });
+    patch.mockResolvedValue({ data: [raw] });
+    await api.cascadeResize("late", input);
+    expect(patch.mock.calls[1]![1]).toMatchObject({ endTime: "24:00" });
+  });
+});
+
 describe("calendar list API contract", () => {
   it("uses the server's date range names while retaining precise timestamp bounds", async () => {
     const { get, api } = setup();

@@ -16,6 +16,8 @@ export interface PackedSlot {
   col: number;
   /** Number of columns in the cluster. */
   cols: number;
+  /** Consecutive free columns this block can safely fill. */
+  span: number;
   /** True when this block shares time with another block. */
   overlaps: boolean;
 }
@@ -27,7 +29,8 @@ export interface PackedSlot {
  */
 export function packOverlaps(items: Interval[]): Map<string, PackedSlot> {
   const sorted = [...items].sort(
-    (a, b) => a.start.getTime() - b.start.getTime() || b.end.getTime() - a.end.getTime()
+    (a, b) =>
+      a.start.getTime() - b.start.getTime() || b.end.getTime() - a.end.getTime()
   );
   const result = new Map<string, PackedSlot>();
   let cluster: { item: Interval; col: number }[] = [];
@@ -38,9 +41,25 @@ export function packOverlaps(items: Interval[]): Map<string, PackedSlot> {
     const cols = colEnds.length;
     for (const { item, col } of cluster) {
       const overlaps = cluster.some(
-        (o) => o.item.id !== item.id && o.item.start < item.end && item.start < o.item.end
+        (o) =>
+          o.item.id !== item.id &&
+          o.item.start < item.end &&
+          item.start < o.item.end
       );
-      result.set(item.id, { col, cols, overlaps });
+      let span = 1;
+      for (let next = col + 1; next < cols; next++) {
+        if (
+          cluster.some(
+            (other) =>
+              other.col === next &&
+              other.item.start < item.end &&
+              item.start < other.item.end
+          )
+        )
+          break;
+        span++;
+      }
+      result.set(item.id, { col, cols, span, overlaps });
     }
     cluster = [];
     colEnds = [];
@@ -64,6 +83,28 @@ export function packOverlaps(items: Interval[]): Map<string, PackedSlot> {
   return result;
 }
 
+/** Crowded days get wider lanes rather than unreadable slivers. */
+export function dayColumnWidth(slots: Map<string, PackedSlot>): number {
+  const lanes = Math.max(1, ...[...slots.values()].map((slot) => slot.cols));
+  return Math.max(152, Math.min(480, lanes * 96));
+}
+
+/** Keep a dragged block inside 00:00–24:00 while preserving its duration. */
+export function fitWithinDay(startMin: number, durationMins: number) {
+  const duration = Math.max(15, Math.min(1440, durationMins));
+  return {
+    startMin: Math.max(0, Math.min(1440 - duration, startMin)),
+    durationMins: duration,
+  };
+}
+
+/** The end of the displayed day is 24:00, rather than tomorrow's 00:00. */
+export function dayClock(date: Date, day: Date): string {
+  const end = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+  if (date.getTime() === end.getTime()) return "24:00";
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
 export interface PlaceRequest {
   id: string;
   mins: number;
@@ -83,7 +124,10 @@ export function placeInFreeSlots(
   snapMins = 5
 ): { placed: { id: string; start: Date; end: Date }[]; unplaced: string[] } {
   const taken = busy
-    .map((b) => ({ start: addMinutes(b.start, -bufferMins), end: addMinutes(b.end, bufferMins) }))
+    .map((b) => ({
+      start: addMinutes(b.start, -bufferMins),
+      end: addMinutes(b.end, bufferMins),
+    }))
     .sort((a, b) => a.start.getTime() - b.start.getTime());
   const placed: { id: string; start: Date; end: Date }[] = [];
   const unplaced: string[] = [];
@@ -95,7 +139,9 @@ export function placeInFreeSlots(
   for (const req of [...requests].sort((a, b) => b.mins - a.mins)) {
     let cursor = snap(windowStart);
     let slot: { start: Date; end: Date } | null = null;
-    for (const t of [...taken].sort((a, b) => a.start.getTime() - b.start.getTime())) {
+    for (const t of [...taken].sort(
+      (a, b) => a.start.getTime() - b.start.getTime()
+    )) {
       if (differenceInMinutes(t.start, cursor) >= req.mins) break;
       if (t.end > cursor) cursor = snap(t.end);
     }
@@ -106,7 +152,10 @@ export function placeInFreeSlots(
       continue;
     }
     placed.push({ id: req.id, ...slot });
-    taken.push({ start: addMinutes(slot.start, -bufferMins), end: addMinutes(slot.end, bufferMins) });
+    taken.push({
+      start: addMinutes(slot.start, -bufferMins),
+      end: addMinutes(slot.end, bufferMins),
+    });
   }
   return { placed, unplaced };
 }

@@ -26,6 +26,24 @@ function formatTimeForApi(time: Date | string): string {
   return `${hours}:${minutes}`;
 }
 
+/** Serialize the next midnight as the displayed day's 24:00 boundary. */
+function formatEndTimeForApi(
+  time: Date | string,
+  start?: Date | string
+): string {
+  const end = time instanceof Date ? time : new Date(time);
+  const formatted = formatTimeForApi(end);
+  if (formatted !== "00:00") return formatted;
+  if (!start) return "24:00";
+  const from = start instanceof Date ? start : new Date(start);
+  const midnight = new Date(
+    from.getFullYear(),
+    from.getMonth(),
+    from.getDate() + 1
+  );
+  return end.getTime() === midnight.getTime() ? "24:00" : formatted;
+}
+
 /**
  * Extract date in YYYY-MM-DD format from a Date or string
  */
@@ -248,7 +266,7 @@ export function createTimeBlocksApi(client: OpenSunsamaClient): TimeBlocksApi {
         ...input,
         date: formatDateForApi(input.startTime),
         startTime: formatTimeForApi(input.startTime),
-        endTime: formatTimeForApi(input.endTime),
+        endTime: formatEndTimeForApi(input.endTime, input.startTime),
       };
       const response = await client.post<ApiResponseWrapper<RawTimeBlock>>(
         "time-blocks",
@@ -296,7 +314,7 @@ export function createTimeBlocksApi(client: OpenSunsamaClient): TimeBlocksApi {
 
       // If endTime is provided, format it
       if (input.endTime) {
-        payload.endTime = formatTimeForApi(input.endTime);
+        payload.endTime = formatEndTimeForApi(input.endTime, input.startTime);
       }
 
       const response = await client.patch<ApiResponseWrapper<RawTimeBlock>>(
@@ -375,7 +393,7 @@ export function createTimeBlocksApi(client: OpenSunsamaClient): TimeBlocksApi {
           ...options?.searchParams,
           date: formatDateForApi(startTime),
           startTime: formatTimeForApi(startTime),
-          endTime: formatTimeForApi(endTime),
+          endTime: formatEndTimeForApi(endTime, startTime),
           excludeId,
         },
       });
@@ -391,7 +409,7 @@ export function createTimeBlocksApi(client: OpenSunsamaClient): TimeBlocksApi {
         ...input,
         date: formatDateForApi(input.startTime),
         startTime: formatTimeForApi(input.startTime),
-        endTime: formatTimeForApi(input.endTime),
+        endTime: formatEndTimeForApi(input.endTime, input.startTime),
       }));
       const response = await client.post<ApiResponseWrapper<RawTimeBlock[]>>(
         "time-blocks/batch",
@@ -415,7 +433,10 @@ export function createTimeBlocksApi(client: OpenSunsamaClient): TimeBlocksApi {
         }
 
         if (input.endTime) {
-          serializedInput.endTime = formatTimeForApi(input.endTime);
+          serializedInput.endTime = formatEndTimeForApi(
+            input.endTime,
+            input.startTime
+          );
         }
 
         return { id, input: serializedInput };
@@ -443,7 +464,7 @@ export function createTimeBlocksApi(client: OpenSunsamaClient): TimeBlocksApi {
       // Backend expects times in HH:mm format
       const payload = {
         startTime: formatTimeForApi(data.startTime),
-        endTime: formatTimeForApi(data.endTime),
+        endTime: formatEndTimeForApi(data.endTime, data.startTime),
       };
       const response = await client.patch<ApiResponseWrapper<RawTimeBlock[]>>(
         `time-blocks/${id}/cascade-resize`,

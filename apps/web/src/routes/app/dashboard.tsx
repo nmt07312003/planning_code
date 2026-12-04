@@ -35,6 +35,8 @@ import {
   useCreateTimeBlock,
   useUpdateTimeBlock,
 } from "@/hooks/useTimeBlockMutations";
+import { PLANNER_COLORS, plannerColor } from "@/lib/planner-colors";
+import { ParallelBlocks } from "@/components/dashboard/parallel-blocks";
 import { TaskTray } from "@/components/dashboard/task-tray";
 import { UnscheduledWeekRow } from "@/components/dashboard/unscheduled-week-row";
 import { PlanningStreakCard } from "@/components/dashboard/planning-streak-card";
@@ -47,6 +49,9 @@ import {
   formatHours,
   loadTone,
   packOverlaps,
+  dayColumnWidth,
+  fitWithinDay,
+  dayClock,
 } from "@/components/dashboard/week-layout";
 import { TaskModal } from "@/components/kanban/task-modal.lazy";
 import { useTimeBlocksForDateRange } from "@/hooks/useTimeBlocks";
@@ -69,29 +74,15 @@ import { getApi } from "@/lib/api";
 import { taskKeys, timeBlockKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 
-const FALLBACK_COLORS = [
-  "#818CF8",
-  "#2DD4BF",
-  "#A78BFA",
-  "#FBBF24",
-  "#60A5FA",
-  "#F472B6",
-];
 const PRIORITY_COLORS: Record<TaskPriority, string> = {
   P0: "#F87171",
   P1: "#FBBF24",
   P2: "#818CF8",
   P3: "#94A3B8",
 };
-const HOUR_HEIGHT = 44;
+const HOUR_HEIGHT = 52;
 const MIN_BLOCK_MINS = 15;
-const DURATION_CHIPS = [30, 45, 60, 90, 120];
-
-function hashColor(key: string): string {
-  let h = 0;
-  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-  return FALLBACK_COLORS[h % FALLBACK_COLORS.length]!;
-}
+const DURATION_CHIPS = [15, 30, 45, 60, 90, 120];
 
 /** The API gives every new block this blue; treat it as "no color chosen". */
 const SERVER_DEFAULT_COLOR = "#3B82F6";
@@ -103,7 +94,7 @@ const SERVER_DEFAULT_COLOR = "#3B82F6";
 function blockColor(b: TimeBlock, task: Task | undefined): string {
   if (b.color && b.color.toUpperCase() !== SERVER_DEFAULT_COLOR) return b.color;
   if (task && task.priority !== "P2") return PRIORITY_COLORS[task.priority];
-  return hashColor(b.title);
+  return plannerColor(b.title);
 }
 
 /** Pastel fill from a block color; text stays the theme foreground. */
@@ -212,6 +203,8 @@ function QuickCreate({
 
   if (!at) return null;
   const start = addMinutes(at.day, at.startMin);
+  const remaining = 1440 - at.startMin;
+  const duration = Math.min(mins, remaining);
 
   const submit = async () => {
     const t = title.trim();
@@ -220,7 +213,7 @@ function QuickCreate({
     await createTaskAt({
       title: t,
       start,
-      mins,
+      mins: duration,
       ...(activity ? { activityId: activity.id } : {}),
       ...(activity?.color ? { color: activity.color } : {}),
       ...(activity?.priority ? { priority: activity.priority } : {}),
@@ -242,7 +235,8 @@ function QuickCreate({
         <div className="text-[12px] text-muted-foreground">
           {format(start, "EEEE, d/M", { locale: vi })} ·{" "}
           <span className="font-medium text-foreground">
-            {format(start, "HH:mm")}–{format(addMinutes(start, mins), "HH:mm")}
+            {dayClock(start, at.day)}–
+            {dayClock(addMinutes(start, duration), at.day)}
           </span>
         </div>
         <input
@@ -266,10 +260,11 @@ function QuickCreate({
             <button
               key={m}
               type="button"
+              disabled={m > remaining}
               onClick={() => setMins(m)}
               className={cn(
-                "rounded-full border px-2.5 py-0.5 text-[12px] transition-colors",
-                mins === m
+                "rounded-full border px-2.5 py-0.5 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-30",
+                duration === m
                   ? "border-primary bg-primary/15 text-primary"
                   : "border-border text-muted-foreground hover:text-foreground"
               )}
@@ -424,12 +419,8 @@ export default function DashboardPage() {
     : 0;
   const allDoneToday = todayTasks.length > 0 && doneToday === todayTasks.length;
 
-  // Show 06:00–24:00, widened for anything earlier.
-  const { startHour, endHour } = React.useMemo(() => {
-    let s = 6;
-    for (const b of blocks) s = Math.min(s, new Date(b.startTime).getHours());
-    return { startHour: s, endHour: 24 };
-  }, [blocks]);
+  const startHour = 0;
+  const endHour = 24;
 
   const weekUnblocked = React.useMemo(() => {
     const blocked = new Set(blocks.map((b) => b.taskId).filter(Boolean));
@@ -519,14 +510,17 @@ export default function DashboardPage() {
     if (!p) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = p.kind === "activity" ? "copy" : "move";
-    const startMin = minuteAt(e, p.kind === "block" ? p.grabOffsetMins : 0);
+    const { startMin, durationMins } = fitWithinDay(
+      minuteAt(e, p.kind === "block" ? p.grabOffsetMins : 0),
+      p.durationMins
+    );
     if (
       !preview ||
       preview.dayKey !== dayKey ||
       preview.startMin !== startMin ||
-      preview.durationMins !== p.durationMins
+      preview.durationMins !== durationMins
     ) {
-      setPreview({ dayKey, startMin, durationMins: p.durationMins });
+      setPreview({ dayKey, startMin, durationMins });
     }
   };
 
@@ -537,15 +531,18 @@ export default function DashboardPage() {
     if (!p) return;
     e.preventDefault();
     const dayKey = format(day, "yyyy-MM-dd");
-    const startMin = minuteAt(e, p.kind === "block" ? p.grabOffsetMins : 0);
+    const { startMin, durationMins } = fitWithinDay(
+      minuteAt(e, p.kind === "block" ? p.grabOffsetMins : 0),
+      p.durationMins
+    );
     const start = addMinutes(day, startMin);
-    const end = addMinutes(start, p.durationMins);
+    const end = addMinutes(start, durationMins);
 
     if (p.kind === "activity") {
       const activity = activities.find((a) => a.id === p.activityId);
       if (activity) {
         void addToDates(
-          { ...activity, estimatedMins: p.durationMins },
+          { ...activity, estimatedMins: durationMins },
           [dayKey],
           format(start, "HH:mm")
         );
@@ -649,6 +646,23 @@ export default function DashboardPage() {
     }
     return map;
   }, [blocks, moved]);
+
+  const dayLayouts = React.useMemo(
+    () =>
+      days.map((day) =>
+        packOverlaps(
+          (blocksByDay.get(format(day, "yyyy-MM-dd")) ?? []).map((block) => ({
+            id: block.id,
+            start: new Date(block.startTime),
+            end: new Date(block.endTime),
+          }))
+        )
+      ),
+    [days, blocksByDay]
+  );
+  const dayWidths = dayLayouts.map(dayColumnWidth);
+  const gridTemplateColumns = `56px ${dayWidths.map((width) => `minmax(${width}px, 1fr)`).join(" ")}`;
+  const minGridWidth = 76 + dayWidths.reduce((sum, width) => sum + width, 0);
 
   const hours = Array.from(
     { length: endHour - startHour },
@@ -799,15 +813,23 @@ export default function DashboardPage() {
 
             <p className="mt-3 text-sm text-muted-foreground">
               Bấm ô trống để tạo việc có giờ. Kéo việc vào lịch hoặc kéo mép
-              dưới để đổi thời lượng.
+              dưới để đổi thời lượng. Lịch đủ 00:00–24:00; bấm “việc song song”
+              để xem rõ các việc trùng giờ.
             </p>
-            <div className="mt-3 grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="mt-3 grid gap-4 min-[1800px]:grid-cols-[minmax(0,1fr)_320px]">
               <div className="overflow-x-auto rounded-2xl border border-border/60 bg-card">
-                <div className="min-w-[840px]">
+                <div style={{ minWidth: minGridWidth }}>
                   {/* Day headers with load bar, library picker and auto-schedule */}
-                  <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-border/60">
+                  <div
+                    style={{
+                      gridTemplateColumns,
+                      scrollbarGutter: "stable",
+                      overflowY: "hidden",
+                    }}
+                    className="grid border-b border-border/60 bg-gradient-to-r from-primary/5 via-pastel-pink/20 to-pastel-mint/20"
+                  >
                     <div />
-                    {days.map((d) => {
+                    {days.map((d, dayIndex) => {
                       const isToday = isSameDay(d, now);
                       const key = format(d, "yyyy-MM-dd");
                       const dayBlocks = blocksByDay.get(key) ?? [];
@@ -835,6 +857,9 @@ export default function DashboardPage() {
                             "group/dayhead border-l border-border/60 px-1.5 pb-2 pt-2.5",
                             isToday ? "text-primary" : "text-muted-foreground"
                           )}
+                          style={{
+                            backgroundColor: `color-mix(in srgb, ${PLANNER_COLORS[dayIndex]} 9%, transparent)`,
+                          }}
                         >
                           <div className="flex items-center justify-center gap-0.5 text-[13px] font-medium">
                             <span className="capitalize">
@@ -910,9 +935,16 @@ export default function DashboardPage() {
                               }}
                             />
                           </div>
-                          <div className="mt-1 text-center text-xs tabular-nums text-muted-foreground">
+                          <div className="mt-1 mb-1.5 text-center text-xs tabular-nums text-muted-foreground">
                             {formatHours(dayMins)} / {formatHours(capacityMins)}
                           </div>
+                          <ParallelBlocks
+                            blocks={dayBlocks}
+                            day={d}
+                            taskById={taskById}
+                            onOpenTask={setSelectedTask}
+                            onDelete={removeScheduledItem}
+                          />
                         </div>
                       );
                     })}
@@ -920,42 +952,44 @@ export default function DashboardPage() {
 
                   {/* Time grid (scrolls on its own) */}
                   <UnscheduledWeekRow
+                    gridTemplateColumns={gridTemplateColumns}
                     days={days}
                     tasks={weekUnblocked}
                     onOpenTask={setSelectedTask}
                   />
-                  <div ref={bodyRef} className="max-h-[560px] overflow-y-auto">
-                    <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))]">
+                  <div
+                    ref={bodyRef}
+                    style={{ scrollbarGutter: "stable" }}
+                    className="max-h-[560px] overflow-y-auto overflow-x-hidden"
+                  >
+                    <div style={{ gridTemplateColumns }} className="grid pb-5">
                       <div className="relative" style={{ height: gridHeight }}>
-                        {hours.map((h, i) => (
+                        {[...hours, 24].map((h, i) => (
                           <div
                             key={h}
-                            className="absolute right-2 -translate-y-1/2 text-[11px] text-muted-foreground"
+                            className="absolute right-2 -translate-y-1/2 text-xs tabular-nums text-muted-foreground"
                             style={{ top: i * HOUR_HEIGHT + (i === 0 ? 8 : 0) }}
                           >
                             {String(h).padStart(2, "0")}:00
                           </div>
                         ))}
                       </div>
-                      {days.map((d) => {
+                      {days.map((d, dayIndex) => {
                         const key = format(d, "yyyy-MM-dd");
                         const dayBlocks = blocksByDay.get(key) ?? [];
                         const isToday = isSameDay(d, now);
-                        const packed = packOverlaps(
-                          dayBlocks.map((b) => ({
-                            id: b.id,
-                            start: new Date(b.startTime),
-                            end: new Date(b.endTime),
-                          }))
-                        );
+                        const packed = dayLayouts[dayIndex]!;
                         return (
                           <div
                             key={key}
                             className={cn(
-                              "relative cursor-cell border-l border-border/60",
+                              "relative cursor-cell border-l border-b border-border/60",
                               isToday && "bg-primary/[0.04]"
                             )}
-                            style={{ height: gridHeight }}
+                            style={{
+                              height: gridHeight,
+                              backgroundColor: `color-mix(in srgb, ${PLANNER_COLORS[dayIndex]} ${isToday ? 7 : 2}%, transparent)`,
+                            }}
                             onDragOver={(e) => handleDragOver(e, key)}
                             onDragLeave={(e) => {
                               if (
@@ -1041,17 +1075,13 @@ export default function DashboardPage() {
                                   ),
                                 }}
                               >
-                                {format(
-                                  addMinutes(d, preview.startMin),
-                                  "HH:mm"
-                                )}
-                                –
-                                {format(
+                                {dayClock(addMinutes(d, preview.startMin), d)}–
+                                {dayClock(
                                   addMinutes(
                                     d,
                                     preview.startMin + preview.durationMins
                                   ),
-                                  "HH:mm"
+                                  d
                                 )}
                               </div>
                             )}
@@ -1088,17 +1118,25 @@ export default function DashboardPage() {
                               const slot = packed.get(b.id) ?? {
                                 col: 0,
                                 cols: 1,
+                                span: 1,
                                 overlaps: false,
                               };
                               const task = b.taskId
                                 ? taskById.get(b.taskId)
                                 : undefined;
-                              const color = blockColor(b, task);
+                              const activity = activities.find(
+                                (a) => a.id === task?.activityId
+                              );
+                              const color =
+                                b.color &&
+                                b.color.toUpperCase() !== SERVER_DEFAULT_COLOR
+                                  ? b.color
+                                  : (activity?.color ?? blockColor(b, task));
                               return (
                                 <div
                                   key={b.id}
                                   data-block
-                                  title={`${b.title} · ${format(st, "HH:mm")}–${format(en, "HH:mm")} · kéo để di chuyển`}
+                                  title={`${b.title} · ${dayClock(st, d)}–${dayClock(en, d)}${slot.overlaps ? " · Việc song song: xem danh sách ở đầu ngày" : ""} · kéo để di chuyển`}
                                   draggable
                                   onDragStart={(e) => {
                                     if (resizingRef.current) {
@@ -1137,7 +1175,7 @@ export default function DashboardPage() {
                                     top: top + 1.5,
                                     height,
                                     left: `calc(${(slot.col / slot.cols) * 100}% + 3px)`,
-                                    width: `calc(${100 / slot.cols}% - 6px)`,
+                                    width: `calc(${(slot.span / slot.cols) * 100}% - 6px)`,
                                     ...blockFill(color),
                                   }}
                                 >
@@ -1151,27 +1189,35 @@ export default function DashboardPage() {
                                         e.preventDefault();
                                     }}
                                     className={cn(
-                                      "block h-full pl-2 pr-7 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                                      "block h-full px-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
                                       height >= 26 && "py-1",
                                       task?.completedAt && "line-through"
                                     )}
                                   >
                                     <div className="flex items-center gap-1">
-                                      <span className="truncate">
+                                      <span
+                                        className={cn(
+                                          "min-w-0 break-words",
+                                          height > 100
+                                            ? "line-clamp-3"
+                                            : height > 70
+                                              ? "line-clamp-2"
+                                              : "truncate"
+                                        )}
+                                      >
                                         {b.title}
                                       </span>
-                                      {slot.overlaps && (
-                                        <span
-                                          title="Trùng giờ"
-                                          aria-label="Trùng giờ"
-                                          className="ml-auto h-2 w-2 shrink-0 rounded-full bg-red-400 ring-2 ring-card"
-                                        />
-                                      )}
                                     </div>
                                     {height > 40 && (
-                                      <div className="mt-0.5 text-[10.5px] font-normal opacity-75">
-                                        {format(st, "HH:mm")}–
-                                        {format(en, "HH:mm")}
+                                      <div className="mt-0.5 text-[11px] font-normal tabular-nums opacity-80">
+                                        <span>{dayClock(st, d)}</span>
+                                        <span
+                                          className={
+                                            slot.cols > slot.span ? "block" : ""
+                                          }
+                                        >
+                                          –{dayClock(en, d)}
+                                        </span>
                                       </div>
                                     )}
                                   </Link>
@@ -1195,7 +1241,7 @@ export default function DashboardPage() {
                                       e.stopPropagation();
                                       removeScheduledItem(b);
                                     }}
-                                    className="absolute right-0.5 top-0.5 z-10 flex h-6 max-h-[calc(100%-2px)] w-6 items-center justify-center rounded text-foreground/60 transition-colors hover:bg-destructive/15 hover:text-destructive focus-visible:outline focus-visible:outline-2 focus-visible:outline-destructive"
+                                    className="absolute right-0.5 top-0.5 z-10 flex h-6 max-h-[calc(100%-2px)] w-6 items-center justify-center rounded bg-card/90 text-foreground/60 opacity-0 transition-opacity group-hover/block:opacity-100 group-focus-within/block:opacity-100 [@media(hover:none)]:opacity-100 hover:bg-destructive/15 hover:text-destructive focus-visible:outline focus-visible:outline-2 focus-visible:outline-destructive"
                                   >
                                     <Trash2 className="h-3 w-3" />
                                   </button>

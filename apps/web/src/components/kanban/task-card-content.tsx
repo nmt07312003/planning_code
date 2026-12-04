@@ -7,6 +7,8 @@ import type {
   UpdateTaskInput,
 } from "@open-sunsama/types";
 import { cn, formatDuration } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
+import { plannerColor } from "@/lib/planner-colors";
 import { formatClockTime } from "@/lib/time-format";
 import { useHoveredTask, TIME_EDIT_KEYS } from "@/hooks/useKeyboardShortcuts";
 import {
@@ -72,6 +74,11 @@ export function TaskCardContent({
   onUpdateTask,
 }: TaskCardContentProps) {
   const { setHoveredTask } = useHoveredTask();
+  const { user } = useAuth();
+  const activity = user?.preferences?.activityLibrary?.find(
+    (a) => a.id === task.activityId
+  );
+  const accent = activity?.color ?? plannerColor(task.title);
 
   // "E" while hovering a card opens its planned-time picker.
   React.useEffect(() => {
@@ -205,9 +212,13 @@ export function TaskCardContent({
 
   return (
     <div
+      style={{
+        borderLeft: `3px solid ${accent}`,
+        background: `linear-gradient(110deg, color-mix(in srgb, ${accent} 12%, hsl(var(--surface))), hsl(var(--surface)) 85%)`,
+      }}
       className={cn(
-        "group relative flex flex-col gap-1 rounded-lg px-3 py-2 transition-[background-color,box-shadow,opacity] duration-150",
-        "bg-surface hover:bg-surface-hover",
+        "group relative flex flex-col gap-1 rounded-xl px-3 py-2 transition-[background-color,box-shadow,opacity] duration-150",
+        "border border-border/50 hover:ring-1 hover:ring-primary/20",
         !isDragging && !isCompleted && "shadow-card",
         "cursor-grab active:cursor-grabbing touch-manipulation select-none",
         isDragging &&
@@ -266,7 +277,7 @@ export function TaskCardContent({
           {formattedTime && (
             <span
               className={cn(
-                "text-[11px] font-medium tabular-nums",
+                "rounded-full bg-card/75 px-1.5 py-0.5 text-xs font-medium tabular-nums",
                 timeIsProjected
                   ? "text-muted-foreground/60"
                   : "text-muted-foreground"

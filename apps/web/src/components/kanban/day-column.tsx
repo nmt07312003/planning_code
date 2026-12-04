@@ -25,6 +25,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useWorkloadCounter } from "@/hooks/useWorkloadCounter";
 import { actualMinutes } from "@/lib/workload";
 import { projectTaskStarts } from "@/lib/task-projection";
+import { PLANNER_COLORS } from "@/lib/planner-colors";
 import { cn, formatDuration } from "@/lib/utils";
 import { ScrollArea, Skeleton } from "@/components/ui";
 import { SortableTaskCard, TaskCard, TaskCardPlaceholder } from "./task-card";
@@ -273,12 +274,18 @@ export function DayColumn({
     return format(date, "d MMMM", { locale: vi });
   };
 
+  const accent = PLANNER_COLORS[(date.getDay() + 6) % 7]!;
+
   return (
     <div
+      style={{
+        background: `linear-gradient(180deg, color-mix(in srgb, ${accent} 10%, transparent), transparent 70%)`,
+        borderTop: `3px solid ${accent}`,
+      }}
       ref={setNodeRef}
       data-board-day={dateString}
       className={cn(
-        "flex h-full shrink-0 flex-col transition-colors duration-150",
+        "flex h-full shrink-0 flex-col rounded-2xl border border-border/40 transition-colors duration-150",
         fill
           ? "w-full"
           : wide
@@ -299,7 +306,7 @@ export function DayColumn({
         {!fill && (
           <button
             onClick={() => onDateClick?.(date)}
-            className="block px-1 text-left transition-opacity hover:opacity-70"
+            className="block w-full rounded-xl px-1 text-left transition-opacity hover:opacity-70"
           >
             <div className="flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground">
               {/* The Today view names the weekday; the toolbar says Today. */}
@@ -331,18 +338,24 @@ export function DayColumn({
         )}
 
         {/* Reserved on every day so the add bars line up across columns */}
-        <div className="mx-1 mt-2.5 h-1.5 overflow-hidden rounded-full">
-          {today && (
-            <div className="h-full w-full bg-muted">
+        <div
+          className="mx-1 mt-2.5 h-1.5 overflow-hidden rounded-full"
+          aria-label={`${completedTasks.length}/${totalTasks} việc đã xong`}
+        >
+          {
+            <div className="h-full w-full bg-primary/10">
               <div
                 className="h-full rounded-full bg-emerald-500 transition-all duration-300 ease-out"
-                style={{ width: `${progressPercent}%` }}
+                style={{
+                  width: `${progressPercent}%`,
+                  backgroundColor: accent,
+                }}
               />
             </div>
-          )}
+          }
         </div>
 
-        <div className="mt-2.5 flex h-8 items-center rounded-md bg-surface pr-1.5 shadow-card">
+        <div className="mt-2.5 flex h-9 items-center rounded-xl border border-primary/10 bg-surface/90 pr-1.5 shadow-sm">
           <AddTaskInline
             scheduledDate={dateString}
             variant="bar"
@@ -376,6 +389,11 @@ export function DayColumn({
             </button>
           )}
         </div>
+        <p className="mt-2 px-1 text-xs text-muted-foreground">
+          {totalTasks
+            ? `${completedTasks.length}/${totalTasks} việc đã xong`
+            : "Một ngày mới, thong thả thôi"}
+        </p>
       </div>
 
       {/* Tasks */}

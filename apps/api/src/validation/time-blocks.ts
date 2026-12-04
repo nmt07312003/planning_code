@@ -5,6 +5,9 @@
 import { z } from 'zod';
 import { uuidSchema, dateSchema, timeSchema } from '@open-sunsama/utils';
 
+// 24:00 is an end boundary; starts remain inside 00:00–23:59.
+const endTimeSchema = z.union([timeSchema, z.literal('24:00')]);
+
 /**
  * Helper function to validate time ordering
  */
@@ -22,7 +25,7 @@ export const createTimeBlockSchema = z.object({
   description: z.string().max(1000).optional().nullable(),
   date: dateSchema,
   startTime: timeSchema,
-  endTime: timeSchema,
+  endTime: endTimeSchema,
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, { error: 'Invalid hex color' }).optional().default('#3B82F6'),
   position: z.number().int().nonnegative().optional(),
 }).refine(
@@ -43,7 +46,7 @@ export const updateTimeBlockSchema = z.object({
   description: z.string().max(1000).optional().nullable(),
   date: dateSchema.optional(),
   startTime: timeSchema.optional(),
-  endTime: timeSchema.optional(),
+  endTime: endTimeSchema.optional(),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, { error: 'Invalid hex color' }).optional().nullable(),
   position: z.number().int().nonnegative().optional(),
 }).refine(
@@ -98,6 +101,7 @@ export const quickScheduleSchema = z.object({
 export function calculateEndTime(startTime: string, durationMins: number): string {
   const startMinutes = parseTimeToMinutes(startTime);
   const endMinutes = startMinutes + durationMins;
+  if (endMinutes === 1440) return '24:00';
   const hours = Math.floor(endMinutes / 60) % 24; // Handle overflow past midnight
   const minutes = endMinutes % 60;
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
@@ -108,7 +112,7 @@ export function calculateEndTime(startTime: string, durationMins: number): strin
  */
 export const cascadeResizeSchema = z.object({
   startTime: timeSchema,
-  endTime: timeSchema,
+  endTime: endTimeSchema,
 }).refine(
   (data) => {
     const startMinutes = parseTimeToMinutes(data.startTime);
@@ -129,6 +133,7 @@ export function timeToMinutes(time: string): number {
  * Convert minutes since midnight to time string (HH:MM)
  */
 export function minutesToTime(minutes: number): string {
+  if (minutes === 1440) return '24:00';
   const hours = Math.floor(minutes / 60) % 24;
   const mins = minutes % 60;
   return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;

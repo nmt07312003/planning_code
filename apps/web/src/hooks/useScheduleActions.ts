@@ -11,7 +11,7 @@ import { getApi } from "@/lib/api";
 import { taskKeys, timeBlockKeys } from "@/lib/query-keys";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { placeInFreeSlots } from "@/components/dashboard/week-layout";
+import { dayClock, placeInFreeSlots } from "@/components/dashboard/week-layout";
 
 export const AUTO_SCHEDULE_BUFFER_MINS = 10;
 const DEFAULT_MINS = 60;
@@ -73,7 +73,7 @@ export function useScheduleActions() {
         });
         toast({
           title: `Đã thêm "${input.title}"`,
-          description: `${format(input.start, "HH:mm")}–${format(addMinutes(input.start, input.mins), "HH:mm")}`,
+          description: `${dayClock(input.start, input.start)}–${dayClock(addMinutes(input.start, input.mins), input.start)}`,
         });
       } catch (error) {
         toast({

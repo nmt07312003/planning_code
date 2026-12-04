@@ -8,16 +8,23 @@ export function UnscheduledWeekRow({
   days,
   tasks,
   onOpenTask,
+  gridTemplateColumns,
 }: {
   days: Date[];
   tasks: Task[];
   onOpenTask: (task: Task) => void;
+  gridTemplateColumns?: string;
 }) {
   const deletion = useDeleteTask();
   if (!tasks.length) return null;
   return (
     <div
       aria-label="Công việc chưa xếp giờ trong tuần"
+      style={{
+        gridTemplateColumns,
+        scrollbarGutter: "stable",
+        overflowY: "hidden",
+      }}
       className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-y border-border/60 bg-primary/[0.025]"
     >
       <div className="px-1 py-3 text-center text-[10px] font-medium leading-tight text-muted-foreground">

@@ -54,7 +54,7 @@ export const insertTimeBlockSchema = createInsertSchema(timeBlocks, {
   description: z.string().max(1000).optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: 'Invalid date format (YYYY-MM-DD)' }),
   startTime: z.string().regex(timeFormatRegex, { error: 'Invalid time format (HH:MM)' }),
-  endTime: z.string().regex(timeFormatRegex, { error: 'Invalid time format (HH:MM)' }),
+  endTime: z.union([z.string().regex(timeFormatRegex, { error: 'Invalid time format (HH:MM)' }), z.literal('24:00')]),
   durationMins: z.number().int().positive({ error: 'Duration must be positive' }),
   color: z
     .string()
