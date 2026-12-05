@@ -191,15 +191,18 @@ export function TaskTray({
   };
 
   return (
-    <div className="flex flex-col rounded-xl border border-border/60 bg-card p-4">
-      <h2 className="text-base font-semibold">Góc công việc</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Kéo vào lịch hoặc bấm biểu tượng lịch để chọn ngày.
+    <div
+      className="overview-task-tray flex h-full min-h-0 flex-col rounded-xl border border-border/60 bg-card p-3"
+      aria-label="Thư viện kéo thả"
+    >
+      <h2 className="text-sm font-semibold">Góc công việc</h2>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Kéo việc sang ô giờ bên trái để xếp lịch.
       </p>
       <div
         role="group"
         aria-label="Danh sách công việc"
-        className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
+        className="mt-2 grid shrink-0 grid-cols-2 gap-1 rounded-lg bg-muted p-1"
       >
         {(
           [
@@ -213,7 +216,7 @@ export function TaskTray({
             aria-pressed={tab === id}
             onClick={() => setTab(id)}
             className={cn(
-              "min-h-9 rounded-md px-2 text-sm font-medium",
+              "min-h-8 rounded-md px-2 text-xs font-medium",
               tab === id
                 ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -224,107 +227,112 @@ export function TaskTray({
         ))}
       </div>
 
-      {tab === "tasks" && (
-        <>
-          <form
-            className="mt-3 flex items-center gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              submit();
-            }}
-          >
-            <input
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              placeholder="Thêm công việc, vd: Học Ceph 1h30"
-              className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-background/60 px-3 text-[13px] outline-none placeholder:text-muted-foreground/70 focus:border-primary"
-            />
-            <button
-              type="submit"
-              aria-label="Thêm công việc"
-              disabled={!parsed.title || createTask.isPending}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        {tab === "tasks" && (
+          <>
+            <form
+              className="mt-3 flex items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                submit();
+              }}
             >
-              <Plus className="h-4 w-4" />
-            </button>
-          </form>
-          {parsed.mins !== null && parsed.title && (
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              Ước lượng: {formatMinutes(parsed.mins)}
-            </p>
-          )}
-
-          <Section title="Chưa lên lịch" count={openBacklog.length}>
-            {openBacklog.length === 0 ? (
-              <Empty sticker="pencil">
-                Chưa có công việc nào. Thêm ở ô phía trên.
-              </Empty>
-            ) : (
-              openBacklog.map((t) => (
-                <TrayTask key={t.id} task={t} onOpen={onOpenTask} />
-              ))
-            )}
-          </Section>
-
-          <Section title="Tuần này, chưa xếp giờ" count={weekUnblocked.length}>
-            {weekUnblocked.length === 0 ? (
-              <Empty sticker="star">
-                Mọi công việc tuần này đều đã có khung giờ.
-              </Empty>
-            ) : (
-              weekUnblocked.map((t) => (
-                <TrayTask key={t.id} task={t} onOpen={onOpenTask} />
-              ))
-            )}
-          </Section>
-        </>
-      )}
-
-      {tab === "library" && (
-        <>
-          <Link
-            to="/app/activities"
-            className="mt-3 inline-flex min-h-9 items-center justify-center gap-1 rounded-lg border border-border text-sm font-medium text-primary hover:bg-accent"
-          >
-            <Plus className="h-4 w-4" /> Tạo việc trong thư viện
-          </Link>
-          {activities.length > 0 && (
-            <label className="mt-3 flex items-center gap-2 rounded-lg border border-border px-2">
-              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
               <input
-                aria-label="Tìm trong góc thư viện"
-                placeholder="Tìm việc…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                placeholder="Việc mới, vd: Đọc sách 30m"
+                className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-background/60 px-3 text-[13px] outline-none placeholder:text-muted-foreground/70 focus:border-primary"
               />
-            </label>
-          )}
-          <Section title="Việc dùng lại" count={visibleActivities.length}>
-            {activities.length === 0 ? (
-              <Empty sticker="book">
-                Chưa có hoạt động nào.{" "}
-                <Link
-                  to="/app/activities"
-                  className="text-primary hover:underline"
-                >
-                  Tạo trong Thư viện
-                </Link>
-              </Empty>
-            ) : visibleActivities.length === 0 ? (
-              <Empty>Không có việc khớp từ khóa.</Empty>
-            ) : (
-              visibleActivities.map((a) => (
-                <TrayActivity
-                  key={a.id}
-                  activity={a}
-                  onSchedule={() => setScheduling(a)}
-                />
-              ))
+              <button
+                type="submit"
+                aria-label="Thêm công việc"
+                disabled={!parsed.title || createTask.isPending}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </form>
+            {parsed.mins !== null && parsed.title && (
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Ước lượng: {formatMinutes(parsed.mins)}
+              </p>
             )}
-          </Section>
-        </>
-      )}
+
+            <Section title="Chưa lên lịch" count={openBacklog.length}>
+              {openBacklog.length === 0 ? (
+                <Empty sticker="pencil">
+                  Chưa có công việc nào. Thêm ở ô phía trên.
+                </Empty>
+              ) : (
+                openBacklog.map((t) => (
+                  <TrayTask key={t.id} task={t} onOpen={onOpenTask} />
+                ))
+              )}
+            </Section>
+
+            <Section
+              title="Tuần này, chưa xếp giờ"
+              count={weekUnblocked.length}
+            >
+              {weekUnblocked.length === 0 ? (
+                <Empty sticker="star">
+                  Mọi công việc tuần này đều đã có khung giờ.
+                </Empty>
+              ) : (
+                weekUnblocked.map((t) => (
+                  <TrayTask key={t.id} task={t} onOpen={onOpenTask} />
+                ))
+              )}
+            </Section>
+          </>
+        )}
+
+        {tab === "library" && (
+          <>
+            <Link
+              to="/app/activities"
+              className="mt-3 inline-flex min-h-9 items-center justify-center gap-1 rounded-lg border border-border text-sm font-medium text-primary hover:bg-accent"
+            >
+              <Plus className="h-4 w-4" /> Tạo mẫu việc
+            </Link>
+            {activities.length > 0 && (
+              <label className="mt-3 flex items-center gap-2 rounded-lg border border-border px-2">
+                <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <input
+                  aria-label="Tìm trong góc thư viện"
+                  placeholder="Tìm việc…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none"
+                />
+              </label>
+            )}
+            <Section title="Việc dùng lại" count={visibleActivities.length}>
+              {activities.length === 0 ? (
+                <Empty sticker="book">
+                  Chưa có hoạt động nào.{" "}
+                  <Link
+                    to="/app/activities"
+                    className="text-primary hover:underline"
+                  >
+                    Tạo trong Thư viện
+                  </Link>
+                </Empty>
+              ) : visibleActivities.length === 0 ? (
+                <Empty>Không có việc khớp từ khóa.</Empty>
+              ) : (
+                visibleActivities.map((a) => (
+                  <TrayActivity
+                    key={a.id}
+                    activity={a}
+                    onSchedule={() => setScheduling(a)}
+                  />
+                ))
+              )}
+            </Section>
+          </>
+        )}
+      </div>
       {scheduling && (
         <React.Suspense
           fallback={
@@ -361,9 +369,7 @@ function Section({
         {title}
         <span className="rounded bg-muted px-1.5 text-xs">{count}</span>
       </div>
-      <div className="flex max-h-[320px] flex-col gap-1.5 overflow-y-auto pr-0.5">
-        {children}
-      </div>
+      <div className="flex flex-col gap-2">{children}</div>
     </div>
   );
 }

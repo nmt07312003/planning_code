@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Flame,
   Plus,
   TrendingUp,
   Trash2,
@@ -70,6 +71,14 @@ import {
   AddTaskModal,
   prefetchAddTaskModal,
 } from "@/components/kanban/add-task-modal.lazy";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { getApi } from "@/lib/api";
 import { taskKeys, timeBlockKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
@@ -156,24 +165,26 @@ function StatCard({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-xl border border-border/60 bg-card px-4 py-3"
+        "flex min-w-0 items-center gap-2.5 rounded-xl border border-border/60 bg-card px-3 py-2.5"
       )}
     >
       <span
         className={cn(
-          "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+          "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
           t.badge
         )}
       >
-        <Icon className="h-5 w-5" strokeWidth={2.2} />
+        <Icon className="h-4 w-4" strokeWidth={2.2} />
       </span>
       <div className="min-w-0">
-        <div className="text-sm text-muted-foreground">{label}</div>
-        <div className="mt-0.5 text-xl font-semibold leading-tight tracking-tight">
+        <div className="text-xs text-muted-foreground">{label}</div>
+        <div className="mt-0.5 text-lg font-semibold leading-tight tracking-tight">
           {value}
         </div>
         {hint && (
-          <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>
+          <div className="overview-stat-hint mt-0.5 text-[11px] text-muted-foreground">
+            {hint}
+          </div>
         )}
       </div>
     </div>
@@ -674,28 +685,50 @@ export default function DashboardPage() {
   const firstName = user?.name?.split(" ")[0];
 
   return (
-    <div ref={pageRef} className="h-full overflow-y-auto">
-      <div className="px-4 py-5 lg:px-6">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {firstName ? `Không gian của ${firstName}` : "Không gian của tôi"}
-          </h1>
-          <Sticker name={stickerForDate(now)} size={40} tilt={-8} />
-        </div>
-        <p className="mt-0.5 text-[13px] capitalize text-muted-foreground">
-          {format(now, "EEEE, d MMMM, yyyy", { locale: vi })}
-        </p>
-
-        <PlanningStreakCard compact />
-
-        {allDoneToday && (
-          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-border/60 bg-pastel-mint/60 px-4 py-2.5 text-[14px] font-medium text-pastel-mint-fg">
-            <Sticker name="star" size={36} tilt={10} />
-            Xong hết rồi, giỏi quá!
+    <div ref={pageRef} className="overview-page">
+      <div className="overview-inner">
+        <div className="overview-heading">
+          <div className="flex min-w-0 items-center gap-2">
+            <Sticker name={stickerForDate(now)} size={30} tilt={-8} />
+            <div className="min-w-0">
+              <h1 className="truncate text-lg font-semibold tracking-tight">
+                {firstName
+                  ? `Không gian của ${firstName}`
+                  : "Không gian của tôi"}
+              </h1>
+              <p className="text-xs capitalize text-muted-foreground">
+                {format(now, "EEEE, d MMMM", { locale: vi })}
+              </p>
+            </div>
           </div>
-        )}
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="flex shrink-0 items-center gap-2">
+            {allDoneToday && (
+              <span className="text-xs font-medium text-emerald-500">
+                Xong hết rồi ✨
+              </span>
+            )}
+            <Dialog>
+              <DialogTrigger asChild>
+                <button
+                  type="button"
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium hover:bg-accent"
+                >
+                  <Flame className="h-4 w-4 text-orange-400" /> Giữ chuỗi
+                </button>
+              </DialogTrigger>
+              <DialogContent className="max-h-[80dvh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Nhịp đều đặn của bạn</DialogTitle>
+                  <DialogDescription>
+                    Theo dõi những hoạt động bạn đã chọn để giữ chuỗi.
+                  </DialogDescription>
+                </DialogHeader>
+                <PlanningStreakCard compact />
+              </DialogContent>
+            </Dialog>
+          </div>
+        </div>
+        <div className="overview-stats">
           <StatCard
             label="Đã hoàn thành"
             value={`${doneToday} / ${todayTasks.length}`}
@@ -719,31 +752,19 @@ export default function DashboardPage() {
           />
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-pastel-violet/40 px-4 py-3">
-          <Sticker name="notebook" size={36} tilt={-6} />
-          <p className="min-w-0 flex-1 text-sm text-foreground">
-            Chọn việc từ thư viện cho hôm nay, rồi bấm{" "}
-            <strong className="font-semibold">Xếp giờ</strong> để chọn giờ
-            trống.
-          </p>
-          <ActivityPicker date={todayKey} align="end">
-            <button
-              type="button"
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
-            >
-              <BookOpen className="h-4 w-4" /> Chọn việc hôm nay
-            </button>
-          </ActivityPicker>
-        </div>
-
-        <section className="mt-5" aria-label="Lịch tuần tổng quan">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[17px] font-semibold">Lịch tuần</h2>
+        <section className="overview-planner" aria-label="Lịch tuần tổng quan">
+          <div className="flex shrink-0 items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold">Lịch tuần</h2>
+              <span className="text-[11px] text-muted-foreground">
+                06:00–24:00
+              </span>
+            </div>
             <button
               type="button"
               aria-expanded={weekExpanded}
               aria-controls="overview-week-planner"
-              className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-accent"
+              className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
               onClick={() => {
                 const next = !weekExpanded;
                 setWeekExpanded(next);
@@ -757,16 +778,16 @@ export default function DashboardPage() {
                 }
               }}
             >
-              {weekExpanded ? "Thu gọn lịch tuần" : "Mở lịch tuần"}
+              {weekExpanded ? "Thu gọn" : "Mở lịch tuần"}
             </button>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Xếp và cân đối việc cho cả tuần ngay tại đây. Đây là cùng dữ liệu
-            với Lịch và Công việc; thay đổi sẽ được đồng bộ giữa các màn.
-          </p>
-          <div id="overview-week-planner" hidden={!weekExpanded}>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <div className="ml-2 flex items-center gap-0.5">
+          <div
+            id="overview-week-planner"
+            className="overview-planner-body"
+            hidden={!weekExpanded}
+          >
+            <div className="overview-week-toolbar">
+              <div className="flex items-center gap-0.5">
                 <button
                   type="button"
                   aria-label="Tuần trước"
@@ -798,6 +819,14 @@ export default function DashboardPage() {
                 {format(weekStart, "d/M", { locale: vi })} –{" "}
                 {format(addDays(weekStart, 6), "d/M", { locale: vi })}
               </span>
+              <ActivityPicker date={todayKey} align="end">
+                <button
+                  type="button"
+                  className="ml-auto inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-2.5 text-xs font-medium text-primary-foreground"
+                >
+                  <BookOpen className="h-3.5 w-3.5" /> Chọn việc hôm nay
+                </button>
+              </ActivityPicker>
               <button
                 type="button"
                 title="Thêm công việc (N)"
@@ -806,31 +835,31 @@ export default function DashboardPage() {
                   void prefetchAddTaskModal();
                   setIsAddOpen(true);
                 }}
-                className="ml-auto inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
+                className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 text-xs font-medium transition-colors hover:bg-accent"
               >
                 <Plus className="h-4 w-4" />
                 Tạo việc mới
               </button>
             </div>
 
-            <p className="mt-3 text-sm text-muted-foreground">
-              Bấm ô trống để tạo việc có giờ. Kéo việc vào lịch hoặc kéo mép
-              dưới để đổi thời lượng. Lịch hiển thị 06:00–24:00; bấm “việc song
-              song” để xem rõ các việc trùng giờ.
-            </p>
-            <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-              <div className="min-w-0 overflow-x-auto rounded-2xl border border-border/60 bg-card">
+            <div className="overview-workspace">
+              <div
+                ref={bodyRef}
+                className="overview-schedule rounded-xl border border-border/60 bg-card"
+                aria-label="Lịch kéo thả 06:00 đến 24:00"
+                tabIndex={0}
+              >
                 <div style={{ minWidth: minGridWidth }}>
                   {/* Day headers with load bar, library picker and auto-schedule */}
                   <div
                     style={{
                       gridTemplateColumns,
-                      scrollbarGutter: "stable",
-                      overflowY: "hidden",
                     }}
-                    className="grid border-b border-border/60 bg-gradient-to-r from-primary/5 via-pastel-pink/20 to-pastel-mint/20"
+                    className="sticky top-0 z-30 grid border-b border-border/60 bg-card"
                   >
-                    <div />
+                    <div className="sticky left-0 z-40 flex items-center justify-center bg-card text-[10px] text-muted-foreground">
+                      Giờ
+                    </div>
                     {days.map((d, dayIndex) => {
                       const isToday = isSameDay(d, now);
                       const key = format(d, "yyyy-MM-dd");
@@ -856,7 +885,7 @@ export default function DashboardPage() {
                         <div
                           key={key}
                           className={cn(
-                            "group/dayhead border-l border-border/60 px-1.5 pb-2 pt-2.5",
+                            "group/dayhead border-l border-border/60 px-1.5 pb-1 pt-2",
                             isToday ? "text-primary" : "text-muted-foreground"
                           )}
                           style={{
@@ -878,13 +907,13 @@ export default function DashboardPage() {
                               {format(d, "d")}
                             </span>
                           </div>
-                          <div className="mt-2 grid gap-1">
+                          <div className="mt-1 grid grid-cols-2 gap-0.5">
                             <ActivityPicker date={key} align="center">
                               <button
                                 type="button"
                                 aria-label={`Thêm từ thư viện vào ${format(d, "EEEE, d/M", { locale: vi })}`}
                                 title="Thêm từ thư viện"
-                                className="inline-flex min-h-8 items-center justify-center gap-1 rounded-md px-1.5 text-xs font-medium hover:bg-accent hover:text-foreground"
+                                className="inline-flex min-h-8 items-center justify-center gap-0.5 whitespace-nowrap rounded-md px-0.5 text-[11px] font-medium hover:bg-accent hover:text-foreground"
                               >
                                 <Plus className="h-3.5 w-3.5" /> Thêm việc
                               </button>
@@ -907,7 +936,7 @@ export default function DashboardPage() {
                                   )
                                 )
                               }
-                              className="inline-flex min-h-8 items-center justify-center gap-1 rounded-md px-1.5 text-xs font-medium hover:bg-accent hover:text-foreground disabled:cursor-wait disabled:opacity-40"
+                              className="inline-flex min-h-8 items-center justify-center gap-0.5 whitespace-nowrap rounded-md px-0.5 text-[11px] font-medium hover:bg-accent hover:text-foreground disabled:cursor-wait disabled:opacity-40"
                             >
                               <Wand2 className="h-3.5 w-3.5" />
                               {schedulingDays.includes(key)
@@ -937,7 +966,7 @@ export default function DashboardPage() {
                               }}
                             />
                           </div>
-                          <div className="mt-1 mb-1.5 text-center text-xs tabular-nums text-muted-foreground">
+                          <div className="mt-1 text-center text-[10px] tabular-nums text-muted-foreground">
                             {formatHours(dayMins)} / {formatHours(capacityMins)}
                           </div>
                           <ParallelBlocks
@@ -959,13 +988,12 @@ export default function DashboardPage() {
                     tasks={weekUnblocked}
                     onOpenTask={setSelectedTask}
                   />
-                  <div
-                    ref={bodyRef}
-                    style={{ scrollbarGutter: "stable" }}
-                    className="max-h-[560px] overflow-y-auto overflow-x-hidden"
-                  >
+                  <div>
                     <div style={{ gridTemplateColumns }} className="grid pb-5">
-                      <div className="relative" style={{ height: gridHeight }}>
+                      <div
+                        className="sticky left-0 z-10 bg-card"
+                        style={{ height: gridHeight }}
+                      >
                         {[...hours, 24].map((h, i) => (
                           <div
                             key={h}
@@ -1293,7 +1321,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
               </div>
-              <div className="min-w-0 lg:sticky lg:top-4 lg:self-start">
+              <div className="overview-library">
                 <TaskTray
                   weekUnblocked={weekUnblocked}
                   onOpenTask={setSelectedTask}

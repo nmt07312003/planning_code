@@ -22,12 +22,10 @@ export function UnscheduledWeekRow({
       aria-label="Công việc chưa xếp giờ trong tuần"
       style={{
         gridTemplateColumns,
-        scrollbarGutter: "stable",
-        overflowY: "hidden",
       }}
       className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-y border-border/60 bg-primary/[0.025]"
     >
-      <div className="px-1 py-3 text-center text-[10px] font-medium leading-tight text-muted-foreground">
+      <div className="sticky left-0 z-10 bg-card px-1 py-3 text-center text-[10px] font-medium leading-tight text-muted-foreground">
         Chưa
         <br />
         xếp giờ
