@@ -2,13 +2,11 @@
 
 import * as React from "react";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
-import { Download, X, FileText, Play, Loader2, Maximize2 } from "lucide-react";
-import { cn, resolveUploadUrl } from "@/lib/utils";
-import { formatFileSize, getFileIcon } from "@/hooks/useUploadAttachment";
+import { X, FileText, Play, Loader2, Maximize2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { AttachmentCard } from "./attachment-preview";
 import { useLightbox } from "./lightbox";
 import { usePrivateAttachmentUrl } from "@/hooks/usePrivateAttachmentUrl";
-import { downloadRoadmapFile, privateRoadmapFileId } from "@/lib/roadmap-files";
-import { toast } from "@/hooks/use-toast";
 
 /**
  * Image Node View Component
@@ -43,7 +41,7 @@ export function ImageNodeView({ node, deleteNode, selected }: NodeViewProps) {
           selected && "ring-2 ring-primary ring-offset-2"
         )}
       >
-        {isLoading && (
+        {isLoading && !resource.error && !hasError && (
           <div className="absolute inset-0 flex items-center justify-center bg-muted/50 animate-pulse">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
@@ -120,7 +118,7 @@ export function VideoNodeView({ node, deleteNode, selected }: NodeViewProps) {
           selected && "ring-2 ring-primary ring-offset-2"
         )}
       >
-        {isLoading && (
+        {isLoading && !resource.error && !hasError && (
           <div className="absolute inset-0 flex items-center justify-center bg-muted/50 animate-pulse z-10">
             <div className="flex flex-col items-center gap-2">
               <Play className="h-8 w-8 text-muted-foreground" />
@@ -179,122 +177,31 @@ export function FileAttachmentNodeView({
   selected,
 }: NodeViewProps) {
   const { src, filename, contentType, size } = node.attrs;
-  const icon = getFileIcon(contentType);
-  const lightbox = useLightbox();
-  const [previewRequested, setPreviewRequested] = React.useState(false);
-  const [wantOpen, setWantOpen] = React.useState(false);
-  const resource = usePrivateAttachmentUrl(src, previewRequested);
-  React.useEffect(() => {
-    if (wantOpen && resource.url) {
-      lightbox.open([
-        {
-          url: resource.url,
-          filename: filename || "File",
-          contentType: contentType || "",
-        },
-      ]);
-      setWantOpen(false);
-    }
-    if (wantOpen && resource.error) {
-      toast({
-        variant: "destructive",
-        title: "Không tải được tệp",
-        description: "Bạn thử lại nhé.",
-      });
-      setWantOpen(false);
-    }
-  }, [wantOpen, resource.url, resource.error, lightbox, filename, contentType]);
-
-  const handleDownload = () => {
-    const id = privateRoadmapFileId(src);
-    if (id) {
-      void downloadRoadmapFile({
-        id,
-        filename: filename || "Tệp đính kèm",
-        contentType: contentType || "application/octet-stream",
-        size: size || 0,
-      }).catch(() =>
-        toast({
-          variant: "destructive",
-          title: "Không tải được tệp",
-          description: "Bạn thử lại nhé.",
-        })
-      );
-      return;
-    }
-    // Open in new tab / trigger download
-    window.open(resolveUploadUrl(src) ?? src, "_blank");
-  };
-
-  const openPreview = () => {
-    if (privateRoadmapFileId(src)) {
-      setPreviewRequested(true);
-      setWantOpen(true);
-      return;
-    }
-    lightbox.open([
-      {
-        url: src,
-        filename: filename || "File",
-        contentType: contentType || "",
-      },
-    ]);
-  };
-
   return (
-    <NodeViewWrapper className="tiptap-file-attachment-wrapper">
-      <div
-        className={cn(
-          "inline-flex items-center gap-3 px-4 py-3 rounded-lg border",
-          "bg-muted/30 hover:bg-muted/50 transition-colors group",
-          "max-w-sm",
-          selected && "ring-2 ring-primary ring-offset-2"
-        )}
-      >
-        {/* File Icon + Info — click to preview in a modal */}
-        <button
-          type="button"
-          onClick={openPreview}
-          className="flex flex-1 items-center gap-3 min-w-0 text-left cursor-pointer focus:outline-hidden"
-          aria-label={`Xem ${filename}`}
-        >
-          <div className="shrink-0 text-2xl">{icon}</div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate" title={filename}>
-              {filename}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {formatFileSize(size)}
-            </p>
-          </div>
-        </button>
-
-        {/* Action Buttons */}
-        <div className="flex shrink-0 items-center gap-1">
+    <NodeViewWrapper
+      className={cn(
+        "tiptap-file-attachment-wrapper",
+        selected && "ring-2 ring-primary"
+      )}
+    >
+      <AttachmentCard
+        file={{
+          url: src,
+          filename: filename || "Tệp đính kèm",
+          contentType: contentType || "application/octet-stream",
+          size: size || 0,
+        }}
+        actions={
           <button
-            onClick={handleDownload}
-            className={cn(
-              "p-1.5 rounded-md text-muted-foreground",
-              "hover:bg-background hover:text-foreground transition-colors",
-              "focus:outline-hidden focus:ring-2 focus:ring-primary"
-            )}
-            aria-label="Tải tệp"
-          >
-            <Download className="h-4 w-4" />
-          </button>
-          <button
+            type="button"
+            aria-label="Gỡ tệp khỏi ghi chú"
             onClick={deleteNode}
-            className={cn(
-              "p-1.5 rounded-md text-muted-foreground",
-              "hover:bg-destructive/10 hover:text-destructive transition-colors",
-              "focus:outline-hidden focus:ring-2 focus:ring-destructive"
-            )}
-            aria-label="Xóa tệp"
+            className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
           >
             <X className="h-4 w-4" />
           </button>
-        </div>
-      </div>
+        }
+      />
     </NodeViewWrapper>
   );
 }

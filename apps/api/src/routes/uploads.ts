@@ -4,7 +4,9 @@
  */
 
 import { Hono } from 'hono';
-import { getDb, eq, users, attachments } from '@open-sunsama/database';
+import { bodyLimit } from 'hono/body-limit';
+import { RoadmapFileStore } from '../lib/roadmap-files.js';
+import { getDb, eq, and, users, tasks, attachments } from '@open-sunsama/database';
 import { ValidationError, NotFoundError } from '@open-sunsama/utils';
 import { auth, type AuthVariables } from '../middleware/auth.js';
 import {
@@ -96,7 +98,7 @@ uploadsRouter.post('/avatar', auth, async (c) => {
  * Accepts multipart form data with "file" field and optional "taskId"
  * Max size: 10MB, allowed types: images, videos, documents
  */
-uploadsRouter.post('/attachments', auth, async (c) => {
+uploadsRouter.post('/attachments', auth, bodyLimit({ maxSize: 10 * 1024 * 1024 + 65536 }), async (c) => {
   const userId = c.get('userId');
   const body = await c.req.parseBody();
 
@@ -108,6 +110,26 @@ uploadsRouter.post('/attachments', auth, async (c) => {
     throw new ValidationError('No file provided', {
       file: ['File is required'],
     });
+  }
+
+  const db = getDb();
+  if (taskId) {
+    if (typeof taskId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(taskId)) throw new ValidationError('Chọn công việc hợp lệ.');
+    const [ownedTask] = await db.select({ id: tasks.id }).from(tasks)
+      .where(and(eq(tasks.id, taskId), eq(tasks.userId, userId))).limit(1);
+    if (!ownedTask) throw new NotFoundError('Task', taskId);
+  }
+  if (process.env.SINGLE_USER_MODE === 'true') {
+    const store = new RoadmapFileStore();
+    const saved = await store.save(userId, file.name, file.type, Buffer.from(await file.arrayBuffer()));
+    try {
+      const [attachment] = await db.insert(attachments).values({
+        taskId: typeof taskId === 'string' ? taskId : null, userId,
+        url: `/roadmap-files/${saved.id}`, filename: saved.filename,
+        contentType: saved.contentType, size: saved.size, s3Key: `local-roadmap:${saved.id}`,
+      }).returning();
+      return c.json({ success: true, data: attachment }, 201);
+    } catch (error) { await store.remove(userId, saved.id).catch(() => {}); throw error; }
   }
 
   // Validate file type
@@ -146,7 +168,6 @@ uploadsRouter.post('/attachments', auth, async (c) => {
   const url = await uploadToS3(key, buffer, file.type);
 
   // Save attachment metadata to database
-  const db = getDb();
   const [attachment] = await db.insert(attachments).values({
     taskId: typeof taskId === 'string' ? taskId : null,
     userId,

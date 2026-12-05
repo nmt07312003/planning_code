@@ -17,6 +17,8 @@ import { PriorityIcon, PRIORITY_LABELS } from "@/components/ui/priority-badge";
 import { RichTextEditor } from "@/components/ui/rich-text-editor.lazy";
 import { cn, TIME_PRESETS, formatTimeDisplayCompact } from "@/lib/utils";
 import { useUpdateIdea } from "@/hooks/useIdeas";
+import { hasRichTextContent } from "@/lib/attachment-preview";
+import { toast } from "@/hooks/use-toast";
 import { IdeaSubtaskList } from "./idea-subtask-list";
 
 const PRIORITIES: TaskPriority[] = ["P0", "P1", "P2", "P3"];
@@ -42,13 +44,16 @@ export function IdeaEditDialog({
   const [title, setTitle] = React.useState(idea.title);
   const [notes, setNotes] = React.useState(idea.notes ?? "");
   const updateIdea = useUpdateIdea(boardId);
+  const [uploading, setUploading] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
+  const savingRef = React.useRef(false);
 
   React.useEffect(() => {
     if (open) {
       setTitle(idea.title);
       setNotes(idea.notes ?? "");
     }
-  }, [open, idea]);
+  }, [open, idea.id]);
 
   const isCompleted = !!idea.completedAt;
 
@@ -63,18 +68,37 @@ export function IdeaEditDialog({
     }
   };
 
-  const handleOpenChange = (next: boolean) => {
-    if (!next) {
-      // Persist notes on close.
-      const cleaned = notes.replace(/<[^>]*>/g, "").trim().length ? notes : "";
-      if (cleaned !== (idea.notes ?? "")) {
-        updateIdea.mutate({
-          id: idea.id,
-          input: { notes: cleaned || null },
-        });
-      }
+  const handleOpenChange = async (next: boolean) => {
+    if (next) {
+      onOpenChange(true);
+      return;
     }
-    onOpenChange(next);
+    if (uploading) {
+      toast({ title: "Chờ tệp tải xong rồi lưu nhé" });
+      return;
+    }
+    if (savingRef.current) return;
+    const cleaned = hasRichTextContent(notes) ? notes : "";
+    const nextTitle = title.trim() || idea.title;
+    savingRef.current = true;
+    setSaving(true);
+    try {
+      if (cleaned !== (idea.notes ?? "") || nextTitle !== idea.title)
+        await updateIdea.mutateAsync({
+          id: idea.id,
+          input: { title: nextTitle, notes: cleaned || null },
+        });
+      onOpenChange(false);
+    } catch {
+      toast({
+        variant: "destructive",
+        title: "Chưa lưu được bước này",
+        description: "Nội dung vẫn ở đây. Bạn thử lưu lại nhé.",
+      });
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
   };
 
   const setPriority = (priority: TaskPriority) => {
@@ -220,16 +244,29 @@ export function IdeaEditDialog({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Ghi chú
+              Nội dung & tài liệu của bước này
             </Label>
             <RichTextEditor
               uploadScope="roadmap"
+              onUploadingChange={setUploading}
               value={notes}
               onChange={setNotes}
-              placeholder="Thêm chi tiết..."
+              placeholder="Ghi rõ bước cần làm; thêm đề bài, ảnh minh họa hoặc kết quả cho bước này…"
               minHeight="120px"
             />
           </div>
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-border/50 bg-primary/5 px-5 py-3">
+          <p className="text-xs text-muted-foreground">
+            Ảnh và tệp được lưu cùng bước này.
+          </p>
+          <Button
+            size="sm"
+            disabled={saving || uploading}
+            onClick={() => void handleOpenChange(false)}
+          >
+            {uploading ? "Đang tải tệp…" : saving ? "Đang lưu…" : "Lưu & đóng"}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

@@ -8,6 +8,8 @@ import { getDb, attachments, eq, and } from '@open-sunsama/database';
 import { NotFoundError } from '@open-sunsama/utils';
 import { auth, type AuthVariables } from '../middleware/auth.js';
 import { deleteFromS3 } from '../lib/s3.js';
+import { RoadmapFileStore } from '../lib/roadmap-files.js';
+import { localAttachmentId } from '../lib/attachment-storage.js';
 
 const attachmentsRouter = new Hono<{ Variables: AuthVariables }>();
 
@@ -95,8 +97,9 @@ attachmentsRouter.delete('/:id', auth, async (c) => {
     throw new NotFoundError('Attachment', attachmentId);
   }
 
-  // Delete from S3
-  await deleteFromS3(attachment.s3Key);
+  const localId = localAttachmentId(attachment.s3Key);
+  if (localId) await new RoadmapFileStore().remove(userId, localId);
+  else await deleteFromS3(attachment.s3Key);
 
   // Delete from database
   await db.delete(attachments).where(eq(attachments.id, attachmentId));

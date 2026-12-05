@@ -37,6 +37,7 @@ interface RichTextEditorProps {
   variant?: "boxed" | "plain";
   enableFileUpload?: boolean;
   uploadScope?: "roadmap";
+  onUploadingChange?: (uploading: boolean) => void;
   autoFocus?: boolean;
 }
 
@@ -333,19 +334,24 @@ export function RichTextEditor({
   autoFocus = false,
   variant = "boxed",
   uploadScope,
+  onUploadingChange,
 }: RichTextEditorProps) {
   const uploadAttachment = useUploadAttachment(uploadScope);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const [isUploading, setIsUploading] = React.useState(false);
+  const [uploadCount, setUploadCount] = React.useState(0);
+  const isUploading = uploadCount > 0;
+  React.useEffect(() => {
+    onUploadingChange?.(isUploading);
+  }, [isUploading, onUploadingChange]);
 
   const handleUpload = React.useCallback(
     async (file: File): Promise<UploadResult> => {
-      setIsUploading(true);
+      setUploadCount((count) => count + 1);
       try {
         const result = await uploadAttachment.mutateAsync(file);
         return result;
       } finally {
-        setIsUploading(false);
+        setUploadCount((count) => Math.max(0, count - 1));
       }
     },
     [uploadAttachment]

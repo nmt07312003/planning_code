@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Attachment } from "@open-sunsama/types";
 import { toast } from "@/hooks/use-toast";
+import { optimizeUploadImage } from "@/lib/optimize-upload-image";
 import { validateFile } from "./useUploadAttachment";
 
 /**
@@ -35,7 +36,12 @@ export function useTaskAttachments(taskId: string) {
   const queryClient = useQueryClient();
 
   // Fetch attachments for this task
-  const { data: attachments = [], isLoading, error, isError } = useQuery({
+  const {
+    data: attachments = [],
+    isLoading,
+    error,
+    isError,
+  } = useQuery({
     queryKey: attachmentKeys.list(taskId),
     queryFn: async (): Promise<Attachment[]> => {
       const token = localStorage.getItem("open_sunsama_token");
@@ -58,7 +64,9 @@ export function useTaskAttachments(taskId: string) {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(
-          errorData.message || `Failed to fetch attachments: ${response.status}`
+          errorData.error?.message ||
+            errorData.message ||
+            `Failed to fetch attachments: ${response.status}`
         );
       }
 
@@ -79,7 +87,8 @@ export function useTaskAttachments(taskId: string) {
   // Upload mutation
   const uploadMutation = useMutation({
     mutationFn: async (file: File): Promise<Attachment> => {
-      // Validate file before upload
+      file = await optimizeUploadImage(file);
+      // Validate the optimized file before uploading.
       const validation = validateFile(file);
       if (!validation.valid) {
         throw new Error(validation.error);
@@ -106,7 +115,9 @@ export function useTaskAttachments(taskId: string) {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(
-          errorData.message || `Upload failed with status ${response.status}`
+          errorData.error?.message ||
+            errorData.message ||
+            `Upload failed with status ${response.status}`
         );
       }
 
@@ -129,7 +140,8 @@ export function useTaskAttachments(taskId: string) {
       toast({
         variant: "destructive",
         title: "Tải lên thất bại",
-        description: error instanceof Error ? error.message : "Không tải được tệp lên",
+        description:
+          error instanceof Error ? error.message : "Không tải được tệp lên",
       });
     },
   });
@@ -143,20 +155,19 @@ export function useTaskAttachments(taskId: string) {
       }
 
       const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:3001";
-      const response = await fetch(
-        `${baseUrl}/attachments/${attachmentId}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${baseUrl}/attachments/${attachmentId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(
-          errorData.message || `Delete failed with status ${response.status}`
+          errorData.error?.message ||
+            errorData.message ||
+            `Delete failed with status ${response.status}`
         );
       }
 
@@ -178,7 +189,8 @@ export function useTaskAttachments(taskId: string) {
       toast({
         variant: "destructive",
         title: "Xóa thất bại",
-        description: error instanceof Error ? error.message : "Không xóa được tệp",
+        description:
+          error instanceof Error ? error.message : "Không xóa được tệp",
       });
     },
   });

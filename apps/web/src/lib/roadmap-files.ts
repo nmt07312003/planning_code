@@ -46,8 +46,11 @@ export async function downloadRoadmapFile(file: RoadmapFile) {
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
-export async function getRoadmapFileBlob(file: Pick<RoadmapFile, "id">) {
-  return (await request(`/${encodeURIComponent(file.id)}`)).blob();
+export async function getRoadmapFileBlob(
+  file: Pick<RoadmapFile, "id">,
+  signal?: AbortSignal
+) {
+  return (await request(`/${encodeURIComponent(file.id)}`, { signal })).blob();
 }
 export function privateRoadmapFileId(src: string): string | null {
   return /^\/roadmap-files\/([0-9a-f-]{36})$/i.exec(src)?.[1] ?? null;

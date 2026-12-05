@@ -279,7 +279,7 @@ export function DayColumn({
   return (
     <div
       style={{
-        background: `linear-gradient(180deg, color-mix(in srgb, ${accent} 10%, transparent), transparent 70%)`,
+        background: `linear-gradient(180deg, color-mix(in srgb, ${accent} 16%, transparent), transparent 70%)`,
         borderTop: `3px solid ${accent}`,
       }}
       ref={setNodeRef}
@@ -289,14 +289,14 @@ export function DayColumn({
         fill
           ? "w-full"
           : wide
-            ? "w-full max-w-[340px] px-1"
+            ? "w-full max-w-[680px] px-2"
             : "w-[calc(100vw-1rem)] sm:w-[280px] sm:min-w-[280px] sm:max-w-[280px] sm:px-1",
         // Subtle highlight during any drag operation
         isDragging && !isDropTarget && "bg-muted/20",
         // Drop target highlight with ring
         isDropTarget && "bg-primary/5 ring-2 ring-primary/20 ring-inset",
         // Past days are slightly muted
-        pastDay && "opacity-60"
+        pastDay && "border-border/60"
       )}
     >
       {/* Day header, as in Sunsama: weekday and date, a progress bar on
@@ -450,7 +450,7 @@ export function DayColumn({
                 !isDragging && (
                   <div className="flex flex-col items-center gap-1 py-6 text-center text-[12px] text-muted-foreground/80">
                     <Sticker name="mug" size={34} tilt={-6} />
-                    Ngày trống, thư giãn chút nhé
+                    {searchQuery.trim() ? "Không có việc khớp tìm kiếm trong ngày này" : "Ngày trống, thư giãn chút nhé"}
                   </div>
                 )}
 

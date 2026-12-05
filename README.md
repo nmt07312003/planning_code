@@ -11,6 +11,14 @@ Repo chỉ có mã nguồn sạch. Mỗi người chạy app trên máy riêng v
 - Bấm **“việc song song”** dưới đầu ngày để xem đầy đủ tên, giờ, mở chi tiết hoặc xóa việc.
 - Bảng công việc có màu pastel theo ngày và theo việc; tiến độ hoàn thành hiển thị trên từng cột.
 
+## Dùng ảnh và tệp đính kèm
+
+- **Lộ trình → Tài liệu tham khảo của lộ trình:** lưu đề bài, kế hoạch, tài liệu dùng chung cho cả dự án. Có thể kéo thả nhiều tệp và tìm theo tên.
+- **Mở một thẻ trong Lộ trình:** thêm ảnh minh họa, đề bài hoặc kết quả của riêng bước đó trong ghi chú, rồi bấm **Lưu & đóng**. Có thể dán ảnh bằng Ctrl+V.
+- **Mở một Công việc → Tài liệu của công việc:** thêm các tệp cần dùng khi thực hiện việc đó. Tệp trong ghi chú cũng mở xem được sau khi lưu.
+- Bấm tên hoặc hình thu nhỏ để xem ảnh, PDF, video và văn bản ngay trong web. Ảnh/PDF có phóng to; Word, Excel, PowerPoint và ZIP tải về để mở bằng ứng dụng phù hợp.
+- Tệp của bản chạy riêng được lưu trong volume `api_secrets`, cùng vùng sao lưu ảnh/tệp hiện có; không cần cấu hình S3. Khi cập nhật hãy giữ volume này.
+
 ## Mở lần đầu
 
 1. Mở Docker Desktop.
@@ -62,5 +70,7 @@ powershell -NoProfile -File .\tests\update-helper.tests.ps1
 - [Cách dùng đầy đủ](HUONG-DAN-MO-WEB.txt)
 - [Mã nguồn gốc và tài liệu upstream](README-UPSTREAM.md)
 - [Giấy phép MIT](LICENSE)
+
+Bộ đọc PDF dùng PDF.js của Mozilla, theo [giấy phép Apache 2.0](apps/web/public/third-party/pdfjs-LICENSE.txt).
 
 Ứng dụng dùng Bun, React/Vite và Hono, với PostgreSQL và Redis khi self-host. Lệnh Docker được đóng gói sẵn cho người dùng Windows; các nền tảng khác có thể chạy `docker compose up -d --build` tại thư mục repo.

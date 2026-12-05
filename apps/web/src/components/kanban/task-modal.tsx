@@ -338,8 +338,14 @@ export function TaskModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, task, onOpenChange, navigate]);
 
+  const [notesUploading, setNotesUploading] = React.useState(false);
+
   // Handle save on close
   const handleOpenChange = (newOpen: boolean) => {
+    if (!newOpen && notesUploading) {
+      toast({ title: "Chờ tệp tải xong rồi đóng nhé" });
+      return;
+    }
     if (!newOpen && task) {
       const hasChanges =
         title !== task.title ||
@@ -905,6 +911,7 @@ export function TaskModal({
     >
       <NotesField
         notes={description}
+        onUploadingChange={setNotesUploading}
         onChange={setDescription}
         onBlur={() => {
           if (!isCompose && description !== (renderTask.notes || ""))

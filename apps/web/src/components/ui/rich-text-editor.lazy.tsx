@@ -24,6 +24,7 @@ type RichTextEditorProps = {
   minHeight?: string;
   enableFileUpload?: boolean;
   uploadScope?: "roadmap";
+  onUploadingChange?: (uploading: boolean) => void;
   autoFocus?: boolean;
   variant?: "boxed" | "plain";
 };

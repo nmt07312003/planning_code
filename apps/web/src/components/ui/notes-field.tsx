@@ -7,6 +7,7 @@ interface NotesFieldProps {
   notes: string;
   onChange: (value: string) => void;
   onBlur: () => void;
+  onUploadingChange?: (uploading: boolean) => void;
   placeholder?: string;
   minHeight?: string;
 }
@@ -20,9 +21,11 @@ export function NotesField({
   notes,
   onChange,
   onBlur,
+  onUploadingChange,
   placeholder = "Thêm ghi chú...",
   minHeight = "60px",
 }: NotesFieldProps) {
+  const [uploading, setUploading] = React.useState(false);
   const [isEditing, setIsEditing] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
@@ -38,7 +41,7 @@ export function NotesField({
       }
       // Focus left the component - save and close
       onBlur();
-      setIsEditing(false);
+      // Keep the editor mounted while file pickers or preview dialogs have focus.
     },
     [onBlur]
   );
@@ -48,12 +51,27 @@ export function NotesField({
       <div ref={containerRef} onBlur={handleBlur}>
         <RichTextEditor
           value={notes}
+          onUploadingChange={(value) => {
+            setUploading(value);
+            onUploadingChange?.(value);
+          }}
           onChange={onChange}
           placeholder={placeholder}
           minHeight={minHeight}
           autoFocus
           variant="plain"
         />
+        <button
+          type="button"
+          disabled={uploading}
+          onClick={() => {
+            onBlur();
+            setIsEditing(false);
+          }}
+          className="mt-2 rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary disabled:opacity-50"
+        >
+          {uploading ? "Đang tải tệp…" : "Xong ghi chú"}
+        </button>
       </div>
     );
   }

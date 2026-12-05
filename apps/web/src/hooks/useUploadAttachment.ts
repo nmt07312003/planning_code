@@ -1,10 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
+import { optimizeUploadImage } from "@/lib/optimize-upload-image";
 import { uploadRoadmapFile } from "@/lib/roadmap-files";
 
 // File size limits
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB for images
+const MAX_IMAGE_SIZE = MAX_FILE_SIZE;
 
 // Supported file types
 const SUPPORTED_IMAGE_TYPES = [
@@ -12,7 +13,6 @@ const SUPPORTED_IMAGE_TYPES = [
   "image/png",
   "image/gif",
   "image/webp",
-  "image/svg+xml",
 ];
 const SUPPORTED_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 const SUPPORTED_DOCUMENT_TYPES = [
@@ -25,6 +25,9 @@ const SUPPORTED_DOCUMENT_TYPES = [
   "text/csv",
   "application/json",
   "application/zip",
+  "text/markdown",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 ];
 
 export interface UploadResult {
@@ -52,6 +55,11 @@ export function isFileSupported(file: File): boolean {
 }
 
 export function validateFile(file: File): { valid: boolean; error?: string } {
+  if (!file.size)
+    return {
+      valid: false,
+      error: "Tệp đang rỗng. Bạn chọn tệp có nội dung nhé.",
+    };
   // Check if file type is supported
   if (!isFileSupported(file)) {
     return {
@@ -108,6 +116,7 @@ export function useUploadAttachment(scope?: "roadmap") {
         const uploaded = await uploadRoadmapFile(file);
         return { ...uploaded, url: `/roadmap-files/${uploaded.id}` };
       }
+      file = await optimizeUploadImage(file);
       // Validate file before upload
       const validation = validateFile(file);
       if (!validation.valid) {
@@ -139,7 +148,9 @@ export function useUploadAttachment(scope?: "roadmap") {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(
-          errorData.message || `Upload failed with status ${response.status}`
+          errorData.error?.message ||
+            errorData.message ||
+            `Upload failed with status ${response.status}`
         );
       }
 

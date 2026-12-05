@@ -41,7 +41,7 @@ export function ViewSearch({
       <button
         type="button"
         onClick={openSearch}
-        aria-label="Search"
+        aria-label="Tìm kiếm"
         className={cn(
           "flex h-8 items-center gap-1.5 rounded-md border border-input px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
           className
@@ -75,6 +75,7 @@ export function ViewSearch({
           if (!value) setOpen(false);
         }}
         placeholder={placeholder}
+        aria-label={placeholder}
         className="w-36 min-w-0 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground sm:w-48"
       />
       {value && (

@@ -1,75 +1,107 @@
 "use client";
-
 import DOMPurify from "dompurify";
 import { useMemo } from "react";
-import { cn, resolveUploadUrl } from "@/lib/utils";
-import { useLightbox } from "./lightbox";
+import { cn } from "@/lib/utils";
+import { AttachmentCard, type PreviewFile } from "./attachment-preview";
 
-interface HtmlContentProps {
+export function HtmlContent({
+  html,
+  className,
+}: {
   html: string;
   className?: string;
-}
-
-export function HtmlContent({ html, className }: HtmlContentProps) {
-  const lightbox = useLightbox();
-  const sanitizedHtml = useMemo(() => {
-    if (!html) return null;
-    const clean = DOMPurify.sanitize(html, {
+}) {
+  const content = useMemo(() => {
+    const clean = DOMPurify.sanitize(html || "", {
       ALLOWED_TAGS: [
-        "p", "br", "strong", "b", "em", "i", "u", "s", "a",
-        "ul", "ol", "li", "blockquote", "pre", "code", "span", "div", "img",
-        "h1", "h2", "h3", "h4", "h5", "h6", "hr",
+        "p",
+        "br",
+        "strong",
+        "b",
+        "em",
+        "i",
+        "u",
+        "s",
+        "a",
+        "ul",
+        "ol",
+        "li",
+        "blockquote",
+        "pre",
+        "code",
+        "span",
+        "div",
+        "img",
+        "video",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "hr",
       ],
-      ALLOWED_ATTR: ["href", "target", "rel", "class", "src", "alt", "title"],
-      ADD_ATTR: ["target"],
+      ALLOWED_ATTR: [
+        "href",
+        "target",
+        "rel",
+        "class",
+        "src",
+        "alt",
+        "title",
+        "data-type",
+        "data-src",
+        "data-filename",
+        "data-content-type",
+        "data-size",
+      ],
     });
-    // Uploads are stored as relative proxy paths — resolve to the API origin
-    // so <img> tags actually load when rendered on the frontend domain.
-    return clean.replace(
-      /src="(\/uploads\/[^"]*)"/g,
-      (_m, p1) => `src="${resolveUploadUrl(p1)}"`
-    );
+    const doc = new DOMParser().parseFromString(clean, "text/html");
+    const files: PreviewFile[] = [];
+    doc
+      .querySelectorAll('img,video,div[data-type="file-attachment"]')
+      .forEach((el) => {
+        const url = el.getAttribute("data-src") || el.getAttribute("src") || "";
+        if (/^(https?:\/\/|\/uploads\/|\/roadmap-files\/)/i.test(url))
+          files.push({
+            url,
+            filename:
+              el.getAttribute("data-filename") ||
+              el.getAttribute("alt") ||
+              el.getAttribute("title") ||
+              (el.tagName === "IMG" ? "Ảnh đính kèm" : "Tệp đính kèm"),
+            contentType:
+              el.getAttribute("data-content-type") ||
+              (el.tagName === "IMG"
+                ? "image/*"
+                : el.tagName === "VIDEO"
+                  ? "video/mp4"
+                  : "application/octet-stream"),
+            size: Number(el.getAttribute("data-size")) || 0,
+          });
+        el.remove();
+      });
+    doc.querySelectorAll("a").forEach((a) => {
+      a.setAttribute("rel", "noopener noreferrer");
+    });
+    return {
+      text: doc.body.innerHTML,
+      hasText: !!doc.body.textContent?.trim(),
+      files,
+    };
   }, [html]);
-
-  if (!sanitizedHtml) {
-    return null;
-  }
-
-  // Check for actual content
-  const hasContent = sanitizedHtml.replace(/<[^>]*>/g, "").trim() !== "";
-
-  if (!hasContent) {
-    return null;
-  }
-
+  if (!content.hasText && !content.files.length) return null;
   return (
-    <div
-      onClick={(e) => {
-        // Click an inline image to preview it in the lightbox.
-        const target = e.target as HTMLElement;
-        if (target.tagName === "IMG") {
-          const img = target as HTMLImageElement;
-          lightbox.open([
-            {
-              url: img.currentSrc || img.src,
-              filename: img.alt || "Image",
-              contentType: "image/*",
-            },
-          ]);
-        }
-      }}
-      className={cn(
-        // Compact text like Linear - smaller font, tighter spacing
-        "prose dark:prose-invert max-w-none",
-        "text-[13px] leading-relaxed",
-        "prose-p:my-0.5 prose-ul:my-0.5 prose-ol:my-0.5 prose-li:my-0",
-        "[&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5",
-        "prose-headings:font-semibold prose-headings:my-1 prose-h1:text-base prose-h2:text-sm prose-h3:text-[13px]",
-        "prose-a:underline prose-a:underline-offset-2",
-        "[&_img]:cursor-zoom-in",
-        className
+    <div className={cn("space-y-2", className)}>
+      {content.hasText && (
+        <div
+          className="prose dark:prose-invert max-w-none text-[13px] leading-relaxed prose-p:my-0.5 prose-ul:my-0.5 prose-ol:my-0.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 prose-headings:font-semibold prose-headings:my-1 prose-a:underline"
+          dangerouslySetInnerHTML={{ __html: content.text }}
+        />
       )}
-      dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
-    />
+      {content.files.map((file, index) => (
+        <AttachmentCard key={`${file.url}-${index}`} file={file} />
+      ))}
+    </div>
   );
 }

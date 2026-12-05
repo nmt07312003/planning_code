@@ -16,37 +16,23 @@ import { KanbanNavigationProvider } from "./kanban-navigation-context";
 import { addDays, format, startOfDay, subDays } from "date-fns";
 
 export type BoardMode = "board" | "day";
-const MODE_KEY = "open-sunsama-board-mode";
 
-/** Board (several days side by side) or Today (one day), remembered here. */
+/** Show multiple days by default; explicit single-day choices live in the URL. */
 export function useBoardMode(): [BoardMode, (mode: BoardMode) => void] {
   const navigate = useNavigate();
   const { view } = useSearch({ strict: false }) as { view?: BoardMode };
-  const [savedMode, setMode] = React.useState<BoardMode>(() => {
-    try {
-      return localStorage.getItem(MODE_KEY) === "board" ? "board" : "day";
-    } catch {
-      return "day";
-    }
-  });
+
   const update = React.useCallback(
     (next: BoardMode) => {
-      setMode(next);
       void navigate({
         to: "/app/board",
         search: (previous) => ({ ...previous, view: next }),
-        replace: true,
         resetScroll: false,
       });
-      try {
-        localStorage.setItem(MODE_KEY, next);
-      } catch {
-        // The choice lasts for this visit only.
-      }
     },
     [navigate]
   );
-  return [view ?? savedMode, update];
+  return [view ?? "board", update];
 }
 
 interface KanbanBoardProps {
@@ -236,7 +222,7 @@ export function KanbanBoard({
         {isDay ? (
           // The day and its calendar sit together in the middle of the page,
           // as in Sunsama's Today.
-          <div className="flex min-h-0 flex-1 justify-center gap-5 overflow-hidden px-4">
+          <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 justify-center gap-5 overflow-hidden px-4 pb-4">
             <DayColumn
               key={format(day, "yyyy-MM-dd")}
               date={day}
@@ -254,7 +240,7 @@ export function KanbanBoard({
           /* Kanban Board - DndContext is provided by TasksDndProvider */
           <div
             ref={containerRef}
-            className="scrollbar-thin flex-1 overflow-x-auto overflow-y-hidden snap-x snap-mandatory sm:snap-none"
+            className="scrollbar-thin min-h-0 flex-1 overflow-x-auto overflow-y-hidden snap-x snap-mandatory sm:snap-none"
             onScroll={handleScroll}
           >
             <div
@@ -289,6 +275,13 @@ export function KanbanBoard({
               })}
             </div>
           </div>
+        )}
+
+        {!isDay && (
+          <p className="shrink-0 border-t border-border/40 bg-card/60 px-4 py-2 text-xs text-muted-foreground">
+            Kế hoạch theo từng ngày · Cuộn ngang để xem các ngày khác. Bấm tên
+            việc để xem chi tiết, ghi chú và tài liệu.
+          </p>
         )}
 
         {/* Task Detail Modal */}

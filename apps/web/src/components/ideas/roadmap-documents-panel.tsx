@@ -17,6 +17,7 @@ export function RoadmapDocumentsPanel({ boardId }: { boardId: string }) {
   return (
     <div className="shrink-0 px-4 py-3">
       <RoadmapDocuments
+        key={boardId}
         details={details}
         onSave={async (transform) => {
           if (busy.current) return false;
