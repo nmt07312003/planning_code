@@ -818,7 +818,7 @@ export default function DashboardPage() {
               dưới để đổi thời lượng. Lịch hiển thị 06:00–24:00; bấm “việc song
               song” để xem rõ các việc trùng giờ.
             </p>
-            <div className="mt-3 grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
+            <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
               <div className="min-w-0 overflow-x-auto rounded-2xl border border-border/60 bg-card">
                 <div style={{ minWidth: minGridWidth }}>
                   {/* Day headers with load bar, library picker and auto-schedule */}
@@ -1293,7 +1293,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
               </div>
-              <div className="min-w-0 xl:sticky xl:top-4 xl:self-start">
+              <div className="min-w-0 lg:sticky lg:top-4 lg:self-start">
                 <TaskTray
                   weekUnblocked={weekUnblocked}
                   onOpenTask={setSelectedTask}
