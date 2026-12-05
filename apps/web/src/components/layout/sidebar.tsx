@@ -2,6 +2,7 @@ import * as React from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
+  ClipboardPenLine,
   Calendar,
   CheckSquare,
   LayoutDashboard,
@@ -224,6 +225,13 @@ export function Sidebar() {
         >
           <NavIcon icon={Flame} tone="peach" />
           Giữ chuỗi
+        </Link>
+        <Link
+          to="/app/review"
+          className={cn(itemClass, isActive("/app/review") && activeClass)}
+        >
+          <NavIcon icon={ClipboardPenLine} tone="violet" />
+          <span className="min-w-0">Nhìn lại & giải trình</span>
         </Link>
         <Link
           to="/app/nbteaa"

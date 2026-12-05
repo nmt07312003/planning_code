@@ -18,6 +18,14 @@ Repo chỉ có mã nguồn sạch. Mỗi người chạy app trên máy riêng v
 - **Hành trình 30 ngày**: bấm Thêm hành trình, nhập tên/ngày rồi chọn **Tạo & bắt đầu**. Hành trình được lưu và hiển thị ngay tại Thống kê; có sửa, xóa và check ngày độc lập với công việc.
 - **Thư viện việc** hiện danh sách và tìm kiếm trước. Nút Thêm hoạt động mở form tạo mẫu riêng.
 
+## Nhìn lại & giải trình, khôi phục chuỗi
+
+- Mục riêng **Nhìn lại & giải trình** gom công việc chưa hoàn thành/hoàn thành muộn, ngày chưa đạt mục tiêu chuỗi và bước Lộ trình quá ngày dự kiến. Chỉ tính **sau khi ngày kết thúc**, theo múi giờ của bạn.
+- Bảng công việc có liên kết giải trình trên ngày đã qua. Trong Lộ trình, mở bước và đặt **Ngày dự kiến hoàn thành**, rồi Lưu & đóng; bước chưa đặt ngày không bị tính trễ.
+- Ghi lý do theo từng mục hoặc dùng cùng một lý do cho các mục của cả ngày. Lịch sử đã ghi nhận được lưu riêng, giữ lại khi việc gốc chuyển ngày hoặc bị xóa.
+- Với mục Giữ chuỗi, sau khi ghi lý do có thể chọn **Khôi phục chuỗi cho ngày này**. Ngày khôi phục có dấu riêng và nối lại chuỗi; công việc, thời gian thực tế và số việc hoàn thành không bị thay đổi. Sửa giải trình và bỏ chọn để gỡ lần khôi phục đó.
+- Mặc định xem 30 ngày gần nhất; chọn ngày để xem lịch sử xa hơn. Nhật ký lưu tối đa 1000 mục và không tự xóa mục cũ.
+
 ## Dùng ảnh và tệp đính kèm
 
 - **Lộ trình → Tài liệu tham khảo của lộ trình:** lưu đề bài, kế hoạch, tài liệu dùng chung cho cả dự án. Có thể kéo thả nhiều tệp và tìm theo tên.

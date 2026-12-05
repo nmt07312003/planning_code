@@ -12,6 +12,7 @@ import {
   Link2,
   Minus,
   Trophy,
+  RotateCcw,
 } from "lucide-react";
 import type { LibraryActivity } from "@open-sunsama/types";
 import { ActivityIcon } from "@/components/activities/activity-icons";
@@ -42,6 +43,11 @@ const states: Record<
   ActivityDayStatus,
   { label: string; color: string; icon: typeof Check }
 > = {
+  restored: {
+    label: "Đã khôi phục bằng giải trình",
+    color: "bg-pastel-sky text-pastel-sky-fg",
+    icon: RotateCcw,
+  },
   partial: {
     label: "Đã làm một phần · chưa đủ mục tiêu",
     color: "bg-pastel-violet text-pastel-violet-fg",
@@ -392,6 +398,37 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                 : "Đây là ngày nghỉ của nhóm. Chuỗi chỉ tính những ngày bạn chọn duy trì."}
             </p>
           )}
+          {selected &&
+            detail &&
+            detail.date < streak.today &&
+            selected.progressForDay(detail.date).required &&
+            (selected.progressForDay(detail.date).completed <
+              selected.progressForDay(detail.date).target ||
+              selected.progressForDay(detail.date).restored) &&
+            selected.plannedDays.some((date) => date <= detail.date) && (
+              <Link
+                to="/app/review"
+                search={{
+                  date: detail.date,
+                  kind: "streak",
+                  item: `streak:${selected.group ? `group:${selected.group.id}` : `activity:${selected.activity.id}`}:${detail.date}`,
+                }}
+                onClick={() => setDetail(null)}
+                className="rounded-lg bg-primary/10 px-3 py-2 text-center text-sm font-medium text-primary"
+              >
+                {selected.progressForDay(detail.date).restored
+                  ? "Xem giải trình & ngày khôi phục"
+                  : "Giải trình & khôi phục chuỗi"}
+              </Link>
+            )}
+          {selected &&
+            detail &&
+            selected.progressForDay(detail.date).restored && (
+              <p className="text-xs text-muted-foreground">
+                Chuỗi đã được khôi phục cho ngày này. Số việc hoàn thành vẫn giữ
+                theo thực tế.
+              </p>
+            )}
           {!dayTasks.length ? (
             <p className="py-4 text-sm text-muted-foreground">
               Ngày này chưa có việc nào được liên kết với hoạt động.

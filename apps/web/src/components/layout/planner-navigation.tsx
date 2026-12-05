@@ -41,6 +41,10 @@ const screens = {
     title: "Thống kê",
     description: "Nhìn lại tiến độ và thời gian của bạn",
   },
+  "/app/review": {
+    title: "Nhìn lại & giải trình",
+    description: "Ghi lý do cho những cam kết bị bỏ lỡ",
+  },
   "/app/streaks": {
     title: "Giữ chuỗi",
     description: "Theo dõi những điều bạn muốn duy trì",

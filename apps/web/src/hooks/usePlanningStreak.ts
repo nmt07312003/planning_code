@@ -9,6 +9,7 @@ import {
   planningHistoryFilters,
 } from "@/lib/planning-streak";
 import { activityStreak } from "@/lib/activity-streak";
+import { restoredStreakDates } from "@/lib/review-journal";
 import { groupedStreak } from "@/lib/grouped-streak";
 import type { LibraryActivity, StreakGroup, Task } from "@open-sunsama/types";
 import { usePendingDeletions } from "@/hooks/usePendingDeletions";
@@ -79,17 +80,36 @@ export function usePlanningStreak() {
           },
           activityIds: group.activityIds,
           group,
-          ...groupedStreak(group, query.data ?? [], today, timeZone),
+          ...groupedStreak(
+            group,
+            query.data ?? [],
+            today,
+            timeZone,
+            restoredStreakDates(
+              user?.preferences?.reviewJournal,
+              `group:${group.id}`
+            )
+          ),
         })),
       ...tracked.map((activity) => ({
         activity,
         activityIds: [activity.id],
-        ...activityStreak(activity.id, query.data ?? [], today, timeZone),
+        ...activityStreak(
+          activity.id,
+          query.data ?? [],
+          today,
+          timeZone,
+          restoredStreakDates(
+            user?.preferences?.reviewJournal,
+            `activity:${activity.id}`
+          )
+        ),
       })),
     ],
     [
       user?.preferences?.activityLibrary,
       user?.preferences?.streakGroups,
+      user?.preferences?.reviewJournal,
       query.data,
       today,
       timeZone,

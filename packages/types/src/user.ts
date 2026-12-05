@@ -65,6 +65,28 @@ export interface Journey30Entry extends Journey30 {
   id: string;
 }
 
+export type ReviewKind = "task" | "streak" | "roadmap";
+/** Snapshot of a missed commitment; retained when its source is moved/deleted. */
+export interface ReviewEntry {
+  kind: ReviewKind;
+  sourceId: string;
+  date: string;
+  title: string;
+  context: string;
+  boardId?: string;
+  capturedAt: string;
+  reason?: string;
+  nextStep?: string;
+  reviewedAt?: string;
+  /** Explicit restoration after an explanation; never a task completion. */
+  streakRestoredAt?: string;
+}
+export interface ReviewJournal {
+  entries: ReviewEntry[];
+  /** Explicit completion dates for roadmap cards; undated cards are not late. */
+  roadmapDates: Record<string, string>;
+}
+
 export interface RoadmapFile {
   id: string;
   filename: string;
@@ -186,6 +208,7 @@ export interface UserPreferences {
   journey30?: Journey30;
   /** Multiple independent journeys. An empty array overrides the legacy singleton. */
   journeys30?: Journey30Entry[];
+  reviewJournal?: ReviewJournal;
   /** Shared description and documents for each roadmap board. */
   roadmapDetails?: Record<string, RoadmapDetails>;
   /** Personal multi-day garden, separate from opt-in activity streaks. */

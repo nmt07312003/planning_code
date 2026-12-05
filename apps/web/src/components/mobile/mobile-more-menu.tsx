@@ -20,6 +20,7 @@ import {
   Sprout,
   Timer,
   BarChart3,
+  ClipboardPenLine,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -180,6 +181,12 @@ export function MobileMoreMenu({ onLogout }: MobileMoreMenuProps) {
             icon: Library,
             label: "Thư viện hoạt động",
             href: "/app/activities",
+          },
+          {
+            id: "review",
+            icon: ClipboardPenLine,
+            label: "Nhìn lại & giải trình",
+            href: "/app/review",
           },
           {
             id: "streaks",

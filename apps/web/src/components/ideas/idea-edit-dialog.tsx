@@ -19,6 +19,7 @@ import { cn, TIME_PRESETS, formatTimeDisplayCompact } from "@/lib/utils";
 import { useUpdateIdea } from "@/hooks/useIdeas";
 import { hasRichTextContent } from "@/lib/attachment-preview";
 import { toast } from "@/hooks/use-toast";
+import { useReviewJournal } from "@/hooks/useReviewJournal";
 import { IdeaSubtaskList } from "./idea-subtask-list";
 
 const PRIORITIES: TaskPriority[] = ["P0", "P1", "P2", "P3"];
@@ -44,6 +45,14 @@ export function IdeaEditDialog({
   const [title, setTitle] = React.useState(idea.title);
   const [notes, setNotes] = React.useState(idea.notes ?? "");
   const updateIdea = useUpdateIdea(boardId);
+  const {
+    journal,
+    save: saveJournal,
+    isSaving: dateSaving,
+  } = useReviewJournal();
+  const [plannedDate, setPlannedDate] = React.useState(
+    journal.roadmapDates[idea.id] ?? ""
+  );
   const [uploading, setUploading] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
   const savingRef = React.useRef(false);
@@ -52,6 +61,7 @@ export function IdeaEditDialog({
     if (open) {
       setTitle(idea.title);
       setNotes(idea.notes ?? "");
+      setPlannedDate(journal.roadmapDates[idea.id] ?? "");
     }
   }, [open, idea.id]);
 
@@ -87,6 +97,13 @@ export function IdeaEditDialog({
         await updateIdea.mutateAsync({
           id: idea.id,
           input: { title: nextTitle, notes: cleaned || null },
+        });
+      if (plannedDate !== (journal.roadmapDates[idea.id] ?? ""))
+        await saveJournal((current) => {
+          const roadmapDates = { ...current.roadmapDates };
+          if (plannedDate) roadmapDates[idea.id] = plannedDate;
+          else delete roadmapDates[idea.id];
+          return { ...current, roadmapDates };
         });
       onOpenChange(false);
     } catch {
@@ -233,6 +250,21 @@ export function IdeaEditDialog({
           </DropdownMenu>
         </div>
 
+        <label className="block border-t border-border/40 px-5 py-3 text-xs font-medium">
+          Ngày dự kiến hoàn thành
+          <input
+            aria-label="Ngày dự kiến của bước lộ trình"
+            type="date"
+            value={plannedDate}
+            onChange={(e) => setPlannedDate(e.target.value)}
+            disabled={saving || dateSaving}
+            className="mt-1.5 block h-9 max-w-full rounded-lg border border-border bg-background px-2 text-sm"
+          />
+          <span className="mt-1 block font-normal leading-5 text-muted-foreground">
+            Lưu & đóng để áp dụng. Qua ngày này mà chưa xong, bước sẽ vào Nhìn
+            lại & giải trình. Để trống nếu chưa muốn theo hạn.
+          </span>
+        </label>
         {/* Body: subtasks + notes */}
         <div className="max-h-[60vh] space-y-4 overflow-y-auto border-t border-border/40 px-5 py-4">
           <div className="space-y-1.5">
@@ -262,7 +294,7 @@ export function IdeaEditDialog({
           </p>
           <Button
             size="sm"
-            disabled={saving || uploading}
+            disabled={saving || uploading || dateSaving}
             onClick={() => void handleOpenChange(false)}
           >
             {uploading ? "Đang tải tệp…" : saving ? "Đang lưu…" : "Lưu & đóng"}

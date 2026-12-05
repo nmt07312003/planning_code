@@ -10,12 +10,14 @@ export function activityStreak(
   activityId: string,
   tasks: StreakTask[],
   today: string,
-  timeZone: string
+  timeZone: string,
+  restoredDates: string[] = []
 ) {
   return groupedStreak(
     { activityIds: [activityId], dailyTarget: 1, weekdays: ALL_STREAK_DAYS },
     tasks,
     today,
-    timeZone
+    timeZone,
+    restoredDates
   );
 }

@@ -20,6 +20,7 @@ import { deleteFromS3ByUrl } from '../lib/s3.js';
 import { sendPasswordResetEmail, getThemeHexColor } from '../lib/email/index.js';
 import { passkeysRouter } from './passkeys.js';
 import { formatUser } from '../lib/auth-user.js';
+import { retainReviewJournal } from '../lib/review-journal.js';
 
 const authRouter = new Hono<{ Variables: AuthVariables }>();
 authRouter.route('/passkeys', passkeysRouter);
@@ -177,7 +178,7 @@ authRouter.patch('/me', auth, zValidator('json', updateProfileSchema), async (c)
   }
   if (updates.preferences !== undefined) {
     updateData.preferences = preserveTimezoneManuallySet(
-      updates.preferences,
+      retainReviewJournal(updates.preferences, currentPreferences?.reviewJournal),
       updates.timezoneManuallySet === true || timezoneManuallySet,
     );
     changedFields.push('preferences');

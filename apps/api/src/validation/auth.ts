@@ -2,6 +2,7 @@ import { personalGardenSchema } from "./personal-garden.js";
 import { streakGroupsSchema } from "./streak-groups.js";
 import { journey30Schema, journeys30Schema } from "./journey30.js";
 import { roadmapDetailsSchema } from "./roadmap-details.js";
+import { reviewJournalSchema } from "./review-journal.js";
 /**
  * Validation schemas for auth routes
  */
@@ -89,6 +90,7 @@ export const userPreferencesSchema = z.object({
   streakGroups: streakGroupsSchema.optional(),
   journey30: journey30Schema.optional(),
   journeys30: journeys30Schema.optional(),
+  reviewJournal: reviewJournalSchema.optional(),
   roadmapDetails: roadmapDetailsSchema.optional(),
 });
 

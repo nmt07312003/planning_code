@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ReviewDayLink } from "@/components/reviews/review-source-links";
 import { useViewScroll } from "@/hooks/useViewScroll";
 import {
   format,
@@ -401,6 +402,9 @@ export function DayColumn({
         </p>
       </div>
 
+      <div className="px-2">
+        <ReviewDayLink tasks={tasks ?? []} date={dateString} />
+      </div>
       {/* Tasks */}
       <ScrollArea ref={dayScrollRef} className="flex-1">
         {/* The phone board's last card scrolls clear of the + button. */}

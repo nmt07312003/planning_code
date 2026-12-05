@@ -142,6 +142,36 @@ const appActivitiesRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/app/activities")),
 });
 
+const appReviewRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/review",
+  component: lazyRouteComponent(() => import("./routes/app/review")),
+  validateSearch: (
+    search: Record<string, unknown>
+  ): {
+    date?: string;
+    kind?: "task" | "streak" | "roadmap";
+    status?: "pending" | "reviewed" | "all";
+    item?: string;
+  } => ({
+    date: plannerDate(search.date),
+    kind:
+      search.kind === "task" ||
+      search.kind === "streak" ||
+      search.kind === "roadmap"
+        ? search.kind
+        : undefined,
+    status:
+      search.status === "pending" ||
+      search.status === "reviewed" ||
+      search.status === "all"
+        ? search.status
+        : undefined,
+    item:
+      typeof search.item === "string" ? search.item.slice(0, 230) : undefined,
+  }),
+});
+
 const appStreaksRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/streaks",
@@ -263,6 +293,7 @@ const routeTree = rootRoute.addChildren([
     appAnalyticsRoute,
     appActivitiesRoute,
     appStreaksRoute,
+    appReviewRoute,
     appPersonalGardenRoute,
     appBoardRoute,
     appCalendarRoute,

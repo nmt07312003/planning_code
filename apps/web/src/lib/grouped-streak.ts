@@ -10,6 +10,7 @@ export type ActivityDayStatus =
   | "other-day"
   | "empty"
   | "future"
+  | "restored"
   | "rest";
 export type StreakTask = Pick<
   Task,
@@ -23,7 +24,8 @@ export function groupedStreak(
   group: Pick<StreakGroup, "activityIds" | "dailyTarget" | "weekdays">,
   tasks: StreakTask[],
   today: string,
-  timeZone: string
+  timeZone: string,
+  restoredDates: string[] = []
 ) {
   const activityIds = new Set(group.activityIds);
   const weekdays = new Set(
@@ -66,6 +68,16 @@ export function groupedStreak(
       .filter(([day, count]) => count >= target && isRequiredDay(day))
       .map(([day]) => day)
   );
+  const restored = new Set(
+    restoredDates.filter(
+      (date) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+        isValid(parseISO(date)) &&
+        date < today &&
+        isRequiredDay(date)
+    )
+  );
+  for (const date of restored) done.add(date);
   const dates = [...done].sort();
   let current = 0;
   let cursor = done.has(today) ? today : nextRequiredDay(today, -1);
@@ -83,6 +95,7 @@ export function groupedStreak(
   }
   const statusForDay = (date: string): ActivityDayStatus => {
     if (!isRequiredDay(date)) return "rest";
+    if (restored.has(date)) return "restored";
     const list = planned.get(date) ?? [];
     if (!list.length) return "empty";
     if (date > today) return "future";
@@ -97,6 +110,7 @@ export function groupedStreak(
     planned: planned.get(date)?.length ?? 0,
     target,
     required: isRequiredDay(date),
+    restored: restored.has(date),
   });
   return {
     current,

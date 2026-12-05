@@ -1,3 +1,4 @@
+import { RoadmapReviewBadge } from "@/components/reviews/review-source-links";
 import { Link } from "@tanstack/react-router";
 import { DurationPicker } from "@/components/ui/duration-picker";
 import { PriorityMenu } from "@/components/kanban/priority-menu";
@@ -346,6 +347,7 @@ export function IdeaCard({
         </p>
       </div>
 
+      <RoadmapReviewBadge idea={idea} />
       {/* Optional notes preview (rich text) */}
       {/* Notes preview stays after completion — checking a card off changes
           the checkbox and strikes the title, nothing else. */}
