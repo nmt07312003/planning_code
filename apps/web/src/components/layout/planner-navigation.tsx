@@ -68,7 +68,7 @@ const steps = [
   {
     to: "/app/board",
     title: "3. Làm và tick ở Bảng công việc",
-    text: "Chọn Hôm nay để tập trung vào ngày này. Mở việc để ghi chú, chia việc con hoặc bắt đầu tập trung. Có thể thu gọn lịch phụ ở cạnh phải.",
+    text: "Một tuần hiển thị từ Thứ Hai đến Chủ Nhật; dùng mũi tên để đổi tuần. Chọn Một ngày để tập trung vào ngày đã chọn. Mở việc để ghi chú, chia việc con hoặc bắt đầu tập trung.",
   },
   {
     to: "/app/calendar",

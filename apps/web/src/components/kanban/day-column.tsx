@@ -56,6 +56,8 @@ interface DayColumnProps {
   fill?: boolean;
   /** The single, wider column of the desktop Today view. */
   wide?: boolean;
+  /** Fit one of the seven columns of the desktop week grid. */
+  week?: boolean;
 }
 
 /**
@@ -70,6 +72,7 @@ export function DayColumn({
   searchQuery = "",
   fill = false,
   wide = false,
+  week = false,
 }: DayColumnProps) {
   const dayScrollRef = React.useRef<HTMLDivElement>(null);
   useViewScroll(`day-column-${dateString}`, dayScrollRef, true);
@@ -288,9 +291,11 @@ export function DayColumn({
         "flex h-full shrink-0 flex-col rounded-2xl border border-border/40 transition-colors duration-150",
         fill
           ? "w-full"
-          : wide
-            ? "w-full max-w-[680px] px-2"
-            : "w-[calc(100vw-1rem)] sm:w-[280px] sm:min-w-[280px] sm:max-w-[280px] sm:px-1",
+          : week
+            ? "min-w-0 w-full px-1"
+            : wide
+              ? "w-full max-w-[680px] px-2"
+              : "w-[calc(100vw-1rem)] sm:w-[280px] sm:min-w-[280px] sm:max-w-[280px] sm:px-1",
         // Subtle highlight during any drag operation
         isDragging && !isDropTarget && "bg-muted/20",
         // Drop target highlight with ring
@@ -450,7 +455,9 @@ export function DayColumn({
                 !isDragging && (
                   <div className="flex flex-col items-center gap-1 py-6 text-center text-[12px] text-muted-foreground/80">
                     <Sticker name="mug" size={34} tilt={-6} />
-                    {searchQuery.trim() ? "Không có việc khớp tìm kiếm trong ngày này" : "Ngày trống, thư giãn chút nhé"}
+                    {searchQuery.trim()
+                      ? "Không có việc khớp tìm kiếm trong ngày này"
+                      : "Ngày trống, thư giãn chút nhé"}
                   </div>
                 )}
 

@@ -8,7 +8,7 @@ import {
   Columns3,
   Square,
 } from "lucide-react";
-import { format, isToday } from "date-fns";
+import { addDays, format, isToday, startOfWeek } from "date-fns";
 import { vi } from "date-fns/locale";
 import type { BoardMode } from "./kanban-board";
 import type { TaskSortBy } from "@open-sunsama/types";
@@ -130,23 +130,30 @@ export function KanbanBoardToolbar({
   onSearchQueryChange,
 }: KanbanBoardToolbarProps) {
   const [goToOpen, setGoToOpen] = React.useState(false);
+  const isWeek = mode === "board";
+  const weekStart = startOfWeek(firstVisibleDate ?? new Date(), {
+    weekStartsOn: 1,
+  });
+  const weekEnd = addDays(weekStart, 6);
+  const previousLabel = isWeek ? "Tuần trước" : "Ngày trước";
+  const nextLabel = isWeek ? "Tuần sau" : "Ngày sau";
   const go = (action: () => void) => {
     action();
     setGoToOpen(false);
   };
   const goToRows = [
     {
-      label: "Về hôm nay",
+      label: isWeek ? "Về tuần này" : "Về hôm nay",
       shortcut: SHORTCUTS.focusToday,
       action: onNavigateToday,
     },
     {
-      label: "Sang ngày sau",
+      label: isWeek ? "Sang tuần sau" : "Sang ngày sau",
       shortcut: SHORTCUTS.nextDay,
       action: onNavigateNext,
     },
     {
-      label: "Về ngày trước",
+      label: isWeek ? "Về tuần trước" : "Về ngày trước",
       shortcut: SHORTCUTS.previousDay,
       action: onNavigatePrevious,
     },
@@ -159,12 +166,16 @@ export function KanbanBoardToolbar({
       <div className="flex items-center gap-2 sm:gap-3">
         {/* Navigation Arrows */}
         <div className="flex items-center gap-0.5 sm:gap-1">
-          <WithShortcut label="Ngày trước" shortcut="previousDay" side="bottom">
+          <WithShortcut
+            label={previousLabel}
+            shortcut="previousDay"
+            side="bottom"
+          >
             <Button
               variant="ghost"
               size="icon"
               onClick={onNavigatePrevious}
-              aria-label="Ngày trước"
+              aria-label={previousLabel}
               className="h-7 w-7"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -180,11 +191,11 @@ export function KanbanBoardToolbar({
                 >
                   <CalendarDays className="h-4 w-4 text-muted-foreground" />
                   {/* One day at a time shows which day it is. */}
-                  {mode === "day" &&
-                  firstVisibleDate &&
-                  !isToday(firstVisibleDate)
-                    ? format(firstVisibleDate, "EEE, d/M", { locale: vi })
-                    : "Hôm nay"}
+                  {isWeek
+                    ? `${format(weekStart, weekStart.getFullYear() === weekEnd.getFullYear() ? "dd/MM" : "dd/MM/yyyy")} – ${format(weekEnd, "dd/MM/yyyy")}`
+                    : firstVisibleDate && !isToday(firstVisibleDate)
+                      ? format(firstVisibleDate, "EEE, d/M", { locale: vi })
+                      : "Hôm nay"}
                 </Button>
               </WithShortcut>
             </PopoverTrigger>
@@ -212,12 +223,12 @@ export function KanbanBoardToolbar({
               </div>
             </PopoverContent>
           </Popover>
-          <WithShortcut label="Ngày sau" shortcut="nextDay" side="bottom">
+          <WithShortcut label={nextLabel} shortcut="nextDay" side="bottom">
             <Button
               variant="ghost"
               size="icon"
               onClick={onNavigateNext}
-              aria-label="Ngày sau"
+              aria-label={nextLabel}
               className="h-7 w-7"
             >
               <ChevronRight className="h-4 w-4" />
@@ -244,7 +255,7 @@ export function KanbanBoardToolbar({
               },
               {
                 value: "board",
-                label: "Các ngày",
+                label: "Một tuần",
                 icon: Columns3,
                 shortcut: "boardView",
               },

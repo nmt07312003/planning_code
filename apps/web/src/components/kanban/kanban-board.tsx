@@ -6,22 +6,19 @@ import {
   matchesShortcut,
   shouldIgnoreShortcut,
 } from "@/hooks/useKeyboardShortcuts";
-import { useKanbanDates } from "@/hooks/useKanbanDates";
 import { useKanbanRangePrefetch } from "@/hooks/useKanbanRangePrefetch";
-import { useTasksDnd } from "@/lib/dnd/tasks-dnd-context";
 import { DayColumn } from "./day-column";
 import { TaskModal } from "./task-modal.lazy";
 import { KanbanBoardToolbar, useSortPreference } from "./kanban-board-toolbar";
 import { KanbanNavigationProvider } from "./kanban-navigation-context";
-import { addDays, format, startOfDay, subDays } from "date-fns";
+import { addDays, format, startOfDay, startOfWeek } from "date-fns";
 
 export type BoardMode = "board" | "day";
 
-/** Show multiple days by default; explicit single-day choices live in the URL. */
+/** Show the selected week by default; single-day choices live in the URL. */
 export function useBoardMode(): [BoardMode, (mode: BoardMode) => void] {
   const navigate = useNavigate();
   const { view } = useSearch({ strict: false }) as { view?: BoardMode };
-
   const update = React.useCallback(
     (next: BoardMode) => {
       void navigate({
@@ -36,33 +33,15 @@ export function useBoardMode(): [BoardMode, (mode: BoardMode) => void] {
 }
 
 interface KanbanBoardProps {
-  /**
-   * Children rendered inside the navigation provider scope.
-   * Useful for components that need access to kanban navigation context.
-   */
   children?: React.ReactNode;
-  /**
-   * Callback when the first visible date changes (for syncing calendar panel)
-   */
   onFirstVisibleDateChange?: (date: Date | null) => void;
-  /**
-   * Callback to navigate to a specific date
-   */
   onDateSelect?: (date: Date) => void;
-  /** Board or Today, owned by the page so it can lay out the calendar. */
   mode?: BoardMode;
   onModeChange?: (mode: BoardMode) => void;
-  /**
-   * The Today view's calendar, drawn beside the day column so the two sit
-   * together in the middle of the page, as in Sunsama.
-   */
   dayAside?: React.ReactNode;
 }
 
-/**
- * Linear-style infinite horizontal kanban board with day columns.
- * DnD is handled by the parent TasksDndProvider context.
- */
+/** A bounded Monday–Sunday board, with an optional single-day view. */
 export function KanbanBoard({
   children,
   onFirstVisibleDateChange,
@@ -75,75 +54,64 @@ export function KanbanBoard({
     date?: string;
     q?: string;
   };
-  const initialDate = React.useMemo(
-    () => (dateParam ? new Date(`${dateParam}T00:00:00`) : new Date()),
+  // Derive the selection from the URL so Back/Forward restores the exact view.
+  const day = React.useMemo(
+    () =>
+      startOfDay(dateParam ? new Date(`${dateParam}T00:00:00`) : new Date()),
     [dateParam]
   );
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  const [selectedTask, setSelectedTask] = React.useState<Task | null>(null);
-  const [sortBy, onSortChange] = useSortPreference();
-  const searchQuery = q;
-  const setSearchQuery = (query: string) => {
-    void navigate({
-      to: "/app/board",
-      search: (previous) => ({ ...previous, q: query || undefined }),
-      replace: true,
-      resetScroll: false,
-    });
-  };
-  const { isDragging } = useTasksDnd();
-
-  // Use the kanban dates hook for date management and navigation
-  // Pass isDragging to prevent infinite scroll during drag operations
-  const {
-    dates,
-    virtualizer,
-    navigatePrevious,
-    navigateNext,
-    navigateToToday,
-    navigateToDate,
-    getLeadingDate,
-    handleScroll,
-    firstVisibleDate,
-  } = useKanbanDates({ containerRef, isDragging, initialDate });
-
-  // Prefetch the entire visible date range in one request. Each DayColumn
-  // also calls useTasks({ scheduledDate }) — but because this hook seeds
-  // those per-day caches as soon as the range query resolves, the columns
-  // render immediately instead of waterfalling 30+ parallel requests.
-  useKanbanRangePrefetch({
-    centerDate: firstVisibleDate ?? new Date(),
-  });
-
-  // Today view: one day at a time. Navigation steps that day instead of
-  // scrolling the board.
   const [ownMode, setOwnMode] = useBoardMode();
   const mode = modeProp ?? ownMode;
   const setMode = onModeChange ?? setOwnMode;
   const isDay = mode === "day";
-  const [day, setDay] = React.useState(() => startOfDay(initialDate));
+  const weekStart = React.useMemo(
+    () => startOfWeek(day, { weekStartsOn: 1 }),
+    [day]
+  );
+  const weekKey = format(weekStart, "yyyy-MM-dd");
+  const dates = Array.from({ length: 7 }, (_, index) =>
+    addDays(weekStart, index)
+  );
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const [selectedTask, setSelectedTask] = React.useState<Task | null>(null);
+  const [sortBy, onSortChange] = useSortPreference();
+
+  const navigateToDate = React.useCallback(
+    (date: Date) => {
+      void navigate({
+        to: "/app/board",
+        search: (previous) => ({
+          ...previous,
+          date: format(date, "yyyy-MM-dd"),
+        }),
+        resetScroll: false,
+      });
+    },
+    [navigate]
+  );
   const nav = React.useMemo(
-    () =>
-      isDay
-        ? {
-            navigatePrevious: () => setDay((d) => subDays(d, 1)),
-            navigateNext: () => setDay((d) => addDays(d, 1)),
-            navigateToToday: () => setDay(startOfDay(new Date())),
-            navigateToDate: (d: Date) => setDay(startOfDay(d)),
-          }
-        : { navigatePrevious, navigateNext, navigateToToday, navigateToDate },
-    [isDay, navigatePrevious, navigateNext, navigateToToday, navigateToDate]
+    () => ({
+      navigatePrevious: () =>
+        navigateToDate(addDays(isDay ? day : weekStart, isDay ? -1 : -7)),
+      navigateNext: () =>
+        navigateToDate(addDays(isDay ? day : weekStart, isDay ? 1 : 7)),
+      navigateToToday: () => navigateToDate(new Date()),
+      navigateToDate,
+    }),
+    [isDay, day, weekStart, navigateToDate]
   );
 
-  // Switching views keeps you on the same day. The board's scroll area only
-  // exists once it renders, so the jump waits for that.
-  const boardDateRef = React.useRef<Date | null>(null);
-  const switchMode = (next: BoardMode) => {
-    if (next === mode) return;
-    if (next === "day") setDay(startOfDay(getLeadingDate() ?? new Date()));
-    else boardDateRef.current = day;
-    setMode(next);
-  };
+  // One range request for exactly the current week (or the selected day).
+  useKanbanRangePrefetch({
+    centerDate: isDay ? day : addDays(weekStart, 3),
+    bufferDays: isDay ? 0 : 3,
+  });
+  React.useLayoutEffect(() => {
+    if (containerRef.current) containerRef.current.scrollLeft = 0;
+  }, [weekKey, isDay]);
+  React.useEffect(() => {
+    onFirstVisibleDateChange?.(day);
+  }, [day, onFirstVisibleDateChange]);
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (
@@ -157,45 +125,23 @@ export function KanbanBoard({
         return;
       if (matchesShortcut(event, SHORTCUTS.todayView!)) {
         event.preventDefault();
-        switchMode("day");
-        setDay(startOfDay(new Date()));
+        void navigate({
+          to: "/app/board",
+          search: (previous) => ({
+            ...previous,
+            view: "day",
+            date: format(new Date(), "yyyy-MM-dd"),
+          }),
+          resetScroll: false,
+        });
       } else if (matchesShortcut(event, SHORTCUTS.boardView!)) {
         event.preventDefault();
-        switchMode("board");
+        setMode("board");
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  });
-  React.useEffect(() => {
-    if (isDay || !boardDateRef.current) return;
-    // After the virtualizer has placed its initial scroll. Cleared only when
-    // the jump runs: a re-render cancels the timer and this effect sets it
-    // again. (Not requestAnimationFrame, which waits while a tab is hidden.)
-    const timer = setTimeout(() => {
-      const target = boardDateRef.current;
-      boardDateRef.current = null;
-      if (target) navigateToDate(target, { instant: true });
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [isDay, navigateToDate]);
-
-  // Tell the parent which day leads, so the side calendar follows it.
-  const leadingDate = isDay ? day : firstVisibleDate;
-  const leadingKey = leadingDate ? format(leadingDate, "yyyy-MM-dd") : "";
-  React.useEffect(() => {
-    onFirstVisibleDateChange?.(leadingDate);
-    if (leadingKey && leadingKey !== dateParam)
-      void navigate({
-        to: "/app/board",
-        search: (previous) => ({ ...previous, date: leadingKey }),
-        replace: true,
-        resetScroll: false,
-      });
-    // leadingKey stands in for the Date, which is a new object each render.
-  }, [leadingKey, onFirstVisibleDateChange, navigate, dateParam]);
-
-  // Memoize navigation context value
+  }, [navigate, setMode]);
   const navigationContextValue = React.useMemo(
     () => ({ ...nav, selectTask: setSelectedTask }),
     [nav]
@@ -204,24 +150,27 @@ export function KanbanBoard({
   return (
     <KanbanNavigationProvider value={navigationContextValue}>
       <div className="flex h-full flex-col bg-canvas">
-        {/* Toolbar */}
         <KanbanBoardToolbar
           onNavigatePrevious={nav.navigatePrevious}
           onNavigateNext={nav.navigateNext}
           onNavigateToday={nav.navigateToToday}
-          onNavigateToDate={nav.navigateToDate}
-          firstVisibleDate={leadingDate}
+          onNavigateToDate={navigateToDate}
+          firstVisibleDate={day}
           mode={mode}
-          onModeChange={switchMode}
+          onModeChange={setMode}
           sortBy={sortBy}
           onSortChange={onSortChange}
-          searchQuery={searchQuery}
-          onSearchQueryChange={setSearchQuery}
+          searchQuery={q}
+          onSearchQueryChange={(query) => {
+            void navigate({
+              to: "/app/board",
+              search: (previous) => ({ ...previous, q: query || undefined }),
+              replace: true,
+              resetScroll: false,
+            });
+          }}
         />
-
         {isDay ? (
-          // The day and its calendar sit together in the middle of the page,
-          // as in Sunsama's Today.
           <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 justify-center gap-5 overflow-hidden px-4 pb-4">
             <DayColumn
               key={format(day, "yyyy-MM-dd")}
@@ -229,7 +178,7 @@ export function KanbanBoard({
               dateString={format(day, "yyyy-MM-dd")}
               onSelectTask={setSelectedTask}
               sortBy={sortBy}
-              searchQuery={searchQuery}
+              searchQuery={q}
               wide
             />
             {dayAside && (
@@ -237,54 +186,35 @@ export function KanbanBoard({
             )}
           </div>
         ) : (
-          /* Kanban Board - DndContext is provided by TasksDndProvider */
           <div
             ref={containerRef}
-            className="scrollbar-thin min-h-0 flex-1 overflow-x-auto overflow-y-hidden snap-x snap-mandatory sm:snap-none"
-            onScroll={handleScroll}
+            className="scrollbar-thin min-h-0 flex-1 overflow-x-auto overflow-y-hidden px-2 pb-2"
           >
             <div
-              className="relative h-full"
-              style={{
-                width: `${virtualizer.getTotalSize()}px`,
-              }}
+              className="grid h-full min-w-[1260px] grid-cols-7 gap-2"
+              aria-label="Công việc trong tuần"
             >
-              {virtualizer.getVirtualItems().map((virtualItem) => {
-                const dateInfo = dates[virtualItem.index];
-                if (!dateInfo) return null;
-
-                return (
-                  <div
-                    key={dateInfo.dateString}
-                    className="absolute left-0 top-0 h-full snap-start snap-always"
-                    style={{
-                      width: `${virtualItem.size}px`,
-                      transform: `translateX(${virtualItem.start}px)`,
-                    }}
-                  >
-                    <DayColumn
-                      date={dateInfo.date}
-                      dateString={dateInfo.dateString}
-                      onSelectTask={setSelectedTask}
-                      onDateClick={navigateToDate}
-                      sortBy={sortBy}
-                      searchQuery={searchQuery}
-                    />
-                  </div>
-                );
-              })}
+              {dates.map((date) => (
+                <DayColumn
+                  key={format(date, "yyyy-MM-dd")}
+                  date={date}
+                  dateString={format(date, "yyyy-MM-dd")}
+                  onSelectTask={setSelectedTask}
+                  onDateClick={navigateToDate}
+                  sortBy={sortBy}
+                  searchQuery={q}
+                  week
+                />
+              ))}
             </div>
           </div>
         )}
-
         {!isDay && (
           <p className="shrink-0 border-t border-border/40 bg-card/60 px-4 py-2 text-xs text-muted-foreground">
-            Kế hoạch theo từng ngày · Cuộn ngang để xem các ngày khác. Bấm tên
-            việc để xem chi tiết, ghi chú và tài liệu.
+            Thứ Hai – Chủ Nhật · Dùng mũi tên để đổi tuần. Cuộn ngang để xem đủ
+            7 ngày trên màn nhỏ.
           </p>
         )}
-
-        {/* Task Detail Modal */}
         <TaskModal
           task={selectedTask}
           open={selectedTask !== null}
@@ -293,8 +223,6 @@ export function KanbanBoard({
           }}
         />
       </div>
-
-      {/* Render children inside the navigation provider scope */}
       {children}
     </KanbanNavigationProvider>
   );

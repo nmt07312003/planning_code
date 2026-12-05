@@ -9,7 +9,7 @@ Repo chỉ có mã nguồn sạch. Mỗi người chạy app trên máy riêng v
 - Lịch Tổng quan hiển thị đủ **00:00–24:00**; có thể tạo hoặc kéo mép việc đến đúng 24:00.
 - Các việc cùng giờ được xếp cạnh nhau. Ngày nhiều việc song song tự nới rộng; kéo ngang để xem các ngày còn lại.
 - Bấm **“việc song song”** dưới đầu ngày để xem đầy đủ tên, giờ, mở chi tiết hoặc xóa việc.
-- Bảng công việc có màu pastel theo ngày và theo việc; tiến độ hoàn thành hiển thị trên từng cột.
+- Bảng công việc mặc định **Một tuần**, từ Thứ Hai đến Chủ Nhật. Mũi tên đổi trọn tuần; chọn **Một ngày** để xem riêng ngày đã chọn. Các cột có màu pastel và tiến độ hoàn thành.
 
 ## Dùng ảnh và tệp đính kèm
 
