@@ -31,7 +31,9 @@ export function Journey30Card() {
   const zone =
     user?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [today, setToday] = useState(() => calendarDay(new Date(), zone));
-  const [title, setTitle] = useState("Hành trình của mình");
+  const [title, setTitle] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [createDate, setCreateDate] = useState(today);
   const [editing, setEditing] = useState<Journey30Entry | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDate, setEditDate] = useState("");
@@ -40,9 +42,7 @@ export function Journey30Card() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const journeys = getJourneys30(user?.preferences);
   const journey =
-    selectedId === "new"
-      ? undefined
-      : (journeys.find((item) => item.id === selectedId) ?? journeys[0]);
+    journeys.find((item) => item.id === selectedId) ?? journeys[0];
   useEffect(() => {
     const refresh = () => setToday(calendarDay(new Date(), zone));
     refresh();
@@ -72,12 +72,34 @@ export function Journey30Card() {
       await updateUser({
         preferences: { ...otherPreferences, journeys30: next },
       });
+      const saved = getJourneys30(
+        client.getQueryData<User>(["auth", "me"])?.preferences
+      );
+      if (
+        saved.length !== next.length ||
+        next.some((item) => {
+          const actual = saved.find((entry) => entry.id === item.id);
+          return (
+            !actual ||
+            actual.title !== item.title ||
+            actual.startDate !== item.startDate ||
+            [...actual.checkedDates].sort().join() !==
+              [...item.checkedDates].sort().join()
+          );
+        })
+      )
+        throw new Error(
+          "Máy chủ chưa lưu đủ hành trình. Hãy cập nhật cả API rồi thử lại."
+        );
       return true;
-    } catch {
+    } catch (error) {
       toast({
         variant: "destructive",
-        title: "Chưa lưu được check-in",
-        description: "Bạn thử lại nhé. Dấu check cũ vẫn được giữ.",
+        title: "Chưa lưu được hành trình",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Bạn thử lại nhé. Dấu check cũ vẫn được giữ.",
       });
       return false;
     } finally {
@@ -98,15 +120,23 @@ export function Journey30Card() {
     const item: Journey30Entry = {
       id: crypto.randomUUID(),
       title: title.trim() || "Hành trình của mình",
-      startDate: calendarDay(new Date(), zone),
+      startDate: createDate,
       checkedDates: [],
     };
-    if (await save((items) => [...items, item])) setSelectedId(item.id);
+    if (await save((items) => [...items, item])) {
+      setSelectedId(item.id);
+      setCreating(false);
+      toast({
+        title: "Đã tạo hành trình",
+        description:
+          "Hành trình đã hiện bên dưới. Bạn có thể check ngày đầu khi sẵn sàng.",
+      });
+    }
   };
 
   return (
     <section
-      className="mt-6 rounded-2xl border border-border/60 bg-card bg-gradient-to-br from-pastel-violet/30 to-transparent p-5"
+      className="mt-6 min-w-0 rounded-2xl border border-border/60 bg-card bg-gradient-to-br from-pastel-violet/30 to-transparent p-5"
       aria-label="Hành trình 30 ngày"
     >
       <div className="flex items-start justify-between gap-3">
@@ -149,7 +179,8 @@ export function Journey30Card() {
           disabled={saving || journeys.length >= 30}
           onClick={() => {
             setTitle("");
-            setSelectedId("new");
+            setCreateDate(today);
+            setCreating(true);
           }}
         >
           <Plus className="mr-1.5 h-4 w-4" />
@@ -182,7 +213,7 @@ export function Journey30Card() {
             {prettyDate(journey.startDate)} –{" "}
             {prettyDate(shiftDay(journey.startDate, 29))}
           </p>
-          <div className="mt-3 flex items-baseline gap-2">
+          <div className="mt-3 flex flex-wrap items-baseline gap-2">
             <strong className="text-2xl text-primary">{count}/30 ngày</strong>
             <span className="text-xs text-muted-foreground">
               {count === 30
@@ -291,55 +322,75 @@ export function Journey30Card() {
           </div>
         </>
       ) : (
-        <div className="mt-5">
-          <label
-            htmlFor="journey-title"
-            className="mb-2 block text-sm font-medium"
-          >
-            Tên hành trình
-          </label>
-          <Input
-            id="journey-title"
-            value={title}
-            maxLength={100}
-            onChange={(e) => setTitle(e.target.value)}
-            className="max-w-sm"
-          />
-          <div
-            className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-10"
-            aria-hidden="true"
-          >
-            {Array.from({ length: 30 }, (_, i) => (
-              <span
-                key={i}
-                className="flex min-h-12 items-center justify-center rounded-xl bg-pastel-violet/50 text-sm text-muted-foreground"
-              >
-                {i + 1}
-              </span>
-            ))}
-          </div>
-          <Button
-            className="mt-4"
-            disabled={saving || !title.trim()}
-            onClick={start}
-          >
-            {saving ? "Đang lưu…" : "Bắt đầu hành trình"}
-          </Button>
-          {journeys.length > 0 && (
-            <Button
-              variant="ghost"
-              className="ml-2 mt-4"
-              disabled={saving}
-              onClick={() => setSelectedId(null)}
-            >
-              Hủy
-            </Button>
-          )}
-          <p className="mt-2 text-xs text-muted-foreground">
-            Bắt đầu từ hôm nay; không tự đánh dấu khi bạn mở ứng dụng.
-          </p>
+        <div className="mt-5 rounded-xl border border-dashed border-primary/25 p-5 text-center text-sm text-muted-foreground">
+          Chưa có hành trình. Bấm “Thêm hành trình” để đặt tên và bắt đầu ngay
+          tại đây.
         </div>
       )}
+      <Dialog
+        open={creating}
+        onOpenChange={(open) => {
+          if (!saving) setCreating(open);
+        }}
+      >
+        <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Thêm hành trình 30 ngày</DialogTitle>
+            <DialogDescription>
+              Tạo xong, hành trình sẽ xuất hiện ngay trong mục này. Bạn tự check
+              từng ngày.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (title.trim() && createDate && !saving) void start();
+            }}
+          >
+            <label className="block text-sm font-medium">
+              Tên hành trình
+              <Input
+                autoFocus
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={100}
+                required
+                placeholder="vd: 30 ngày đọc sách"
+                className="mt-2"
+                disabled={saving}
+              />
+            </label>
+            <label className="block text-sm font-medium">
+              Ngày bắt đầu
+              <Input
+                type="date"
+                value={createDate}
+                required
+                onChange={(e) => setCreateDate(e.target.value)}
+                className="mt-2"
+                disabled={saving}
+              />
+            </label>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setCreating(false)}
+                disabled={saving}
+              >
+                Hủy
+              </Button>
+              <Button
+                type="submit"
+                disabled={saving || !title.trim() || !createDate}
+              >
+                {saving ? "Đang lưu…" : "Tạo & bắt đầu"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
       <Dialog
         open={!!editing}
         onOpenChange={(open) => {

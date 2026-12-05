@@ -18,6 +18,8 @@ import {
   Library,
   Flame,
   Sprout,
+  Timer,
+  BarChart3,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -160,6 +162,18 @@ export function MobileMoreMenu({ onLogout }: MobileMoreMenuProps) {
             icon: Search,
             label: "Tìm công việc, ý tưởng, sự kiện",
             onClick: openSearch,
+          },
+          {
+            id: "focus",
+            icon: Timer,
+            label: "Tập trung theo ngày",
+            href: "/app/focus",
+          },
+          {
+            id: "analytics",
+            icon: BarChart3,
+            label: "Thống kê & hành trình",
+            href: "/app/analytics",
           },
           {
             id: "activities",

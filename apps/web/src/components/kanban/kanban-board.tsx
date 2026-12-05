@@ -209,12 +209,6 @@ export function KanbanBoard({
             </div>
           </div>
         )}
-        {!isDay && (
-          <p className="shrink-0 border-t border-border/40 bg-card/60 px-4 py-2 text-xs text-muted-foreground">
-            Thứ Hai – Chủ Nhật · Dùng mũi tên để đổi tuần. Cuộn ngang để xem đủ
-            7 ngày trên màn nhỏ.
-          </p>
-        )}
         <TaskModal
           task={selectedTask}
           open={selectedTask !== null}

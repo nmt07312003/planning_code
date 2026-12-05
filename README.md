@@ -11,6 +11,13 @@ Repo chỉ có mã nguồn sạch. Mỗi người chạy app trên máy riêng v
 - Bấm **“việc song song”** dưới đầu ngày để xem đầy đủ tên, giờ, mở chi tiết hoặc xóa việc.
 - Bảng công việc mặc định **Một tuần**, từ Thứ Hai đến Chủ Nhật. Mũi tên đổi trọn tuần; chọn **Một ngày** để xem riêng ngày đã chọn. Các cột có màu pastel và tiến độ hoàn thành.
 
+## Tập trung, thống kê và hành trình
+
+- **Tập trung** mở danh sách việc của hôm nay. Chọn ngày khác để xem kế hoạch ngày đó, chọn một việc rồi bấm bắt đầu ở bộ đếm. Bên dưới là từng phiên tập trung và thời gian thực sự làm trong ngày.
+- **Thống kê** có chọn 14 ngày qua, một tuần hoặc 7 ngày từ ngày chọn. Mẫu Thư viện được tính khi đã thêm vào một ngày. Bấm ô thời gian hoặc một ngày trên biểu đồ để mở Tập trung.
+- **Hành trình 30 ngày**: bấm Thêm hành trình, nhập tên/ngày rồi chọn **Tạo & bắt đầu**. Hành trình được lưu và hiển thị ngay tại Thống kê; có sửa, xóa và check ngày độc lập với công việc.
+- **Thư viện việc** hiện danh sách và tìm kiếm trước. Nút Thêm hoạt động mở form tạo mẫu riêng.
+
 ## Dùng ảnh và tệp đính kèm
 
 - **Lộ trình → Tài liệu tham khảo của lộ trình:** lưu đề bài, kế hoạch, tài liệu dùng chung cho cả dự án. Có thể kéo thả nhiều tệp và tìm theo tên.

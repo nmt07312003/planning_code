@@ -33,6 +33,10 @@ const screens = {
     title: "Thư viện việc",
     description: "Tạo mẫu để thêm vào nhiều ngày",
   },
+  "/app/focus": {
+    title: "Tập trung",
+    description: "Chọn việc theo ngày và xem lịch sử tập trung",
+  },
   "/app/analytics": {
     title: "Thống kê",
     description: "Nhìn lại tiến độ và thời gian của bạn",

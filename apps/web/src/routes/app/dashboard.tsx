@@ -736,13 +736,20 @@ export default function DashboardPage() {
             icon={CheckCircle2}
             tone="violet"
           />
-          <StatCard
-            label="Thời gian tập trung"
-            value={formatHours(trackedMins)}
-            hint={`tuần đang xem · dự kiến ${formatHours(plannedMins)}`}
-            icon={BookOpen}
-            tone="mint"
-          />
+          <Link
+            to="/app/focus"
+            search={{ date: todayKey }}
+            className="min-w-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&>div]:h-full hover:[&>div]:border-primary/50"
+            title="Xem công việc và lịch sử tập trung theo ngày"
+          >
+            <StatCard
+              label="Thời gian tập trung"
+              value={formatHours(trackedMins)}
+              hint={`tuần đang xem · dự kiến ${formatHours(plannedMins)}`}
+              icon={BookOpen}
+              tone="mint"
+            />
+          </Link>
           <StatCard
             label="Tiến độ tuần"
             value={`${weeklyPct}%`}

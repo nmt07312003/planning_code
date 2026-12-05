@@ -125,6 +125,15 @@ const appAnalyticsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/analytics",
   component: lazyRouteComponent(() => import("./routes/app/analytics")),
+  validateSearch: (
+    search: Record<string, unknown>
+  ): { date?: string; period?: "past" | "week" | "next" } => ({
+    date: plannerDate(search.date),
+    period:
+      search.period === "week" || search.period === "next"
+        ? search.period
+        : "past",
+  }),
 });
 
 const appActivitiesRoute = createRoute({
@@ -190,6 +199,18 @@ const appTasksListRoute = createRoute({
   }),
 });
 
+const appFocusIndexRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/focus",
+  component: lazyRouteComponent(() => import("./routes/app/focus")),
+  validateSearch: (
+    search: Record<string, unknown>
+  ): { date?: string; task?: string } => ({
+    date: plannerDate(search.date),
+    task: typeof search.task === "string" ? search.task : undefined,
+  }),
+});
+
 const appFocusRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/focus/$taskId",
@@ -247,6 +268,7 @@ const routeTree = rootRoute.addChildren([
     appCalendarRoute,
     appSettingsRoute,
     appTasksListRoute,
+    appFocusIndexRoute,
     appFocusRoute,
     appFocusCompleteRoute,
     appMoreRoute,

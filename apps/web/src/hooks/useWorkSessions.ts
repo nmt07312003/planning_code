@@ -13,9 +13,15 @@ function hideAll(): WorkSession[] {
  * When tasks were actually worked on in a time range, from their timers.
  * Returns nothing when the user turned off "Show actual time on calendar".
  */
-export function useWorkSessions(from: string, to: string) {
+export function useWorkSessions(
+  from: string,
+  to: string,
+  options?: { respectVisibility?: boolean; merge?: boolean }
+) {
   const { user } = useAuth();
-  const showActualTime = user?.preferences?.showActualTime ?? true;
+  const showActualTime =
+    options?.respectVisibility === false ||
+    (user?.preferences?.showActualTime ?? true);
 
   return useQuery({
     queryKey: workSessionKeys.range(from, to),
@@ -29,7 +35,11 @@ export function useWorkSessions(from: string, to: string) {
     },
     enabled: showActualTime,
     // Turning the setting off must also hide sessions already in the cache.
-    select: showActualTime ? mergeBackToBackRuns : hideAll,
+    select: !showActualTime
+      ? hideAll
+      : options?.merge === false
+        ? undefined
+        : mergeBackToBackRuns,
     // A running timer's block grows; refresh it every minute.
     refetchInterval: (query) =>
       query.state.data?.some((session) => session.isRunning) ? 60_000 : false,

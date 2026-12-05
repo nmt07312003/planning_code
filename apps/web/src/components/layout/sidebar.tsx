@@ -1,5 +1,4 @@
 import * as React from "react";
-import { format } from "date-fns";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
@@ -18,7 +17,6 @@ import {
 } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import type { ThemeMode } from "@/lib/themes";
-import { useTasks } from "@/hooks/useTasks";
 import { useIdeaBoards } from "@/hooks/useIdeas";
 import { useSearch } from "@/hooks/useSearch";
 import { useAuth } from "@/hooks/useAuth";
@@ -121,12 +119,7 @@ export function Sidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { openSearch } = useSearch();
   const { user } = useAuth();
-  const today = format(new Date(), "yyyy-MM-dd");
-  const { data: todayTasks } = useTasks({ scheduledDate: today });
   const { data: boards } = useIdeaBoards();
-
-  // Focus mode needs a task: the first open task for today.
-  const focusTask = todayTasks?.find((t) => !t.completedAt);
 
   const isActive = (href: string) =>
     href === "/app/dashboard"
@@ -209,28 +202,15 @@ export function Sidebar() {
             {label}
           </Link>
         ))}
-        {focusTask ? (
-          <Link
-            to="/app/focus/$taskId"
-            params={{ taskId: focusTask.id }}
-            className={cn(
-              itemClass,
-              pathname.startsWith("/app/focus") && activeClass
-            )}
-          >
-            <NavIcon icon={Timer} tone="rose" />
-            Tập trung
-          </Link>
-        ) : (
-          <Link
-            to="/app/board"
-            title="Thêm công việc cho hôm nay để bắt đầu tập trung"
-            className={itemClass}
-          >
-            <NavIcon icon={Timer} tone="rose" />
-            Tập trung
-          </Link>
-        )}
+        <Link
+          to="/app/focus"
+          className={cn(
+            itemClass,
+            pathname.startsWith("/app/focus") && activeClass
+          )}
+        >
+          <NavIcon icon={Timer} tone="rose" /> Tập trung
+        </Link>
         <Link
           to="/app/analytics"
           className={cn(itemClass, isActive("/app/analytics") && activeClass)}

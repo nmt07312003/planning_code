@@ -6,6 +6,7 @@ import {
   Pencil,
   Plus,
   Trash2,
+  Search,
 } from "lucide-react";
 import type { LibraryActivity, TaskPriority } from "@open-sunsama/types";
 import {
@@ -23,7 +24,10 @@ import {
   ActivityIconPicker,
 } from "@/components/activities/activity-icons";
 import { Sticker } from "@/components/stickers";
-import { formatActivityMinutes } from "@/components/activities/activity-picker";
+import {
+  activitySearchText,
+  formatActivityMinutes,
+} from "@/components/activities/activity-picker";
 import {
   ACTIVITY_COLORS,
   DEFAULT_ACTIVITY_MINS,
@@ -336,6 +340,11 @@ function ActivityCard({
 
 export default function ActivitiesPage() {
   const { list, add, update, remove, isSaving } = useActivityLibrary();
+  const [creating, setCreating] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+  const visible = list.filter((a) =>
+    activitySearchText(a.title).includes(activitySearchText(query))
+  );
   const [form, setForm] = React.useState<FormState>(EMPTY_FORM);
   const [error, setError] = React.useState<string | null>(null);
   const [scheduling, setScheduling] = React.useState<LibraryActivity | null>(
@@ -355,7 +364,11 @@ export default function ActivitiesPage() {
     setError(null);
     try {
       const created = await add(value);
-      if (created) setForm({ ...EMPTY_FORM, color: form.color });
+      if (created) {
+        setForm({ ...EMPTY_FORM, color: form.color });
+        setCreating(false);
+        setQuery("");
+      }
     } catch {
       // toast already shown
     }
@@ -383,7 +396,7 @@ export default function ActivitiesPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="max-w-[1280px] px-5 py-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-5 sm:px-6">
         <h1 className="flex items-center gap-2 text-[28px] font-bold tracking-tight">
           Thư viện việc
           <Sticker name="pencil" size={34} tilt={8} />
@@ -393,64 +406,43 @@ export default function ActivitiesPage() {
           riêng; việc gốc luôn ở trong thư viện để dùng tiếp.
         </p>
 
-        <div className="mt-4 rounded-xl border border-border/60 bg-pastel-mint/30 p-4 text-sm">
-          <h2 className="font-semibold">Tạo một lần, dùng cho nhiều ngày</h2>
-          <ol className="mt-2 list-inside list-decimal space-y-1 text-muted-foreground">
-            <li>
-              Tạo mẫu việc, ví dụ “Làm đề Reading”, kèm thời lượng và ghi chú.
-            </li>
-            <li>
-              Bấm “Thêm vào ngày” để chọn ngày; hoặc chọn từ thư viện ngay trong
-              Lịch / Công việc.
-            </li>
-            <li>
-              Hoàn thành bản đã xếp vào ngày trong Lịch hoặc Công việc. Mẫu vẫn
-              ở đây để dùng lại.
-            </li>
-          </ol>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Muốn Reading và Listening cùng tính cho “Học tiếng Anh”? Tạo nhóm ở
-            mục Giữ chuỗi và chọn cả hai mẫu việc.
-          </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-card px-3">
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <input
+              aria-label="Tìm mẫu việc"
+              placeholder="Tìm trong thư viện…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none"
+            />
+          </label>
+          <Button
+            onClick={() => setCreating(true)}
+            disabled={list.length >= MAX_ACTIVITIES}
+          >
+            <Plus className="h-4 w-4" /> Thêm hoạt động
+          </Button>
         </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {list.length} mẫu việc · Bấm “Thêm vào ngày” để đưa mẫu vào kế hoạch;
+          mẫu gốc vẫn được giữ ở đây.
+        </p>
 
-        <form
-          className="mt-5 rounded-xl border border-border/60 bg-card p-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void submit();
-          }}
-        >
-          <h2 className="mb-3 text-[15px] font-semibold">Thêm hoạt động</h2>
-          <ActivityFields form={form} onChange={setForm} />
-          {error && (
-            <p className="mt-2 text-[12px] text-destructive">{error}</p>
-          )}
-          <div className="mt-3 flex items-center gap-3">
-            <Button type="submit" disabled={isSaving || !form.title.trim()}>
-              {isSaving ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Plus className="h-4 w-4" />
-              )}
-              Thêm vào thư viện
-            </Button>
-            <span className="text-[12px] text-muted-foreground">
-              {list.length}/{MAX_ACTIVITIES} hoạt động
-            </span>
-          </div>
-        </form>
-
-        <h2 className="mt-7 text-[17px] font-semibold">Thư viện</h2>
+        <h2 className="mt-5 text-[15px] font-semibold">Mẫu việc của bạn</h2>
+        {list.length > 0 && visible.length === 0 && (
+          <p className="mt-4 text-sm text-muted-foreground">
+            Không có mẫu việc khớp từ khóa.
+          </p>
+        )}
         {list.length === 0 ? (
           <div className="mt-3 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border/60 px-5 py-10 text-center text-[13px] text-muted-foreground">
             <Sticker name="notebook" size={56} tilt={-6} />
-            Chưa có hoạt động nào. Thêm hoạt động đầu tiên ở khung phía trên
-            nhé!
+            Chưa có hoạt động nào. Bấm “Thêm hoạt động” để tạo mẫu đầu tiên nhé!
           </div>
         ) : (
           <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {list.map((a) => (
+            {visible.map((a) => (
               <ActivityCard
                 key={a.id}
                 activity={a}
@@ -471,6 +463,46 @@ export default function ActivitiesPage() {
         )}
       </div>
 
+      <Dialog
+        open={creating}
+        onOpenChange={(open) => {
+          if (!isSaving) setCreating(open);
+        }}
+      >
+        <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Thêm hoạt động</DialogTitle>
+            <DialogDescription>
+              Lưu một mẫu để dùng lại trong nhiều ngày.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="mt-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit();
+            }}
+          >
+            <ActivityFields form={form} onChange={setForm} />
+            {error && (
+              <p className="mt-2 text-[12px] text-destructive">{error}</p>
+            )}
+            <div className="mt-3 flex items-center gap-3">
+              <Button type="submit" disabled={isSaving || !form.title.trim()}>
+                {isSaving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="h-4 w-4" />
+                )}
+                Thêm vào thư viện
+              </Button>
+              <span className="text-[12px] text-muted-foreground">
+                {list.length}/{MAX_ACTIVITIES} hoạt động
+              </span>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
       {scheduling !== null && (
         <React.Suspense fallback={null}>
           <ActivityScheduleDialog

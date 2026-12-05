@@ -2,7 +2,7 @@ import * as React from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { Subtask, Task } from "@open-sunsama/types";
 import { getApi } from "@/lib/api";
-import { subtaskKeys, taskKeys, timerKeys } from "@/lib/query-keys";
+import { subtaskKeys, taskKeys, timerKeys, workSessionKeys } from "@/lib/query-keys";
 import { toast } from "@/hooks/use-toast";
 
 // Starts and stops run one after another across the app, so a stop clicked
@@ -131,6 +131,7 @@ export function useTaskTimerToggle() {
         });
       } finally {
         void qc.invalidateQueries({ queryKey: timerKeys.active() });
+        void qc.invalidateQueries({ queryKey: workSessionKeys.all });
         void qc.invalidateQueries({ queryKey: subtaskKeys.all });
       }
     }),
@@ -233,6 +234,7 @@ export function useSubtaskTimerToggle() {
         });
       } finally {
         void qc.invalidateQueries({ queryKey: timerKeys.active() });
+        void qc.invalidateQueries({ queryKey: workSessionKeys.all });
         void qc.invalidateQueries({ queryKey: subtaskKeys.all });
       }
     }),
