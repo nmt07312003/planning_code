@@ -419,7 +419,7 @@ export default function DashboardPage() {
     : 0;
   const allDoneToday = todayTasks.length > 0 && doneToday === todayTasks.length;
 
-  const startHour = 0;
+  const startHour = 6;
   const endHour = 24;
 
   const weekUnblocked = React.useMemo(() => {
@@ -512,7 +512,8 @@ export default function DashboardPage() {
     e.dataTransfer.dropEffect = p.kind === "activity" ? "copy" : "move";
     const { startMin, durationMins } = fitWithinDay(
       minuteAt(e, p.kind === "block" ? p.grabOffsetMins : 0),
-      p.durationMins
+      p.durationMins,
+      startHour * 60
     );
     if (
       !preview ||
@@ -533,7 +534,8 @@ export default function DashboardPage() {
     const dayKey = format(day, "yyyy-MM-dd");
     const { startMin, durationMins } = fitWithinDay(
       minuteAt(e, p.kind === "block" ? p.grabOffsetMins : 0),
-      p.durationMins
+      p.durationMins,
+      startHour * 60
     );
     const start = addMinutes(day, startMin);
     const end = addMinutes(start, durationMins);
@@ -813,11 +815,11 @@ export default function DashboardPage() {
 
             <p className="mt-3 text-sm text-muted-foreground">
               Bấm ô trống để tạo việc có giờ. Kéo việc vào lịch hoặc kéo mép
-              dưới để đổi thời lượng. Lịch đủ 00:00–24:00; bấm “việc song song”
-              để xem rõ các việc trùng giờ.
+              dưới để đổi thời lượng. Lịch hiển thị 06:00–24:00; bấm “việc song
+              song” để xem rõ các việc trùng giờ.
             </p>
-            <div className="mt-3 grid gap-4 min-[1800px]:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="overflow-x-auto rounded-2xl border border-border/60 bg-card">
+            <div className="mt-3 grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
+              <div className="min-w-0 overflow-x-auto rounded-2xl border border-border/60 bg-card">
                 <div style={{ minWidth: minGridWidth }}>
                   {/* Day headers with load bar, library picker and auto-schedule */}
                   <div
@@ -1026,9 +1028,15 @@ export default function DashboardPage() {
                             <div
                               className="pointer-events-none absolute inset-x-0 bg-pastel-violet/15"
                               style={{
-                                top: (workStartHour - startHour) * HOUR_HEIGHT,
+                                top:
+                                  Math.max(0, workStartHour - startHour) *
+                                  HOUR_HEIGHT,
                                 height:
-                                  (workEndHour - workStartHour) * HOUR_HEIGHT,
+                                  Math.max(
+                                    0,
+                                    Math.min(endHour, workEndHour) -
+                                      Math.max(startHour, workStartHour)
+                                  ) * HOUR_HEIGHT,
                               }}
                             />
                             {hours.map((h, i) =>
@@ -1104,14 +1112,28 @@ export default function DashboardPage() {
                             {dayBlocks.map((b) => {
                               const st = new Date(b.startTime);
                               const en = new Date(b.endTime);
+                              const visibleStart = new Date(
+                                Math.max(
+                                  st.getTime(),
+                                  addMinutes(d, startHour * 60).getTime()
+                                )
+                              );
+                              const visibleEnd = new Date(
+                                Math.min(
+                                  en.getTime(),
+                                  addMinutes(d, endHour * 60).getTime()
+                                )
+                              );
+                              if (visibleEnd <= visibleStart) return null;
                               const top =
-                                (st.getHours() -
+                                (visibleStart.getHours() -
                                   startHour +
-                                  st.getMinutes() / 60) *
+                                  visibleStart.getMinutes() / 60) *
                                 HOUR_HEIGHT;
                               const height = Math.max(
                                 14,
-                                (differenceInMinutes(en, st) / 60) *
+                                (differenceInMinutes(visibleEnd, visibleStart) /
+                                  60) *
                                   HOUR_HEIGHT -
                                   3
                               );
@@ -1151,8 +1173,9 @@ export default function DashboardPage() {
                                       taskId: b.taskId,
                                       durationMins: differenceInMinutes(en, st),
                                       grabOffsetMins:
+                                        differenceInMinutes(visibleStart, st) +
                                         ((e.clientY - rect.top) / HOUR_HEIGHT) *
-                                        60,
+                                          60,
                                     });
                                     e.dataTransfer.effectAllowed = "move";
                                     e.dataTransfer.setData(
@@ -1270,7 +1293,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
               </div>
-              <div className="xl:sticky xl:top-4 xl:self-start">
+              <div className="min-w-0 xl:sticky xl:top-4 xl:self-start">
                 <TaskTray
                   weekUnblocked={weekUnblocked}
                   onOpenTask={setSelectedTask}

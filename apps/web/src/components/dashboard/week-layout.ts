@@ -89,11 +89,16 @@ export function dayColumnWidth(slots: Map<string, PackedSlot>): number {
   return Math.max(152, Math.min(480, lanes * 96));
 }
 
-/** Keep a dragged block inside 00:00–24:00 while preserving its duration. */
-export function fitWithinDay(startMin: number, durationMins: number) {
-  const duration = Math.max(15, Math.min(1440, durationMins));
+/** Keep a dragged block inside the displayed hours, ending no later than 24:00. */
+export function fitWithinDay(
+  startMin: number,
+  durationMins: number,
+  earliestMin = 0
+) {
+  const earliest = Math.max(0, Math.min(1425, earliestMin));
+  const duration = Math.max(15, Math.min(1440 - earliest, durationMins));
   return {
-    startMin: Math.max(0, Math.min(1440 - duration, startMin)),
+    startMin: Math.max(earliest, Math.min(1440 - duration, startMin)),
     durationMins: duration,
   };
 }

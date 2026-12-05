@@ -88,6 +88,20 @@ describe("parallel weekly blocks", () => {
 });
 
 describe("24-hour boundary", () => {
+  it("keeps dashboard drops between 06:00 and 24:00", () => {
+    expect(fitWithinDay(300, 60, 360)).toEqual({
+      startMin: 360,
+      durationMins: 60,
+    });
+    expect(fitWithinDay(1425, 90, 360)).toEqual({
+      startMin: 1350,
+      durationMins: 90,
+    });
+    expect(fitWithinDay(360, 1440, 360)).toEqual({
+      startMin: 360,
+      durationMins: 1080,
+    });
+  });
   it("keeps a late dropped block inside the day with its duration intact", () => {
     expect(fitWithinDay(1425, 90)).toEqual({
       startMin: 1350,
