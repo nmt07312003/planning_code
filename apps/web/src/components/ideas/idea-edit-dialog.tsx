@@ -135,11 +135,11 @@ export function IdeaEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-lg gap-0 overflow-hidden p-0">
+      <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-24px)] max-w-lg flex-col gap-0 overflow-hidden p-0">
         <DialogTitle className="sr-only">Sửa ý tưởng</DialogTitle>
 
         {/* Header: checkbox + title */}
-        <div className="flex items-start gap-3 px-5 pb-3 pt-5">
+        <div className="flex shrink-0 items-start gap-3 px-5 pb-3 pt-5">
           <button
             type="button"
             onClick={toggleComplete}
@@ -174,7 +174,7 @@ export function IdeaEditDialog({
         </div>
 
         {/* Property bar: priority + estimate (saved immediately) */}
-        <div className="flex items-center gap-2 border-t border-border/40 px-5 py-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border/40 px-5 py-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -250,7 +250,7 @@ export function IdeaEditDialog({
           </DropdownMenu>
         </div>
 
-        <label className="block border-t border-border/40 px-5 py-3 text-xs font-medium">
+        <label className="block shrink-0 border-t border-border/40 px-5 py-3 text-xs font-medium">
           Ngày dự kiến hoàn thành
           <input
             aria-label="Ngày dự kiến của bước lộ trình"
@@ -266,7 +266,7 @@ export function IdeaEditDialog({
           </span>
         </label>
         {/* Body: subtasks + notes */}
-        <div className="max-h-[60vh] space-y-4 overflow-y-auto border-t border-border/40 px-5 py-4">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto border-t border-border/40 px-5 py-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Việc con
@@ -288,7 +288,7 @@ export function IdeaEditDialog({
             />
           </div>
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-border/50 bg-primary/5 px-5 py-3">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border/50 bg-primary/5 px-5 py-3">
           <p className="text-xs text-muted-foreground">
             Ảnh và tệp được lưu cùng bước này.
           </p>
