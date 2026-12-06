@@ -21,8 +21,10 @@ import { vi } from "date-fns/locale";
 import {
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Flame,
   Plus,
   TrendingUp,
@@ -150,12 +152,14 @@ const TONES = {
 
 function StatCard({
   label,
+  shortLabel,
   value,
   hint,
   icon: Icon,
   tone,
 }: {
   label: string;
+  shortLabel: string;
   value: string;
   hint?: string;
   icon: React.ElementType;
@@ -164,25 +168,29 @@ function StatCard({
   const t = TONES[tone];
   return (
     <div
-      className={cn(
-        "flex min-w-0 items-center gap-2.5 rounded-xl border border-border/60 bg-card px-3 py-2.5"
-      )}
+      className="overview-stat-card rounded-xl border border-border/60 bg-card"
+      title={`${label}: ${value}${hint ? ` · ${hint}` : ""}`}
     >
       <span
         className={cn(
-          "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+          "overview-stat-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
           t.badge
         )}
       >
         <Icon className="h-4 w-4" strokeWidth={2.2} />
       </span>
-      <div className="min-w-0">
-        <div className="text-xs text-muted-foreground">{label}</div>
-        <div className="mt-0.5 text-lg font-semibold leading-tight tracking-tight">
-          {value}
+      <div className="min-w-0 flex-1">
+        <div className="overview-stat-main">
+          <div className="text-xs text-muted-foreground">
+            <span className="overview-stat-label">{label}</span>
+            <span className="overview-stat-short-label">{shortLabel}</span>
+          </div>
+          <div className="text-base font-semibold leading-tight tracking-tight tabular-nums">
+            {value}
+          </div>
         </div>
         {hint && (
-          <div className="overview-stat-hint mt-0.5 text-[11px] text-muted-foreground">
+          <div className="overview-stat-hint text-[11px] leading-4 text-muted-foreground">
             {hint}
           </div>
         )}
@@ -689,14 +697,14 @@ export default function DashboardPage() {
       <div className="overview-inner">
         <div className="overview-heading">
           <div className="flex min-w-0 items-center gap-2">
-            <Sticker name={stickerForDate(now)} size={30} tilt={-8} />
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-semibold tracking-tight">
+            <Sticker name={stickerForDate(now)} size={24} tilt={-8} />
+            <div className="overview-heading-text min-w-0">
+              <h1 className="truncate text-sm font-semibold tracking-tight">
                 {firstName
                   ? `Không gian của ${firstName}`
                   : "Không gian của tôi"}
               </h1>
-              <p className="text-xs capitalize text-muted-foreground">
+              <p className="shrink-0 text-[11px] capitalize text-muted-foreground">
                 {format(now, "EEEE, d MMMM", { locale: vi })}
               </p>
             </div>
@@ -731,6 +739,7 @@ export default function DashboardPage() {
         <div className="overview-stats">
           <StatCard
             label="Đã hoàn thành"
+            shortLabel="Đã xong"
             value={`${doneToday} / ${todayTasks.length}`}
             hint="hôm nay"
             icon={CheckCircle2}
@@ -744,6 +753,7 @@ export default function DashboardPage() {
           >
             <StatCard
               label="Thời gian tập trung"
+              shortLabel="Tập trung"
               value={formatHours(trackedMins)}
               hint={`tuần đang xem · dự kiến ${formatHours(plannedMins)}`}
               icon={BookOpen}
@@ -752,6 +762,7 @@ export default function DashboardPage() {
           </Link>
           <StatCard
             label="Tiến độ tuần"
+            shortLabel="Tuần này"
             value={`${weeklyPct}%`}
             hint={`${doneWeek}/${weekTasks.length} việc trong tuần đang xem`}
             icon={TrendingUp}
@@ -760,40 +771,8 @@ export default function DashboardPage() {
         </div>
 
         <section className="overview-planner" aria-label="Lịch tuần tổng quan">
-          <div className="flex shrink-0 items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold">Lịch tuần</h2>
-              <span className="text-[11px] text-muted-foreground">
-                06:00–24:00
-              </span>
-            </div>
-            <button
-              type="button"
-              aria-expanded={weekExpanded}
-              aria-controls="overview-week-planner"
-              className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
-              onClick={() => {
-                const next = !weekExpanded;
-                setWeekExpanded(next);
-                try {
-                  localStorage.setItem(
-                    `planner-week-expanded:${user?.id}`,
-                    String(next)
-                  );
-                } catch {
-                  /* Preference is optional. */
-                }
-              }}
-            >
-              {weekExpanded ? "Thu gọn" : "Mở lịch tuần"}
-            </button>
-          </div>
-          <div
-            id="overview-week-planner"
-            className="overview-planner-body"
-            hidden={!weekExpanded}
-          >
-            <div className="overview-week-toolbar">
+          <div className="overview-week-toolbar">
+            <div className="overview-week-nav flex items-center gap-2">
               <div className="flex items-center gap-0.5">
                 <button
                   type="button"
@@ -822,20 +801,25 @@ export default function DashboardPage() {
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
-              <span className="text-sm text-muted-foreground">
+              <span className="whitespace-nowrap text-xs text-muted-foreground">
                 {format(weekStart, "d/M", { locale: vi })} –{" "}
                 {format(addDays(weekStart, 6), "d/M", { locale: vi })}
               </span>
+            </div>
+            <div className="overview-week-actions flex items-center gap-1.5">
               <ActivityPicker date={todayKey} align="end">
                 <button
                   type="button"
-                  className="ml-auto inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-2.5 text-xs font-medium text-primary-foreground"
+                  aria-label="Chọn việc hôm nay"
+                  title="Chọn việc từ thư viện cho hôm nay"
+                  className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-2.5 text-xs font-medium text-primary-foreground"
                 >
-                  <BookOpen className="h-3.5 w-3.5" /> Chọn việc hôm nay
+                  <BookOpen className="h-3.5 w-3.5" /> Chọn việc
                 </button>
               </ActivityPicker>
               <button
                 type="button"
+                aria-label="Tạo việc mới"
                 title="Thêm công việc (N)"
                 onMouseEnter={() => void prefetchAddTaskModal()}
                 onClick={() => {
@@ -845,10 +829,41 @@ export default function DashboardPage() {
                 className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 text-xs font-medium transition-colors hover:bg-accent"
               >
                 <Plus className="h-4 w-4" />
-                Tạo việc mới
+                Việc mới
+              </button>
+              <button
+                type="button"
+                aria-expanded={weekExpanded}
+                aria-controls="overview-week-planner"
+                aria-label={weekExpanded ? "Thu gọn lịch tuần" : "Mở lịch tuần"}
+                title={weekExpanded ? "Thu gọn lịch tuần" : "Mở lịch tuần"}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+                onClick={() => {
+                  const next = !weekExpanded;
+                  setWeekExpanded(next);
+                  try {
+                    localStorage.setItem(
+                      `planner-week-expanded:${user?.id}`,
+                      String(next)
+                    );
+                  } catch {
+                    /* Preference is optional. */
+                  }
+                }}
+              >
+                {weekExpanded ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
               </button>
             </div>
-
+          </div>
+          <div
+            id="overview-week-planner"
+            className="overview-planner-body"
+            hidden={!weekExpanded}
+          >
             <div className="overview-workspace">
               <div
                 ref={bodyRef}
