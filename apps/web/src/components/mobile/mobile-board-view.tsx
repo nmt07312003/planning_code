@@ -52,7 +52,7 @@ export function MobileBoardView({
 
   return (
     <TasksDndProvider>
-      <div className={cn("flex h-full flex-col bg-canvas", className)}>
+      <div className={cn("flex h-full min-h-0 flex-col bg-canvas", className)}>
         <MobileDateHeader
           selectedDate={selectedDate}
           onSelectDate={onSelectDate}
@@ -91,7 +91,7 @@ export function MobileBoardView({
             return (
               <div
                 key={dateString}
-                className="h-full w-full shrink-0 snap-center snap-always"
+                className="h-full min-h-0 w-full shrink-0 snap-center snap-always"
                 aria-hidden={offset !== 0}
               >
                 <DayColumn

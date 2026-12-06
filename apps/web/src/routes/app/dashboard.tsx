@@ -50,7 +50,6 @@ import {
 } from "@/components/dashboard/schedule-dnd";
 import {
   formatHours,
-  loadTone,
   packOverlaps,
   dayColumnWidth,
   fitWithinDay,
@@ -385,7 +384,7 @@ export default function DashboardPage() {
   const { data: weekTasks = [] } = useTasks(taskFilters);
   const { data: blocks = [] } = useTimeBlocksForDateRange(weekStart, weekEnd);
   const { remove: removeScheduledItem } = useScheduleDeletion();
-  const { workStartHour, workEndHour, capacityMins } = useWorkHours();
+  const { workStartHour, workEndHour } = useWorkHours();
   const { autoScheduleDay, schedulingDays } = useScheduleActions();
   const { list: activities, addToDates } = useActivityLibrary();
 
@@ -886,20 +885,6 @@ export default function DashboardPage() {
                       const isToday = isSameDay(d, now);
                       const key = format(d, "yyyy-MM-dd");
                       const dayBlocks = blocksByDay.get(key) ?? [];
-                      const dayMins = dayBlocks.reduce(
-                        (s, b) =>
-                          s +
-                          Math.max(
-                            0,
-                            differenceInMinutes(
-                              new Date(b.endTime),
-                              new Date(b.startTime)
-                            )
-                          ),
-                        0
-                      );
-                      const ratio = dayMins / capacityMins;
-                      const tone = loadTone(ratio);
                       const dayTasks = weekTasks.filter(
                         (t) => t.scheduledDate === key
                       );
@@ -965,31 +950,6 @@ export default function DashboardPage() {
                                 ? "Đang xếp…"
                                 : "Xếp giờ"}
                             </button>
-                          </div>
-                          <div
-                            className="mt-1 h-1 overflow-hidden rounded-full bg-muted"
-                            title={`Đã xếp ${formatHours(dayMins)} / ${formatHours(capacityMins)}`}
-                            role="meter"
-                            aria-label="Mức tải trong ngày"
-                            aria-valuemin={0}
-                            aria-valuemax={capacityMins}
-                            aria-valuenow={Math.min(dayMins, capacityMins)}
-                            aria-valuetext={`Đã xếp ${formatHours(dayMins)} trong ${formatHours(capacityMins)}`}
-                          >
-                            <div
-                              className={cn(
-                                "h-full rounded-full transition-[width]",
-                                tone === "ok" && "bg-emerald-400",
-                                tone === "busy" && "bg-amber-400",
-                                tone === "over" && "bg-red-400"
-                              )}
-                              style={{
-                                width: `${Math.min(100, ratio * 100)}%`,
-                              }}
-                            />
-                          </div>
-                          <div className="mt-1 text-center text-[10px] tabular-nums text-muted-foreground">
-                            {formatHours(dayMins)} / {formatHours(capacityMins)}
                           </div>
                           <ParallelBlocks
                             blocks={dayBlocks}

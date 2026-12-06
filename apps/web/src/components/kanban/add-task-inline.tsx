@@ -41,6 +41,7 @@ export function AddTaskInline({
   const trigger = (
     <button
       type="button"
+      aria-label="Thêm công việc"
       onClick={() => {
         if (isMobile) {
           void prefetchTaskModal();
@@ -60,9 +61,10 @@ export function AddTaskInline({
         className
       )}
     >
-      <Plus className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
+      <Plus className={cn("shrink-0", compact ? "h-3.5 w-3.5" : "h-4 w-4")} />
       <span
         className={cn(
+          isBar && "truncate",
           isBar &&
             !showLabel &&
             "opacity-0 transition-opacity group-hover/add:opacity-100"

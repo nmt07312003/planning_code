@@ -97,8 +97,8 @@ export function BoardPageContent() {
       <div className="flex h-full min-h-0">
         <MobileBacklogSheet />
 
-        <div className="flex flex-1 overflow-hidden">
-          <div className="flex flex-1 flex-col overflow-hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             <KanbanBoard
               onFirstVisibleDateChange={setActiveDate}
               mode={mode}

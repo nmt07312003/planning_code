@@ -23,12 +23,10 @@ import { useTasks } from "@/hooks/useTasks";
 import { useTimeBlocks } from "@/hooks/useTimeBlocks";
 import { useCalendarEvents } from "@/hooks/useCalendars";
 import { useAuth } from "@/hooks/useAuth";
-import { useWorkloadCounter } from "@/hooks/useWorkloadCounter";
-import { actualMinutes } from "@/lib/workload";
 import { projectTaskStarts } from "@/lib/task-projection";
 import { PLANNER_COLORS } from "@/lib/planner-colors";
-import { cn, formatDuration } from "@/lib/utils";
-import { ScrollArea, Skeleton } from "@/components/ui";
+import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui";
 import { SortableTaskCard, TaskCard, TaskCardPlaceholder } from "./task-card";
 import { AddTaskInline } from "./add-task-inline";
 import { ActivityPicker } from "@/components/activities/activity-picker";
@@ -76,7 +74,7 @@ export function DayColumn({
   week = false,
 }: DayColumnProps) {
   const dayScrollRef = React.useRef<HTMLDivElement>(null);
-  useViewScroll(`day-column-${dateString}`, dayScrollRef, true);
+  useViewScroll(`day-column-${dateString}`, dayScrollRef);
   // Use explicit limit to prevent accidental truncation (API default is 50)
   const {
     data: tasks,
@@ -193,33 +191,6 @@ export function DayColumn({
     [pendingTasks]
   );
 
-  // Calculate total estimated time for all tasks (pending + completed)
-  const totalEstimatedMins = React.useMemo(
-    () =>
-      [...pendingTasks, ...completedTasks].reduce(
-        (sum, t) => sum + (t.estimatedMins ?? 0),
-        0
-      ),
-    [pendingTasks, completedTasks]
-  );
-
-  // Actual time on the same tasks, ticking each minute while a timer runs.
-  const { counter, toggleCounter } = useWorkloadCounter();
-  const dayTasks = [...pendingTasks, ...completedTasks];
-  const timerRunning = dayTasks.some((t) => t.timerStartedAt);
-  const [now, setNow] = React.useState(Date.now);
-  React.useEffect(() => {
-    if (!timerRunning) return;
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(id);
-  }, [timerRunning]);
-  const totalActualMins = dayTasks.reduce(
-    (sum, t) => sum + actualMinutes(t, now),
-    0
-  );
-  const showActual = counter === "actual";
-
   // Calculate progress for today column
   // Open tasks without a block get Sunsama-style projected start times:
   // laid end to end from the workday start around blocks and meetings.
@@ -289,7 +260,7 @@ export function DayColumn({
       ref={setNodeRef}
       data-board-day={dateString}
       className={cn(
-        "flex h-full shrink-0 flex-col rounded-2xl border border-border/40 transition-colors duration-150",
+        "flex h-full min-h-0 shrink-0 flex-col overflow-hidden rounded-2xl border border-border/40 transition-colors duration-150",
         fill
           ? "w-full"
           : week
@@ -307,7 +278,7 @@ export function DayColumn({
     >
       {/* Day header, as in Sunsama: weekday and date, a progress bar on
           today, then a solid "Thêm công việc" bar that anchors the column. */}
-      <div className="px-2 pt-4 pb-2">
+      <div className="shrink-0 px-2 pt-4 pb-2">
         {/* The phone board shows the day in its week strip instead. */}
         {!fill && (
           <button
@@ -377,23 +348,6 @@ export function DayColumn({
               <Library className="h-3.5 w-3.5" />
             </button>
           </ActivityPicker>
-          {/* Sunsama's workload counter: click to switch views. */}
-          {(totalEstimatedMins > 0 || (showActual && totalActualMins > 0)) && (
-            <button
-              type="button"
-              onClick={toggleCounter}
-              className="shrink-0 rounded bg-black/[0.06] px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground transition-colors hover:text-foreground dark:bg-black/30"
-              title={
-                showActual
-                  ? "Thời gian thực tế / dự kiến. Bấm để xem dự kiến."
-                  : "Thời gian dự kiến. Bấm để xem thực tế / dự kiến."
-              }
-            >
-              {showActual
-                ? `${formatDuration(totalActualMins)} / ${formatDuration(totalEstimatedMins)}`
-                : formatDuration(totalEstimatedMins)}
-            </button>
-          )}
         </div>
         <p className="mt-2 px-1 text-xs text-muted-foreground">
           {totalTasks
@@ -402,11 +356,17 @@ export function DayColumn({
         </p>
       </div>
 
-      <div className="px-2">
+      <div className="shrink-0 px-2">
         <ReviewDayLink tasks={tasks ?? []} date={dateString} />
       </div>
       {/* Tasks */}
-      <ScrollArea ref={dayScrollRef} className="flex-1">
+      <div
+        ref={dayScrollRef}
+        role="region"
+        aria-label={`Công việc ngày ${format(date, "d/M/yyyy")}`}
+        tabIndex={0}
+        className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain rounded-b-2xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+      >
         {/* The phone board's last card scrolls clear of the + button. */}
         <div className={cn("p-2 space-y-2", fill && "pb-24")}>
           {isError ? (
@@ -485,7 +445,7 @@ export function DayColumn({
             </>
           )}
         </div>
-      </ScrollArea>
+      </div>
     </div>
   );
 }

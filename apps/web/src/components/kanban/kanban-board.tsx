@@ -149,7 +149,7 @@ export function KanbanBoard({
 
   return (
     <KanbanNavigationProvider value={navigationContextValue}>
-      <div className="flex h-full flex-col bg-canvas">
+      <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-canvas">
         <KanbanBoardToolbar
           onNavigatePrevious={nav.navigatePrevious}
           onNavigateNext={nav.navigateNext}
@@ -191,7 +191,7 @@ export function KanbanBoard({
             className="scrollbar-thin min-h-0 flex-1 overflow-x-auto overflow-y-hidden px-2 pb-2"
           >
             <div
-              className="grid h-full min-w-[1260px] grid-cols-7 gap-2"
+              className="grid h-full min-h-0 min-w-[1260px] grid-cols-7 grid-rows-[minmax(0,1fr)] gap-2"
               aria-label="Công việc trong tuần"
             >
               {dates.map((date) => (
