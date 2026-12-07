@@ -1,5 +1,7 @@
 import { TIME_EDIT_KEYS } from "@/hooks/useKeyboardShortcuts";
 import * as React from "react";
+import { FocusSessionEditor } from "./focus-session-editor";
+import { currentRunSeconds } from "@/lib/focus-session-duration";
 import { Pause, Play } from "lucide-react";
 import type { Task } from "@open-sunsama/types";
 import { cn } from "@/lib/utils";
@@ -42,13 +44,12 @@ const value =
  */
 export function FocusTimer({
   task,
-  onActualMinsChange,
   onPlannedMinsChange,
   timerRef,
 }: FocusTimerProps) {
   const { isTimerRunning, liveSeconds } = useTaskTimerDisplay(task);
   const toggleTimer = useTaskTimerToggle();
-  const actualTimeRef = React.useRef<TimeDropdownRef>(null);
+  const [editing, setEditing] = React.useState(false);
   const plannedTimeRef = React.useRef<TimeDropdownRef>(null);
 
   const toggle = React.useCallback(
@@ -61,12 +62,15 @@ export function FocusTimer({
     () => ({
       toggle,
       isRunning: isTimerRunning,
-      openActualTimeDropdown: () => actualTimeRef.current?.open(),
+      openActualTimeDropdown: () => setEditing(true),
       openPlannedTimeDropdown: () => plannedTimeRef.current?.open(),
     }),
     [toggle, isTimerRunning]
   );
 
+  const runSeconds = isTimerRunning
+    ? currentRunSeconds(liveSeconds, task.timerAccumulatedSeconds ?? 0)
+    : 0;
   const planned = (task.estimatedMins ?? 0) * 60;
   const over = isTimerRunning && planned > 0 && liveSeconds > planned;
 
@@ -95,7 +99,7 @@ export function FocusTimer({
       <div className="grid grid-cols-2 items-center gap-3 rounded-xl bg-muted/50 px-2 py-4">
         {isTimerRunning ? (
           <div className="flex flex-col items-center gap-1">
-            <span className={label}>Thực tế</span>
+            <span className={label}>Phiên đang chạy</span>
             <span
               className={cn(
                 value,
@@ -103,23 +107,23 @@ export function FocusTimer({
               )}
               aria-live="off"
             >
-              {formatClock(liveSeconds)}
+              {formatClock(runSeconds)}
             </span>
           </div>
         ) : (
-          <TimeDropdown
-            ref={actualTimeRef}
-            value={task.actualMins ?? null}
-            onChange={onActualMinsChange}
-            label="Thực tế"
-            dropdownHeader="Thực tế"
-            shortcutHint={TIME_EDIT_KEYS.actual.toUpperCase()}
-            placeholder="0:00"
-            className={cn(
-              value,
-              !task.actualMins && "text-muted-foreground/60"
-            )}
-          />
+          <div className="flex flex-col items-center gap-1">
+            <span className={label}>Thực tế ca này</span>
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className={cn(value, "hover:bg-accent")}
+              aria-label="Sửa thời gian tập trung"
+            >
+              {formatClock(
+                task.timerAccumulatedSeconds || (task.actualMins ?? 0) * 60
+              )}
+            </button>
+          </div>
         )}
         <TimeDropdown
           ref={plannedTimeRef}
@@ -132,9 +136,31 @@ export function FocusTimer({
           className={cn(value, "text-muted-foreground")}
         />
       </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span>
+          Tổng ca này:{" "}
+          {formatClock(
+            isTimerRunning
+              ? liveSeconds
+              : task.timerAccumulatedSeconds || (task.actualMins ?? 0) * 60
+          )}
+        </span>
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="text-primary hover:underline"
+        >
+          Sửa thời gian
+        </button>
+      </div>
+      <FocusSessionEditor
+        task={task}
+        open={editing}
+        onOpenChange={setEditing}
+      />
       {over && (
         <p className="mt-3 text-sm text-amber-600 dark:text-amber-300">
-          Đã qua thời gian dự kiến. Bạn có thể nghỉ một chút nhé.
+          Tổng ca này đã vượt thời gian dự kiến. Bạn có thể nghỉ một chút nhé.
         </p>
       )}
       <WithShortcut

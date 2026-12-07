@@ -13,6 +13,7 @@ import type { SortOption } from "@/components/kanban/kanban-board-toolbar";
 export type MobileTasksViewMode = "list" | "board";
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
+  { value: "scheduledTime", label: "Giờ bắt đầu (sớm → muộn)" },
   { value: "position", label: "Thủ công" },
   { value: "priority-desc", label: "Ưu tiên (P0 → P3)" },
   { value: "priority-asc", label: "Ưu tiên (P3 → P0)" },

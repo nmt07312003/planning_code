@@ -33,6 +33,7 @@ import { SHORTCUTS, formatShortcut } from "@/hooks/useKeyboardShortcuts";
 // Extended sort option that includes direction
 export type SortOption =
   | "position"
+  | "scheduledTime"
   | "priority-desc"
   | "priority-asc"
   | "createdAt-desc"
@@ -40,10 +41,12 @@ export type SortOption =
 
 // Map to extract base sort field and direction
 export function parseSortOption(sort: SortOption): {
-  field: TaskSortBy;
+  field: TaskSortBy | "scheduledTime";
   direction: "asc" | "desc";
 } {
   switch (sort) {
+    case "scheduledTime":
+      return { field: "scheduledTime", direction: "asc" };
     case "priority-desc":
       return { field: "priority", direction: "desc" };
     case "priority-asc":
@@ -59,6 +62,7 @@ export function parseSortOption(sort: SortOption): {
 }
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
+  { value: "scheduledTime", label: "Giờ bắt đầu (sớm → muộn)" },
   { value: "position", label: "Thủ công" },
   { value: "priority-desc", label: "Ưu tiên (P0 → P3)" },
   { value: "priority-asc", label: "Ưu tiên (P3 → P0)" },
@@ -67,7 +71,7 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 ];
 
 // localStorage key for persisting sort preference
-const SORT_STORAGE_KEY = "open-sunsama-kanban-sort";
+const SORT_STORAGE_KEY = "open-sunsama-kanban-sort-v2";
 
 interface KanbanBoardToolbarProps {
   onNavigatePrevious: () => void;
@@ -88,6 +92,7 @@ interface KanbanBoardToolbarProps {
 }
 
 const VALID_SORT_OPTIONS: SortOption[] = [
+  "scheduledTime",
   "position",
   "priority-desc",
   "priority-asc",
@@ -100,12 +105,12 @@ const VALID_SORT_OPTIONS: SortOption[] = [
  */
 export function useSortPreference(): [SortOption, (sort: SortOption) => void] {
   const [sortBy, setSortBy] = React.useState<SortOption>(() => {
-    if (typeof window === "undefined") return "position";
+    if (typeof window === "undefined") return "scheduledTime";
     const stored = localStorage.getItem(SORT_STORAGE_KEY);
     if (stored && VALID_SORT_OPTIONS.includes(stored as SortOption)) {
       return stored as SortOption;
     }
-    return "position";
+    return "scheduledTime";
   });
 
   const handleSortChange = React.useCallback((sort: SortOption) => {

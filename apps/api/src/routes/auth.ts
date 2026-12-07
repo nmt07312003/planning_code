@@ -7,7 +7,7 @@ import { zValidator } from '@hono/zod-validator';
 import crypto from 'crypto';
 import { getDb, eq, asc, users } from '@open-sunsama/database';
 import { AuthenticationError, ConflictError, ValidationError } from '@open-sunsama/utils';
-import type { User, AuthResponse } from '@open-sunsama/types';
+import type { User, AuthResponse, UserPreferences } from '@open-sunsama/types';
 import { hashPassword, comparePassword } from '../lib/password.js';
 import { signToken, verifyTokenForRefresh } from '../lib/jwt.js';
 import { auth, type AuthVariables } from '../middleware/auth.js';
@@ -178,7 +178,7 @@ authRouter.patch('/me', auth, zValidator('json', updateProfileSchema), async (c)
   }
   if (updates.preferences !== undefined) {
     updateData.preferences = preserveTimezoneManuallySet(
-      retainReviewJournal(updates.preferences, currentPreferences?.reviewJournal),
+      retainReviewJournal(updates.preferences, (currentPreferences as UserPreferences | null)?.reviewJournal),
       updates.timezoneManuallySet === true || timezoneManuallySet,
     );
     changedFields.push('preferences');

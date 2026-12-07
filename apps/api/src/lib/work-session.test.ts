@@ -25,7 +25,7 @@ describe("logWorkSession", () => {
     });
   });
 
-  it("skips runs shorter than a minute", async () => {
+  it("keeps short runs so reports match the task total", async () => {
     const { db, values } = fakeDb();
     const end = new Date("2026-10-23T14:00:30Z");
     await logWorkSession(
@@ -33,7 +33,9 @@ describe("logWorkSession", () => {
       { id: "task-1", userId: "user-1", timerStartedAt: START },
       end
     );
-    expect(values).not.toHaveBeenCalled();
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({ startedAt: START, endedAt: end })
+    );
   });
 
   it("does nothing when no timer was running", async () => {

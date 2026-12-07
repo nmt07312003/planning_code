@@ -298,8 +298,9 @@ export default function DailyFocusPage() {
                   }
                 />
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Bộ đếm “Thực tế” là tổng của việc. Thời gian trong ngày và
-                  lịch sử bên dưới tính theo lúc bạn thực sự tập trung.
+                  Mỗi mục việc được tính riêng, kể cả khi trùng tên. Phiên đang
+                  chạy tính từ lần bấm bắt đầu; tổng ca và tổng ngày cộng các
+                  phiên đã ghi sau khi chỉnh sửa.
                 </p>
               </>
             ) : (

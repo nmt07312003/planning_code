@@ -23,6 +23,7 @@ import { useTasks } from "@/hooks/useTasks";
 import { useTimeBlocks } from "@/hooks/useTimeBlocks";
 import { useCalendarEvents } from "@/hooks/useCalendars";
 import { useAuth } from "@/hooks/useAuth";
+import { compareScheduledTasks } from "@/lib/scheduled-task-order";
 import { projectTaskStarts } from "@/lib/task-projection";
 import { PLANNER_COLORS } from "@/lib/planner-colors";
 import { cn } from "@/lib/utils";
@@ -67,7 +68,7 @@ export function DayColumn({
   dateString,
   onSelectTask,
   onDateClick,
-  sortBy = "position",
+  sortBy = "scheduledTime",
   searchQuery = "",
   fill = false,
   wide = false,
@@ -119,6 +120,10 @@ export function DayColumn({
       const { field, direction } = parseSortOption(sortBy);
 
       switch (field) {
+        case "scheduledTime":
+          return sorted.sort((a, b) =>
+            compareScheduledTasks(a, b, blockStartByTaskId)
+          );
         case "priority":
           return sorted.sort((a, b) => {
             const priorityA = PRIORITY_ORDER[a.priority] ?? 2;
@@ -143,7 +148,7 @@ export function DayColumn({
           return sorted.sort((a, b) => a.position - b.position);
       }
     },
-    [sortBy]
+    [sortBy, blockStartByTaskId]
   );
 
   // Separate pending and completed tasks
@@ -181,8 +186,9 @@ export function DayColumn({
   }, [tasks, sortTasks, isDragging, activeTask, dateString, matchesQuery]);
 
   const completedTasks = React.useMemo(
-    () => tasks?.filter((t) => t.completedAt && matchesQuery(t)) ?? [],
-    [tasks, matchesQuery]
+    () =>
+      sortTasks(tasks?.filter((t) => t.completedAt && matchesQuery(t)) ?? []),
+    [tasks, matchesQuery, sortTasks]
   );
 
   // Task IDs for sortable context - must include dragged task
