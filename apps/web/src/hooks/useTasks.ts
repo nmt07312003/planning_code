@@ -11,7 +11,6 @@ import type {
   TaskFilterInput,
   ReorderTasksInput,
 } from "@open-sunsama/types";
-import { format } from "date-fns";
 import { useCallback } from "react";
 import { usePendingDeletions } from "@/hooks/usePendingDeletions";
 import { useScheduleDeletion } from "@/hooks/useScheduleDeletion";
@@ -702,20 +701,9 @@ export function useCompleteTask() {
         return await api.tasks.uncomplete(id);
       }
 
-      // Server's complete endpoint auto-stops any running timer and saves actualMins
-      const completedTask = await api.tasks.complete(id);
-
-      // Log the completion on the day it actually happened: if the task was
-      // scheduled for a different day (e.g. tomorrow), move it to today so it
-      // lands in today's Done list rather than staying on its planned day.
-      const today = format(new Date(), "yyyy-MM-dd");
-      if (
-        completedTask.scheduledDate &&
-        completedTask.scheduledDate !== today
-      ) {
-        return await api.tasks.update(id, { scheduledDate: today });
-      }
-      return completedTask;
+      // Completion records when the checkbox was checked and stops any timer.
+      // The planned day only changes through an explicit move/date edit.
+      return await api.tasks.complete(id);
     },
     onMutate: async ({ id, completed }) => {
       await queryClient.cancelQueries({ queryKey: taskKeys.lists() });
@@ -734,32 +722,11 @@ export function useCompleteTask() {
 
       const optimisticCompletedAt = completed ? new Date() : null;
 
-      // Resolve the task's current scheduledDate so we can mirror the
-      // "log completion on today" move (see mutationFn) in the optimistic
-      // cache, and remember the original day so undo can restore it.
-      let originalScheduledDate = previousTask?.scheduledDate ?? null;
-      if (!previousTask) {
-        for (const [, list] of previousQueries) {
-          const found = list?.find((t) => t.id === id);
-          if (found) {
-            originalScheduledDate = found.scheduledDate;
-            break;
-          }
-        }
-      }
-
-      const today = format(new Date(), "yyyy-MM-dd");
-      const movedFromDate =
-        completed && originalScheduledDate && originalScheduledDate !== today
-          ? originalScheduledDate
-          : null;
-
-      // Apply completion (and the today-move when relevant) to a task in cache.
+      // Keep every cached copy on its planned day while the request is pending.
       const patchTask = (task: Task): Task => ({
         ...task,
         completedAt: optimisticCompletedAt,
         updatedAt: new Date(),
-        ...(movedFromDate ? { scheduledDate: today } : {}),
       });
 
       if (previousTask) {
@@ -803,7 +770,6 @@ export function useCompleteTask() {
         previousQueries,
         previousInfiniteQueries,
         id,
-        movedFromDate,
       };
     },
     onError: (error, _variables, context) => {
@@ -826,44 +792,28 @@ export function useCompleteTask() {
           error instanceof Error ? error.message : "Lỗi không xác định",
       });
     },
-    onSuccess: (updatedTask, variables, context) => {
+    onSuccess: (updatedTask, variables) => {
       if (variables.completed) trackGoal("complete_task");
       writeTaskToCaches(queryClient, updatedTask);
 
-      // Undo toggles completion back. When completing also moved the task to
-      // today (movedFromDate set), undo restores its original planned day.
+      // Undo/redo toggle completion only; neither operation reschedules work.
       try {
         const { id, completed } = variables;
-        const movedFromDate = context?.movedFromDate ?? null;
         record({
           label: completed ? "Hoàn thành công việc" : "Bỏ hoàn thành công việc",
           undo: async () => {
             const api = getApi();
-            let task: Task;
-            if (completed) {
-              task = await api.tasks.uncomplete(id);
-              if (movedFromDate)
-                task = await api.tasks.update(id, {
-                  scheduledDate: movedFromDate,
-                });
-            } else {
-              task = await api.tasks.complete(id);
-            }
+            const task = completed
+              ? await api.tasks.uncomplete(id)
+              : await api.tasks.complete(id);
             writeTaskToCaches(queryClient, task);
             invalidateTaskCaches(queryClient);
           },
           redo: async () => {
             const api = getApi();
-            let task: Task;
-            if (completed) {
-              task = await api.tasks.complete(id);
-              if (movedFromDate)
-                task = await api.tasks.update(id, {
-                  scheduledDate: format(new Date(), "yyyy-MM-dd"),
-                });
-            } else {
-              task = await api.tasks.uncomplete(id);
-            }
+            const task = completed
+              ? await api.tasks.complete(id)
+              : await api.tasks.uncomplete(id);
             writeTaskToCaches(queryClient, task);
             invalidateTaskCaches(queryClient);
           },
