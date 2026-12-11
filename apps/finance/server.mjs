@@ -82,7 +82,7 @@ const COLLECTIONS = {
   'ngan-sach-thang': {
     file: 'ngan-sach-thang.json',
     fields: ['month', 'categoryKey', 'name', 'amount'],
-    validate: x => isMonth(x.month) && isText(x.categoryKey, 240) && /^(all|(?:ca-nhan|gia-dinh|chi-lon):[tcn]:.+)$/.test(x.categoryKey) && isText(x.name, 160) && x.name.trim().length > 0 && isMoney(x.amount) && x.amount > 0,
+    validate: x => isMonth(x.month) && isText(x.categoryKey, 240) && /^(all|scope:(?:ca-nhan|gia-dinh)|(?:ca-nhan|gia-dinh|chi-lon):[tcn]:.+)$/.test(x.categoryKey) && isText(x.name, 160) && x.name.trim().length > 0 && isMoney(x.amount) && x.amount > 0,
     uniqueKey: x => `${x.month}|${x.categoryKey}`,
     filter: (x, q) => !q.get('month') || x.month === q.get('month'),
   },

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { budgetProgress, financialInsights, monthlyTrend, spendingCalendar, validDate, weekBounds, weeklyReport } from '../apps/finance/public/finance-analysis.mjs';
+import { budgetCatalog, budgetProgress, financialInsights, monthlyTrend, spendingCalendar, validDate, weekBounds, weeklyReport } from '../apps/finance/public/finance-analysis.mjs';
 const data = {
   templates: [{ id: 'shop', name: 'Mua sắm', scope: 'ca-nhan', icon: '👕' }],
   personal: [
@@ -43,6 +43,29 @@ test('monthly trend leaves absent records null instead of drawing invented zero 
 test('budget matching uses stable activity IDs even after template deletion', () => {
   assert.equal(budgetProgress(data, '2026-12', '2026-12-11')[0].remaining, -100);
   assert.equal(budgetProgress({ ...data, templates: [] }, '2026-12', '2026-12-11')[0].spent, 600);
+});
+test('whole-group budgets include all activities and manual entries without mixing groups or summing limits', () => {
+  const grouped = {
+    ...data,
+    templates: [],
+    personal: [...data.personal,
+      { id: 'manual', date: '2026-12-09', name: 'Hoạt động mới', amount: 50 },
+      { id: 'future', date: '2026-12-12', name: 'Chưa đến ngày', amount: 9999 }],
+    monthlyBudgets: [...data.monthlyBudgets,
+      { id: 'personal-group', month: '2026-12', categoryKey: 'scope:ca-nhan', name: 'Cá nhân', amount: 1000 },
+      { id: 'family-group', month: '2026-12', categoryKey: 'scope:gia-dinh', name: 'Thiết yếu', amount: 200 },
+      { id: 'all', month: '2026-12', categoryKey: 'all', name: 'Tổng', amount: 2000 }],
+  };
+  const progress = budgetProgress(grouped, '2026-12', '2026-12-11');
+  assert.equal(progress.find(b => b.id === 'personal-group').spent, 650);
+  assert.equal(progress.find(b => b.id === 'personal-group').pending, 1);
+  assert.equal(progress.find(b => b.id === 'personal-group').remaining, 350);
+  assert.equal(progress.find(b => b.id === 'family-group').spent, 100);
+  assert.equal(progress.find(b => b.id === 'budget').spent, 600);
+  assert.equal(progress.find(b => b.id === 'all').spent, 1150);
+  const emptyChoices = budgetCatalog({});
+  assert.ok(emptyChoices.some(c => c.key === 'scope:ca-nhan'));
+  assert.ok(emptyChoices.some(c => c.key === 'scope:gia-dinh'));
 });
 test('current-month comparison is aligned to elapsed days and never calls surplus savings', () => {
   const facts = financialInsights(data, '2026-12-11', '2026-12-11');

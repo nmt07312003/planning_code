@@ -2336,7 +2336,7 @@ function openMonthlyBudget(item) {
     title: item ? 'Sửa ngân sách tháng' : 'Đặt ngân sách tháng', noName: true,
     withMonth: true, requireMonth: true, positiveAmount: true, month: item?.month || selectedDate.slice(0, 7), monthLabel: 'Tháng áp dụng',
     amountLabel: 'Hạn mức chi', amount: item?.amount,
-    select: { label: 'Khoản cần theo dõi', value: item?.categoryKey || 'all', options: catalog.map(c => ({ value: c.key, label: c.name })) },
+    select: { label: 'Nhóm hoặc hoạt động cần đặt ngân sách', value: item?.categoryKey || 'all', options: catalog.map(c => ({ value: c.key, label: c.name })) },
     onSave: async v => {
       if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(v.month || '')) throw Error('Chọn tháng áp dụng');
       const category = catalog.find(c => c.key === v.select);

@@ -30,6 +30,12 @@ test('savings persist across restart and survive goal deletion; nbtea migration 
     await api('DELETE', `muc-tieu/${goal.id}`);
     const budget = await api('POST', 'ngan-sach-thang', { month: '2026-12', categoryKey: 'all', name: 'Tất cả chi tiêu', amount: 1000000 });
     await api('PUT', `ngan-sach-thang/${budget.id}`, { amount: 2000000 });
+    await api('POST', 'ngan-sach-thang', { month: '2026-12', categoryKey: 'scope:ca-nhan', name: 'Cá nhân', amount: 1500000 });
+    await api('POST', 'ngan-sach-thang', { month: '2026-12', categoryKey: 'scope:gia-dinh', name: 'Thiết yếu', amount: 3000000 });
+    const duplicateGroup = await fetch('http://127.0.0.1:46126/api/ngan-sach-thang', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ month: '2026-12', categoryKey: 'scope:ca-nhan', name: 'Cá nhân', amount: 900000 }) });
+    assert.equal(duplicateGroup.status, 409);
+    const invalidGroup = await fetch('http://127.0.0.1:46126/api/ngan-sach-thang', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ month: '2026-12', categoryKey: 'scope:unknown', name: 'Invalid', amount: 900000 }) });
+    assert.equal(invalidGroup.status, 400);
     const noSpend = await api('POST', 'ngay-khong-chi', { date: '2020-01-02' });
     assert.ok(noSpend.id);
     await api('POST', 'chi', { date: '2020-01-02', name: 'Fixture pending expense', amount: 0 });
@@ -41,6 +47,9 @@ test('savings persist across restart and survive goal deletion; nbtea migration 
     assert.equal(deposits.length, 1); assert.equal(deposits[0].id, deposit.id); assert.equal(deposits[0].amount, 300000); assert.equal(deposits[0].goalId, null);
     assert.equal((await api('GET', 'muc-tieu-thang'))[0].amount, 1000000);
     assert.equal((await api('GET', 'ngan-sach-thang'))[0].amount, 2000000);
+    const savedBudgets = await api('GET', 'ngan-sach-thang');
+    assert.equal(savedBudgets.find(b => b.categoryKey === 'scope:ca-nhan').amount, 1500000);
+    assert.equal(savedBudgets.find(b => b.categoryKey === 'scope:gia-dinh').amount, 3000000);
     assert.equal((await api('GET', 'hoat-dong')).filter(x => x.name === 'nbtea').length, 1);
   } finally { await stop(); }
 });

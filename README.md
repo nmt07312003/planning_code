@@ -92,7 +92,7 @@ Bộ đọc PDF dùng PDF.js của Mozilla, theo [giấy phép Apache 2.0](apps/
 
 ### Lịch và Thu chi trong cùng Life Planner
 
-Mở `http://localhost:3000` rồi chọn **Lịch** hoặc **Thu chi**. Thu chi chạy ở `/finance/`; `BAT_DAU.cmd` bật cả hai phần. Dữ liệu lịch vẫn ở PostgreSQL, dữ liệu thu chi được lưu riêng trong volume `finance_data`. Không chép dữ liệu tài chính vào Git.
+Mở `http://localhost:3000` rồi chọn **Lịch** hoặc **Thu chi**. Trên thanh đầu của các màn Lịch có nút **Chuyển sang Thu chi**; trong Thu chi có nút **Chuyển sang Lịch**. Thu chi chạy ở `/finance/`; `BAT_DAU.cmd` bật cả hai phần. Dữ liệu lịch vẫn ở PostgreSQL, dữ liệu thu chi được lưu riêng trong volume `finance_data`. Không chép dữ liệu tài chính vào Git.
 
 Trong Thu chi, **Tổng quan** hiển thị tổng thu nhập và tổng chi, có bộ lọc tháng và biểu đồ cột theo tháng/lũy kế. Tiết kiệm được theo dõi riêng khi bạn ghi khoản thực tế. **Tiết kiệm tháng** chứa mục tiêu tháng và Nhật ký tích lũy. **Mục tiêu lớn** có trang riêng. Tổng tích lũy chỉ tính các khoản đã ghi vào Nhật ký, không tự lấy thu trừ chi. Xóa mục tiêu lớn giữ lại khoản tích lũy ở tiết kiệm chung.
 
@@ -100,6 +100,6 @@ Trong Thu chi, **Tổng quan** hiển thị tổng thu nhập và tổng chi, c�
 
 **Báo cáo & phân tích** gồm biểu đồ cột theo tuần, tổng chi và trung bình trên 7 ngày, xu hướng thu/chi theo tháng (3, 6 hoặc 12 tháng), cùng nhận xét từ số đã ghi. Bấm cột tuần để mở đúng ngày và nhóm chi trên lịch. Bộ lọc ngày/nhóm chi được giữ trong URL để tải lại hoặc quay lại. Tháng chưa có dữ liệu được để trống; khoản chưa điền số tiền có nhắc riêng.
 
-Trong **Ngân sách**, đặt hạn mức tổng hoặc theo loại khoản chi cho từng tháng. Báo cáo nhắc khi đã dùng ít nhất 80% hạn mức hoặc chi vượt ngân sách. Ngân sách tổng và từng khoản không cộng chồng. So sánh tháng hiện tại dùng cùng khoảng ngày của tháng trước. Phần thu nhập còn lại sau chi được tách khỏi số tiền đã tiết kiệm.
+Trong **Ngân sách**, đặt hạn mức cho tất cả chi tiêu, cả nhóm **Chi tiêu cá nhân**, cả nhóm **Chi tiêu thiết yếu - gia đình**, hoặc từng hoạt động riêng trong tháng. Hạn mức nhóm tính mọi khoản chi thuộc nhóm, kể cả hoạt động mới và khoản nhập trực tiếp. Báo cáo nhắc khi đã dùng ít nhất 80% hạn mức hoặc chi vượt ngân sách. Các hạn mức được theo dõi riêng, không cộng chồng. So sánh tháng hiện tại dùng cùng khoảng ngày của tháng trước. Phần thu nhập còn lại sau chi được tách khỏi số tiền đã tiết kiệm.
 
 `CAP_NHAT.cmd`/`SAO_LUU.cmd` sao lưu cả dữ liệu Thu chi nếu đã cài module này và kiểm tra chỗ lưu không thay đổi khi cập nhật. Với bản Thu chi chạy riêng có dữ liệu, sao lưu và chuyển đúng thư mục dữ liệu trước khi bật phần tích hợp; không nhập lại từng khoản hay chạy hai máy chủ cùng ghi vào một thư mục.

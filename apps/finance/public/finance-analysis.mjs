@@ -39,7 +39,11 @@ export function expenseEntries(data) {
     }));
 }
 export function budgetCatalog(data, bigCategories = []) {
-  const catalog = new Map([['all', { key: 'all', name: 'Tất cả chi tiêu' }]]);
+  const catalog = new Map([
+    ['all', { key: 'all', name: 'Tất cả chi tiêu' }],
+    ['scope:ca-nhan', { key: 'scope:ca-nhan', name: 'Chi tiêu cá nhân · Tất cả hoạt động' }],
+    ['scope:gia-dinh', { key: 'scope:gia-dinh', name: 'Chi tiêu thiết yếu - gia đình · Tất cả hoạt động' }],
+  ]);
   for (const t of data.templates || []) {
     if (SCOPES[t.scope]) catalog.set(`${t.scope}:t:${t.id}`, { key: `${t.scope}:t:${t.id}`, name: `${SCOPES[t.scope]} · ${t.name}` });
   }
@@ -53,7 +57,9 @@ export function budgetProgress(data, month, today, bigCategories = []) {
   const entries = expenseEntries(data).filter(x => x.date >= bounds.from && x.date <= cutoff);
   const catalog = budgetCatalog(data, bigCategories);
   return (data.monthlyBudgets || []).filter(b => b.month === month).map(b => {
-    const list = b.categoryKey === 'all' ? entries : entries.filter(x => x.categoryKey === b.categoryKey);
+    const list = b.categoryKey === 'all' ? entries : b.categoryKey.startsWith('scope:')
+      ? entries.filter(x => x.kind === b.categoryKey.slice('scope:'.length))
+      : entries.filter(x => x.categoryKey === b.categoryKey);
     const spent = sum(list);
     return { ...b, name: catalog.find(c => c.key === b.categoryKey)?.name || b.name, spent, remaining: b.amount - spent, pending: list.filter(x => x.pending).length, ratio: b.amount > 0 ? spent / b.amount : 0 };
   });

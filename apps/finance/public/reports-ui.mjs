@@ -127,12 +127,12 @@ export function createFinanceReports(options) {
   function renderBudgets() {
     const data = options.data(), date = options.date(), progress = budgetProgress(data, date.slice(0, 7), options.today(), options.bigCategories());
     const list = el('div', { class: 'r-budget-list' });
-    if (!progress.length) list.append(el('p', { class: 'muted' }, 'Chưa đặt ngân sách tháng này. Thêm hạn mức tổng hoặc theo từng khoản để theo dõi tiến độ.'));
+    if (!progress.length) list.append(el('p', { class: 'muted' }, 'Chưa đặt ngân sách tháng này. Bạn có thể đặt cho cả nhóm Cá nhân, Thiết yếu - gia đình, hoặc từng hoạt động riêng.'));
     for (const item of progress) list.append(el('article', { class: 'r-budget' },
       heading(item.name, item.pending ? `${item.pending} khoản chưa điền tiền` : '', button('Sửa', () => options.editBudget(item), { 'aria-label': `Sửa ngân sách ${item.name}` })),
       el('div', { class: 'r-budget-numbers' }, el('b', { class: 'num' }, `${currency(item.spent)} / ${currency(item.amount)}`), el('span', { class: item.remaining < 0 ? 'r-warn' : 'muted' }, item.remaining < 0 ? `Vượt ${currency(-item.remaining)}` : `Còn ${currency(item.remaining)}`)),
       el('div', { class: `r-progress${item.ratio > 1 ? ' over' : ''}`, role: 'progressbar', 'aria-label': item.name, 'aria-valuenow': String(Math.min(100, Math.round(item.ratio * 100))), 'aria-valuemin': '0', 'aria-valuemax': '100' }, el('i', { style: `width:${Math.min(100, item.ratio * 100)}%` }))));
-    roots.budgets.replaceChildren(heading(`Ngân sách tháng ${monthLabel(date.slice(0, 7))}`, 'Hạn mức do bạn đặt. Ngân sách tổng và ngân sách từng khoản được theo dõi riêng, không cộng chồng.', monthPicker(date, 'Ngân sách'), button('+ Đặt ngân sách', () => options.editBudget(null), { class: 'btn' })), el('section', { class: 'card' }, list));
+    roots.budgets.replaceChildren(heading(`Ngân sách tháng ${monthLabel(date.slice(0, 7))}`, 'Đặt cho cả nhóm hoặc từng hoạt động. Ngân sách nhóm tính mọi khoản chi thuộc nhóm, kể cả hoạt động thêm mới; các hạn mức được theo dõi riêng.', monthPicker(date, 'Ngân sách'), button('+ Đặt ngân sách', () => options.editBudget(null), { class: 'btn' })), el('section', { class: 'card' }, list));
   }
   function renderReports() {
     reportKind = readKind('thong-ke', reportKind);

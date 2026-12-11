@@ -1,4 +1,4 @@
-import { ArrowLeft, CircleHelp, ArrowUpRight, House } from "lucide-react";
+import { ArrowLeft, CircleHelp, ArrowUpRight, House, Wallet } from "lucide-react";
 import { useState } from "react";
 import {
   Link,
@@ -127,11 +127,20 @@ export function PlannerNavigation() {
           {screen.description}
         </p>
       </div>
+      <a
+        href="/finance/"
+        aria-label="Chuyển sang Thu chi"
+        title="Chuyển sang Thu chi"
+        className="ml-auto inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 font-medium text-primary hover:bg-primary/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <Wallet className="h-4 w-4" />
+        <span className="hidden sm:inline">Chuyển sang Thu chi</span>
+      </a>
       <Link
         to="/"
         aria-label="Trang chọn chức năng"
         title="Chọn Lịch hoặc Thu chi"
-        className="ml-auto inline-flex min-h-8 shrink-0 items-center justify-center rounded-lg px-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+        className="inline-flex min-h-8 shrink-0 items-center justify-center rounded-lg px-2 text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         <House className="h-4 w-4" />
       </Link>
