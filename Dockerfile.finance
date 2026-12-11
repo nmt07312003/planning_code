@@ -1,0 +1,7 @@
+FROM node:24-alpine
+WORKDIR /app
+COPY apps/finance/server.mjs ./server.mjs
+COPY apps/finance/public ./public
+ENV HOST=0.0.0.0 PORT=5050 DATA_DIR=/app/data
+EXPOSE 5050
+CMD ["node", "server.mjs"]

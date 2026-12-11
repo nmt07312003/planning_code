@@ -45,7 +45,7 @@ Repo chỉ có mã nguồn sạch. Mỗi người chạy app trên máy riêng v
 
 **Giữ nguyên `.env`, tên project và các volume Docker đang dùng.**
 
-Tải ZIP mới, giữ lại `.env` và `docker-compose.yml` cũ nếu có, rồi chạy **CAP_NHAT.cmd**. Có thể chép code vào thư mục cũ hoặc giải nén sang thư mục mới: script sẽ tìm bản Life Planner hiện có, kể cả khi container đang dừng, và ghi nhớ đúng tên project vào `.env`.
+Tải ZIP mới, giải nén rồi chép nội dung vào thư mục đang dùng. Giữ lại `.env`, `docker-compose.override.yml` (nếu có) và `backups/`; dùng `docker-compose.yml` mới để có đủ module Thu chi. Nếu trước đây đã sửa trực tiếp cấu hình Compose, giữ một bản sao để đối chiếu. Chạy **CAP_NHAT.cmd**: script tìm bản Life Planner hiện có, kể cả khi container đang dừng, và ghi nhớ đúng tên project vào `.env`.
 
 Script chỉ tiếp tục khi xác định được bản cài và đối chiếu đúng các volume, kết nối database và khóa đã cấu hình. Nếu có nhiều bản cài mà bạn chưa chọn project trong `.env`, nó sẽ dừng. Sau đó script sao lưu database cùng ảnh/tệp/khóa trước khi build. Với Git checkout sạch, nó tự chạy `git pull --ff-only` trước khi build.
 
@@ -89,3 +89,17 @@ powershell -NoProfile -File .\tests\update-helper.tests.ps1
 Bộ đọc PDF dùng PDF.js của Mozilla, theo [giấy phép Apache 2.0](apps/web/public/third-party/pdfjs-LICENSE.txt).
 
 Ứng dụng dùng Bun, React/Vite và Hono, với PostgreSQL và Redis khi self-host. Lệnh Docker được đóng gói sẵn cho người dùng Windows; các nền tảng khác có thể chạy `docker compose up -d --build` tại thư mục repo.
+
+### Lịch và Thu chi trong cùng Life Planner
+
+Mở `http://localhost:3000` rồi chọn **Lịch** hoặc **Thu chi**. Thu chi chạy ở `/finance/`; `BAT_DAU.cmd` bật cả hai phần. Dữ liệu lịch vẫn ở PostgreSQL, dữ liệu thu chi được lưu riêng trong volume `finance_data`. Không chép dữ liệu tài chính vào Git.
+
+Trong Thu chi, **Tổng quan** hiển thị tổng thu nhập và tổng chi, có bộ lọc tháng và biểu đồ cột theo tháng/lũy kế. Tiết kiệm được theo dõi riêng khi bạn ghi khoản thực tế. **Tiết kiệm tháng** chứa mục tiêu tháng và Nhật ký tích lũy. **Mục tiêu lớn** có trang riêng. Tổng tích lũy chỉ tính các khoản đã ghi vào Nhật ký, không tự lấy thu trừ chi. Xóa mục tiêu lớn giữ lại khoản tích lũy ở tiết kiệm chung.
+
+**Lịch chi tiêu** tô màu theo mức chi trong tháng. Bấm một ngày để xem, thêm hoặc sửa khoản chi; có thể lọc cá nhân, thiết yếu - gia đình và khoản chi lớn. Ngày chưa ghi được để trống. Nếu thực sự không chi, bấm **Xác nhận ngày này không chi**; thêm khoản chi vào ngày đó sẽ tự bỏ xác nhận.
+
+**Báo cáo & phân tích** gồm biểu đồ cột theo tuần, tổng chi và trung bình trên 7 ngày, xu hướng thu/chi theo tháng (3, 6 hoặc 12 tháng), cùng nhận xét từ số đã ghi. Bấm cột tuần để mở đúng ngày và nhóm chi trên lịch. Bộ lọc ngày/nhóm chi được giữ trong URL để tải lại hoặc quay lại. Tháng chưa có dữ liệu được để trống; khoản chưa điền số tiền có nhắc riêng.
+
+Trong **Ngân sách**, đặt hạn mức tổng hoặc theo loại khoản chi cho từng tháng. Báo cáo nhắc khi đã dùng ít nhất 80% hạn mức hoặc chi vượt ngân sách. Ngân sách tổng và từng khoản không cộng chồng. So sánh tháng hiện tại dùng cùng khoảng ngày của tháng trước. Phần thu nhập còn lại sau chi được tách khỏi số tiền đã tiết kiệm.
+
+`CAP_NHAT.cmd`/`SAO_LUU.cmd` sao lưu cả dữ liệu Thu chi nếu đã cài module này và kiểm tra chỗ lưu không thay đổi khi cập nhật. Với bản Thu chi chạy riêng có dữ liệu, sao lưu và chuyển đúng thư mục dữ liệu trước khi bật phần tích hợp; không nhập lại từng khoản hay chạy hai máy chủ cùng ghi vào một thư mục.

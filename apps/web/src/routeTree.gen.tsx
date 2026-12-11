@@ -37,11 +37,7 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  component: () => null,
-  beforeLoad: () => {
-    const token = localStorage.getItem("open_sunsama_token");
-    throw redirect({ to: token ? "/app" : "/login" });
-  },
+  component: lazyRouteComponent(() => import("./routes/welcome")),
 });
 
 const loginRoute = createRoute({

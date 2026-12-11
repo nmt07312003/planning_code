@@ -12,6 +12,8 @@ dist
 .env
 .env.*
 !.env.example
+docker-compose.override.yml
+compose.override.yaml
 
 # Git
 .git
@@ -53,6 +55,8 @@ mcp/build
 # Never include local runtime state in a build context
 backups
 **/backups
+apps/finance/data
+apps/web/public/personal
 secrets
 **/secrets
 *.dump

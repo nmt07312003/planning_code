@@ -63,8 +63,23 @@ services:
     depends_on:
       api:
         condition: service_healthy
+      finance:
+        condition: service_started
+    restart: unless-stopped
+  finance:
+    image: life-planner-friend-finance:local
+    build:
+      context: .
+      dockerfile: Dockerfile.finance
+    environment:
+      HOST: 0.0.0.0
+      PORT: 5050
+      DATA_DIR: /app/data
+    volumes:
+      - finance_data:/app/data
     restart: unless-stopped
 volumes:
   postgres_data:
   redis_data:
   api_secrets:
+  finance_data:

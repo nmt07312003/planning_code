@@ -49,6 +49,7 @@ COPY --from=builder /app/apps/web/server.js ./server.js
 
 # Expose port
 ENV PORT=3000
+ENV FINANCE_UPSTREAM=http://finance:5050
 EXPOSE 3000
 
 # Static server with SPA fallback that serves pre-rendered blog pages

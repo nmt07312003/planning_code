@@ -1,6 +1,10 @@
 # Local data, secrets and backups
+apps/web/public/personal/
+apps/finance/data/
 .env*
 !.env.example
+docker-compose.override.yml
+compose.override.yaml
 **/secrets/
 backups/
 **/backups/

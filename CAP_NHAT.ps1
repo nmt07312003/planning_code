@@ -61,7 +61,7 @@ function Export-PlannerDatabase {
     if ([Text.Encoding]::ASCII.GetString($magic) -ne 'PGDMP') { throw 'Database backup format check failed.' }
 }
 
-$oldApi = $null; $oldWeb = $null; $stopped = $false
+$oldApi = $null; $oldWeb = $null; $oldFinance = $null; $financeMount = $null; $stopped = $false
 try {
     if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Install and open Docker Desktop first.' }
     & docker info --format '{{.ServerVersion}}' | Out-Null
@@ -86,6 +86,16 @@ try {
     $env:COMPOSE_PROJECT_NAME = $existingProject
     $oldApi = $installation.Api.Id
     $oldWeb = $installation.Web.Id
+    $financeIds = @(& docker ps -aq --filter "label=com.docker.compose.project=$existingProject" --filter 'label=com.docker.compose.service=finance')
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect existing finance storage.' }
+    if ($financeIds.Count -gt 1) { throw 'Multiple finance containers found. Update stopped to protect data.' }
+    if ($financeIds.Count -eq 1 -and $financeIds[0]) {
+        $oldFinance = $financeIds[0]
+        $financeContainer = (& docker inspect $oldFinance | Out-String | ConvertFrom-Json)[0]
+        $financeMount = @($financeContainer.Mounts | Where-Object Destination -eq '/app/data')
+        if ($financeMount.Count -ne 1) { throw 'Cannot identify existing finance data mount.' }
+        $financeMount = $financeMount[0]
+    }
     Write-Host "Using existing Life Planner project: $existingProject"
 
     $backup = Join-Path $PSScriptRoot ('backups\' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
@@ -104,10 +114,15 @@ try {
     if (-not $ready) { throw 'The existing database did not become ready. No update was started.' }
     $stopped = $true
     Invoke-Docker -DockerArgs @('compose','stop','web','api')
+    if ($oldFinance) { Invoke-Docker -DockerArgs @('stop',$oldFinance) }
     Write-Host 'Backing up database, photos, attachments and login keys...'
     Export-PlannerDatabase (Join-Path $backup 'database.dump')
     [void](New-Item -ItemType Directory -Path (Join-Path $backup 'api-secrets'))
     Invoke-Docker -DockerArgs @('cp',"${oldApi}:/app/secrets/.",(Join-Path $backup 'api-secrets'))
+    if ($oldFinance) {
+        [void](New-Item -ItemType Directory -Path (Join-Path $backup 'finance-data'))
+        Invoke-Docker -DockerArgs @('cp',"${oldFinance}:/app/data/.",(Join-Path $backup 'finance-data'))
+    }
     'Backup complete' | Set-Content -LiteralPath (Join-Path $backup 'COMPLETE.txt')
     Write-Host "Backup saved locally: $backup"
 
@@ -122,19 +137,33 @@ try {
         $next = Read-Compose -Project $existingProject
         Assert-PlannerStorage $next $existingProject $installation.DatabaseVolume $installation.FilesVolume $existingPostgresImage $installation.RedisVolume
         Assert-PlannerConnection $next $installation
-        Invoke-Docker -DockerArgs @('compose','build','api','web')
+        if ($financeMount) {
+            $nextMount = @($next.services.finance.volumes | Where-Object target -eq '/app/data')
+            if ($nextMount.Count -ne 1 -or $nextMount[0].type -ne $financeMount.Type) { throw 'Finance storage changed; update stopped.' }
+            if ($financeMount.Type -eq 'volume') {
+                $definition = $next.volumes.PSObject.Properties[$nextMount[0].source].Value
+                if ($definition.name -ne $financeMount.Name) { throw 'Finance volume changed; update stopped.' }
+            } elseif ($financeMount.Type -eq 'bind') {
+                if ($nextMount[0].source.Replace('\','/').TrimEnd('/') -ne $financeMount.Source.Replace('\','/').TrimEnd('/')) { throw 'Finance folder changed; update stopped.' }
+            }
+        }
+        $buildServices = @('compose','build','api','web')
+        if ($next.services.PSObject.Properties['finance']) { $buildServices += 'finance' }
+        Invoke-Docker -DockerArgs $buildServices
         Invoke-Docker -DockerArgs @('compose','up','-d','--no-build')
         $stopped = $false
         Write-Host 'Update completed. Open http://localhost:3000 and refresh the page.'
         Start-Process 'http://localhost:3000'
     } else {
         Invoke-Docker -DockerArgs @('start',$oldApi,$oldWeb)
+        if ($oldFinance) { Invoke-Docker -DockerArgs @('start',$oldFinance) }
         $stopped = $false
     }
 } catch {
     Write-Host $_.Exception.Message -ForegroundColor Red
     if ($stopped -and $oldApi -and $oldWeb) {
         & docker start $oldApi $oldWeb | Out-Null
+        if ($oldFinance) { & docker start $oldFinance | Out-Null }
         Write-Host 'Tried to resume the existing app. The backups folder has been kept.'
     }
     exit 1

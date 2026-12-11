@@ -1,4 +1,4 @@
-import { ArrowLeft, CircleHelp, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, CircleHelp, ArrowUpRight, House } from "lucide-react";
 import { useState } from "react";
 import {
   Link,
@@ -127,11 +127,19 @@ export function PlannerNavigation() {
           {screen.description}
         </p>
       </div>
+      <Link
+        to="/"
+        aria-label="Trang chọn chức năng"
+        title="Chọn Lịch hoặc Thu chi"
+        className="ml-auto inline-flex min-h-8 shrink-0 items-center justify-center rounded-lg px-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+      >
+        <House className="h-4 w-4" />
+      </Link>
       <Popover open={helpOpen} onOpenChange={setHelpOpen}>
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="ml-auto inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg bg-primary/5 px-2.5 font-medium text-primary hover:bg-primary/10"
+            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg bg-primary/5 px-2.5 font-medium text-primary hover:bg-primary/10"
           >
             <CircleHelp className="h-3.5 w-3.5" /> Cách dùng
           </button>
