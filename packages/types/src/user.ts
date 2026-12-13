@@ -59,6 +59,8 @@ export interface Journey30 {
   title: string;
   startDate: string;
   checkedDates: string[];
+  /** Defaults to 30 for existing journeys; extending preserves checks and start date. */
+  durationDays?: number;
 }
 
 export interface Journey30Entry extends Journey30 {
@@ -80,6 +82,8 @@ export interface ReviewEntry {
   reviewedAt?: string;
   /** Explicit restoration after an explanation; never a task completion. */
   streakRestoredAt?: string;
+  /** Recoverable removal from the review list; suppresses automatic recapture. */
+  deletedAt?: string;
 }
 export interface ReviewJournal {
   entries: ReviewEntry[];

@@ -5,6 +5,7 @@ import {
   getJourneys30,
   updateJourney30,
   editJourney30,
+  extendJourney30,
 } from "./journey30";
 
 describe("manual 30-day journey", () => {
@@ -13,6 +14,28 @@ describe("manual 30-day journey", () => {
     startDate: "2026-12-20",
     checkedDates: [] as string[],
   };
+  it("extends the same journey repeatedly while preserving old check-ins and identity", () => {
+    const original = {
+      ...journey,
+      id: "same",
+      checkedDates: ["2026-12-20", "2027-01-18"],
+    };
+    const extended = extendJourney30(original, 15);
+    expect(extended).toMatchObject({ ...original, durationDays: 45 });
+    const checked = toggleJourneyDay(extended, "2027-01-19", "2027-01-19");
+    expect(checked.checkedDates).toContain("2027-01-19");
+    const next = extendJourney30(
+      { ...extended, checkedDates: checked.checkedDates },
+      30
+    );
+    expect(next.durationDays).toBe(75);
+    expect(next.checkedDates).toEqual(checked.checkedDates);
+    expect(journeyDays(next, "2027-01-19")).toHaveLength(75);
+    expect(editJourney30(next, "Renamed", next.startDate).checkedDates).toEqual(
+      next.checkedDates
+    );
+    expect(original.checkedDates).toHaveLength(2);
+  });
   it("edits names without losing checks, and only drops dates outside a changed window", () => {
     const item = {
       ...journey,

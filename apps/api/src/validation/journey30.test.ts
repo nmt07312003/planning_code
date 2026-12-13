@@ -8,6 +8,23 @@ describe("30-day check-in preferences", () => {
     startDate: "2026-12-20",
     checkedDates: ["2026-12-20", "2027-01-18"],
   };
+  it("persists extended durations and checks after day 30 while retaining legacy boundaries", () => {
+    const extended = {
+      ...journey,
+      durationDays: 60,
+      checkedDates: [...journey.checkedDates, "2027-02-17"],
+    };
+    expect(journey30Schema.parse(extended)).toEqual(extended);
+    expect(
+      journey30Schema.safeParse({ ...extended, durationDays: 30 }).success
+    ).toBe(false);
+    expect(
+      journey30Schema.safeParse({ ...extended, durationDays: 29 }).success
+    ).toBe(false);
+    expect(
+      journey30Schema.safeParse({ ...extended, durationDays: 60.5 }).success
+    ).toBe(false);
+  });
   it("round trips alongside existing preferences", () => {
     const prefs = {
       themeMode: "light",

@@ -80,6 +80,13 @@ Kiểm tra logic bộ cập nhật, không gọi Docker thật:
 powershell -NoProfile -File .\tests\update-helper.tests.ps1
 ```
 
+## Duy trì chuỗi và hành trình
+
+- Trong **Giữ chuỗi**, bấm **Duy trì tiếp** để lên lịch thêm sau đợt đã có. Mỗi đợt chọn tối đa 90 ngày; số ngày của chuỗi vẫn tiếp tục trên cùng hoạt động/nhóm, giữ lịch sử và ngày nghỉ. Lên lịch không tự cộng ngày hoàn thành.
+- Nút thùng rác trên thẻ gỡ chuỗi khỏi theo dõi và có **Hoàn tác**. Công việc và lịch sử được giữ; có thể bật lại trong Thư viện việc hoặc phần quản lý nhóm.
+- Trong **Thống kê → Hành trình mỗi ngày**, bấm **Gia hạn hành trình** để thêm ngày vào hành trình hiện tại, giữ ngày bắt đầu và dấu check. Mỗi lần thêm tối đa 365 ngày, tổng tối đa 3650 ngày; lịch chia từng trang 30 ngày.
+- Trong **Nhìn lại & giải trình**, mục đã xóa nằm ở tab **Đã xóa**, không tự xuất hiện lại. Bấm **Khôi phục mục** để đưa lại vào danh sách. Việc gốc, kết quả hoàn thành và ngày đã khôi phục chuỗi vẫn được giữ.
+
 ## Hướng dẫn và mã nguồn
 
 - [Cách dùng đầy đủ](HUONG-DAN-MO-WEB.txt)

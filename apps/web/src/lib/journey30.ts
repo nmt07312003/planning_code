@@ -4,6 +4,24 @@ import type {
   UserPreferences,
 } from "@open-sunsama/types";
 import { shiftDay } from "./planning-streak";
+export const journeyDuration = (journey: Journey30) =>
+  journey.durationDays ?? 30;
+export function extendJourney30(
+  journey: Journey30Entry,
+  extraDays: number
+): Journey30Entry {
+  const durationDays = journeyDuration(journey) + extraDays;
+  if (
+    !Number.isInteger(extraDays) ||
+    extraDays < 1 ||
+    extraDays > 365 ||
+    durationDays > 3650
+  )
+    throw new Error(
+      "Chọn từ 1 đến 365 ngày thêm; mỗi hành trình tối đa 3650 ngày."
+    );
+  return { ...journey, durationDays };
+}
 
 export function editJourney30(
   journey: Journey30Entry,
@@ -15,7 +33,9 @@ export function editJourney30(
     title: title.trim(),
     startDate,
     checkedDates: journey.checkedDates.filter(
-      (date) => date >= startDate && date <= shiftDay(startDate, 29)
+      (date) =>
+        date >= startDate &&
+        date <= shiftDay(startDate, journeyDuration(journey) - 1)
     ),
   };
 }
@@ -42,7 +62,7 @@ export function updateJourney30(
 
 export function journeyDays(journey: Journey30, today: string) {
   const checked = new Set(journey.checkedDates);
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: journeyDuration(journey) }, (_, index) => {
     const date = shiftDay(journey.startDate, index);
     return {
       number: index + 1,
@@ -62,7 +82,7 @@ export function toggleJourneyDay(
   if (
     date > today ||
     date < journey.startDate ||
-    date > shiftDay(journey.startDate, 29)
+    date > shiftDay(journey.startDate, journeyDuration(journey) - 1)
   )
     return journey;
   const checked = new Set(journey.checkedDates);

@@ -6,6 +6,8 @@ import {
   ArrowUpRight,
   Pencil,
   ListChecks,
+  Trash2,
+  Undo2,
 } from "lucide-react";
 import type { ReviewEntry, ReviewKind } from "@open-sunsama/types";
 import {
@@ -16,6 +18,7 @@ import {
   DialogTitle,
   DialogDescription,
   Input,
+  ToastAction,
 } from "@/components/ui";
 import { Sticker } from "@/components/stickers";
 import { useReviewJournal, useReviewSources } from "@/hooks/useReviewJournal";
@@ -24,6 +27,7 @@ import {
   explainReviews,
   isReviewed,
   reviewKey,
+  setReviewDeleted,
 } from "@/lib/review-journal";
 import { shiftDay } from "@/lib/planning-streak";
 import { toast } from "@/hooks/use-toast";
@@ -41,6 +45,9 @@ export default function ReviewPage() {
   const sources = useReviewSources(search.date);
   const { journal, save, isSaving } = useReviewJournal();
   const [editing, setEditing] = React.useState<ReviewEntry[]>([]);
+  const [deleting, setDeleting] = React.useState<ReviewEntry | null>(null);
+  const restoreEntry = (entry: ReviewEntry) =>
+    save((current) => setReviewDeleted(current, [entry]));
   const [reason, setReason] = React.useState("");
   const [nextStep, setNextStep] = React.useState("");
   const [restoreStreaks, setRestoreStreaks] = React.useState(false);
@@ -100,19 +107,23 @@ export default function ReviewPage() {
       return;
     }
     const entry = entries.find((item) => reviewKey(item) === search.item);
-    if (entry && opened.current !== search.item) {
+    if (entry && !entry.deletedAt && opened.current !== search.item) {
       opened.current = search.item;
       open([entry]);
     }
   }, [search.item, entries]);
-  const pending = entries.filter((entry) => !isReviewed(entry));
-  const reviewed = entries.filter(isReviewed);
+  const active = entries.filter((entry) => !entry.deletedAt);
+  const pending = active.filter((entry) => !isReviewed(entry));
+  const reviewed = active.filter(isReviewed);
   const status = search.status ?? "pending";
   const visible = entries.filter(
     (entry) =>
       (!search.kind || entry.kind === search.kind) &&
-      (status === "all" ||
-        (status === "reviewed" ? isReviewed(entry) : !isReviewed(entry)))
+      (status === "deleted"
+        ? !!entry.deletedAt
+        : !entry.deletedAt &&
+          (status === "all" ||
+            (status === "reviewed" ? isReviewed(entry) : !isReviewed(entry))))
   );
   const days = [...new Set(visible.map((entry) => entry.date))];
   const updateFilter = (next: Partial<typeof search>) =>
@@ -181,7 +192,7 @@ export default function ReviewPage() {
           {[
             ["Cần giải trình", pending.length],
             ["Đã giải trình", reviewed.length],
-            ["Tổng trong khoảng", entries.length],
+            ["Tổng trong khoảng", active.length],
           ].map(([label, value]) => (
             <div
               key={label}
@@ -245,13 +256,16 @@ export default function ReviewPage() {
             ["pending", "Chưa giải trình"],
             ["reviewed", "Đã giải trình"],
             ["all", "Tất cả"],
+            ["deleted", "Đã xóa"],
           ].map(([id, label]) => (
             <button
               key={id}
               type="button"
               aria-pressed={status === id}
               onClick={() =>
-                updateFilter({ status: id as "pending" | "reviewed" | "all" })
+                updateFilter({
+                  status: id as "pending" | "reviewed" | "all" | "deleted",
+                })
               }
               className={cn(
                 "min-h-9 rounded-lg px-3 text-sm",
@@ -309,7 +323,9 @@ export default function ReviewPage() {
           <div className="mt-4 space-y-4">
             {days.map((day) => {
               const items = visible.filter((entry) => entry.date === day);
-              const unreviewed = items.filter((entry) => !isReviewed(entry));
+              const unreviewed = items.filter(
+                (entry) => !entry.deletedAt && !isReviewed(entry)
+              );
               return (
                 <section
                   key={day}
@@ -364,19 +380,49 @@ export default function ReviewPage() {
                               {entry.context}
                             </p>
                           </div>
-                          <Button
-                            size="sm"
-                            variant={isReviewed(entry) ? "ghost" : "default"}
-                            disabled={isSaving}
-                            onClick={() => open([entry])}
-                          >
-                            {isReviewed(entry) ? (
-                              <Pencil className="h-3.5 w-3.5" />
-                            ) : (
-                              <ClipboardPenLine className="h-3.5 w-3.5" />
-                            )}
-                            {isReviewed(entry) ? "Sửa" : "Giải trình"}
-                          </Button>
+                          {entry.deletedAt ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={isSaving}
+                              aria-label={`Khôi phục mục ${entry.title}`}
+                              onClick={() => {
+                                void restoreEntry(entry).catch(() => {});
+                              }}
+                            >
+                              <Undo2 className="h-3.5 w-3.5" />
+                              Khôi phục mục
+                            </Button>
+                          ) : (
+                            <>
+                              <Button
+                                size="sm"
+                                variant={
+                                  isReviewed(entry) ? "ghost" : "default"
+                                }
+                                disabled={isSaving}
+                                onClick={() => open([entry])}
+                              >
+                                {isReviewed(entry) ? (
+                                  <Pencil className="h-3.5 w-3.5" />
+                                ) : (
+                                  <ClipboardPenLine className="h-3.5 w-3.5" />
+                                )}
+                                {isReviewed(entry) ? "Sửa" : "Giải trình"}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={isSaving}
+                                aria-label={`Xóa mục giải trình ${entry.title} ngày ${pretty(entry.date)}`}
+                                title="Xóa mục giải trình"
+                                className="text-muted-foreground hover:text-destructive"
+                                onClick={() => setDeleting(entry)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </>
+                          )}
                         </div>
                         {isReviewed(entry) && (
                           <div className="mt-3 space-y-2 rounded-xl bg-muted/50 p-3 text-sm">
@@ -406,6 +452,62 @@ export default function ReviewPage() {
           khôi phục chuỗi sau khi ghi lý do. Các mục đã ghi nhận được giữ khi
           bạn chuyển ngày hay xóa việc gốc.
         </p>
+        <Dialog
+          open={!!deleting}
+          onOpenChange={(open) => {
+            if (!open && !isSaving) setDeleting(null);
+          }}
+        >
+          <DialogContent className="sm:rounded-2xl">
+            <DialogHeader>
+              <DialogTitle>Xóa mục giải trình “{deleting?.title}”?</DialogTitle>
+              <DialogDescription>
+                Mục này chuyển sang Đã xóa và không tự xuất hiện lại. Công việc,
+                kết quả hoàn thành và ngày khôi phục chuỗi vẫn được giữ. Bạn có
+                thể khôi phục mục bất cứ lúc nào.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                disabled={isSaving}
+                onClick={() => setDeleting(null)}
+              >
+                Hủy
+              </Button>
+              <Button
+                variant="destructive"
+                disabled={isSaving}
+                onClick={() => {
+                  if (!deleting || isSaving) return;
+                  const item = deleting;
+                  void save((current) =>
+                    setReviewDeleted(current, [item], new Date().toISOString())
+                  )
+                    .then(() => {
+                      setDeleting(null);
+                      toast({
+                        title: "Đã xóa mục giải trình",
+                        action: (
+                          <ToastAction
+                            altText="Hoàn tác xóa giải trình"
+                            onClick={() => {
+                              void restoreEntry(item).catch(() => {});
+                            }}
+                          >
+                            Hoàn tác
+                          </ToastAction>
+                        ),
+                      });
+                    })
+                    .catch(() => {});
+                }}
+              >
+                Xóa mục
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
         <Dialog
           open={editing.length > 0}
           onOpenChange={(open) => {

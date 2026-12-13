@@ -10,6 +10,19 @@ const entry = {
   capturedAt: "2026-12-05T01:00:00Z",
 };
 describe("review journal persistence", () => {
+  it("persists recoverable deletion markers and rejects invalid timestamps", () => {
+    const journal = {
+      entries: [{ ...entry, deletedAt: "2026-12-05T02:00:00Z" }],
+      roadmapDates: {},
+    };
+    expect(reviewJournalSchema.parse(journal)).toEqual(journal);
+    expect(
+      reviewJournalSchema.safeParse({
+        ...journal,
+        entries: [{ ...entry, deletedAt: "yesterday" }],
+      }).success
+    ).toBe(false);
+  });
   it("round-trips alongside all other preference modules", () => {
     const journal = {
       entries: [

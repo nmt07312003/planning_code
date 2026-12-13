@@ -8,6 +8,7 @@ import {
   reviewKey,
   isReviewed,
   restoredStreakDates,
+  setReviewDeleted,
 } from "./review-journal";
 import { groupedStreak } from "./grouped-streak";
 const task = (id: string, date: string, completedAt: string | null = null) =>
@@ -36,6 +37,37 @@ const scan = (tasks: Task[], preferences = prefs, ideas: Idea[] = []) =>
     capturedAt: "2026-12-05T12:00:00Z",
   });
 describe("missed commitments", () => {
+  it("keeps deleted snapshots hidden on rescans and restores them without changing tasks or recovered streaks", () => {
+    const candidates = scan([task("past", "2026-12-04")]);
+    const journal = explainReviews(
+      emptyReviewJournal(),
+      candidates,
+      "Bị ốm",
+      "Làm tiếp",
+      "2026-12-05T01:00:00Z",
+      true
+    );
+    const deleted = setReviewDeleted(
+      journal,
+      candidates,
+      "2026-12-05T02:00:00Z"
+    );
+    expect(deleted.entries.every((e) => !!e.deletedAt)).toBe(true);
+    const rescanned = scan([task("past", "2026-12-04")], {
+      ...prefs,
+      reviewJournal: deleted,
+    });
+    expect(rescanned).toEqual([]);
+    expect(captureReviews(deleted, candidates).entries).toEqual(
+      deleted.entries
+    );
+    expect(restoredStreakDates(deleted, "activity:study")).toEqual(
+      restoredStreakDates(journal, "activity:study")
+    );
+    expect(setReviewDeleted(deleted, candidates).entries).toEqual(
+      journal.entries
+    );
+  });
   it("waits until the local day has ended and ignores backlog/future tasks", () => {
     const items = scan([
       task("past", "2026-12-04"),

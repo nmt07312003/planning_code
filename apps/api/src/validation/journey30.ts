@@ -15,7 +15,8 @@ export const journey30Schema = z
   .object({
     title: z.string().trim().min(1).max(100),
     startDate: day,
-    checkedDates: z.array(day).max(30),
+    durationDays: z.number().int().min(30).max(3650).optional(),
+    checkedDates: z.array(day).max(3650),
   })
   .superRefine((journey, ctx) => {
     const start = Date.parse(`${journey.startDate}T00:00:00Z`);
@@ -23,13 +24,14 @@ export const journey30Schema = z
       new Set(journey.checkedDates).size !== journey.checkedDates.length ||
       journey.checkedDates.some((date) => {
         const offset = (Date.parse(`${date}T00:00:00Z`) - start) / 86400000;
-        return offset < 0 || offset >= 30;
+        return offset < 0 || offset >= (journey.durationDays ?? 30);
       })
     ) {
       ctx.addIssue({
         code: "custom",
         path: ["checkedDates"],
-        message: "Chỉ đánh dấu ngày trong hành trình 30 ngày, không trùng ngày",
+        message:
+          "Chỉ đánh dấu ngày trong thời hạn hành trình, không trùng ngày",
       });
     }
   });

@@ -13,6 +13,22 @@ export const reviewKey = (
 ) => `${entry.kind}:${entry.sourceId}:${entry.date}`;
 export const isReviewed = (entry: ReviewEntry) =>
   !!entry.reviewedAt && !!entry.reason?.trim();
+export function setReviewDeleted(
+  journal: ReviewJournal,
+  items: ReviewEntry[],
+  at?: string
+): ReviewJournal {
+  const keys = new Set(items.map(reviewKey));
+  const captured = captureReviews(journal, items);
+  return {
+    ...captured,
+    entries: captured.entries.map((entry) => {
+      if (!keys.has(reviewKey(entry))) return entry;
+      const { deletedAt: _deleted, ...saved } = entry;
+      return at ? { ...saved, deletedAt: at } : saved;
+    }),
+  };
+}
 export const emptyReviewJournal = (): ReviewJournal => ({
   entries: [],
   roadmapDates: {},
@@ -58,6 +74,12 @@ export function reviewCandidates({
   const out = new Map<string, ReviewEntry>();
   const inRange = (date: string) => date >= from && date <= to && date < today;
   const add = (entry: Omit<ReviewEntry, "capturedAt">) => {
+    if (
+      preferences?.reviewJournal?.entries.some(
+        (saved) => reviewKey(saved) === reviewKey(entry) && saved.deletedAt
+      )
+    )
+      return;
     if (inRange(entry.date)) {
       const record = {
         ...entry,

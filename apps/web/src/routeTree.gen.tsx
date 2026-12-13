@@ -147,7 +147,7 @@ const appReviewRoute = createRoute({
   ): {
     date?: string;
     kind?: "task" | "streak" | "roadmap";
-    status?: "pending" | "reviewed" | "all";
+    status?: "pending" | "reviewed" | "all" | "deleted";
     item?: string;
   } => ({
     date: plannerDate(search.date),
@@ -158,6 +158,7 @@ const appReviewRoute = createRoute({
         ? search.kind
         : undefined,
     status:
+      search.status === "deleted" ||
       search.status === "pending" ||
       search.status === "reviewed" ||
       search.status === "all"

@@ -20,6 +20,7 @@ const reviewEntrySchema = z
     nextStep: z.string().trim().max(1000).optional(),
     reviewedAt: z.iso.datetime({ offset: true }).optional(),
     streakRestoredAt: z.iso.datetime({ offset: true }).optional(),
+    deletedAt: z.iso.datetime({ offset: true }).optional(),
   })
   .refine(
     (entry) => !entry.reviewedAt || !!entry.reason?.trim(),

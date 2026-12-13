@@ -1312,7 +1312,7 @@ function renderBudget(monday, sunday, spent) {
   const today = fromKey(todayKey());
   let meta;
   if (left < 0) meta = `Đã vượt quỹ ${fmt(-left)}`;
-  else if (today > sunday) meta = `Tuần đã qua · tiết kiệm được ${fmt(left)}`;
+  else if (today > sunday) meta = `Tuần đã qua · quỹ còn dư ${fmt(left)} (chưa tính là tiết kiệm)`;
   else {
     const daysLeft = today < monday ? 7 : Math.round((sunday - today) / 86400000) + 1;
     meta = `Còn ${daysLeft} ngày${today < monday ? '' : ' (tính cả hôm nay)'} · trung bình được tiêu ~${fmt(Math.floor(left / daysLeft / 1000) * 1000)}/ngày`;

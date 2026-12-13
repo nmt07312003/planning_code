@@ -25,6 +25,11 @@ import {
 } from "@/components/ui";
 import { useActivityLibrary } from "@/hooks/useActivityLibrary";
 import { cn } from "@/lib/utils";
+import {
+  continuationDates,
+  continuationStart,
+  type StreakContinuation,
+} from "@/lib/streak-continuation";
 
 const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 const key = (d: Date) => format(d, "yyyy-MM-dd");
@@ -34,10 +39,12 @@ export function ActivityScheduleDialog({
   activity,
   open,
   onOpenChange,
+  continuation,
 }: {
   activity: LibraryActivity | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  continuation?: StreakContinuation;
 }) {
   const { addToDates } = useActivityLibrary();
   const [month, setMonth] = React.useState(() => startOfMonth(new Date()));
@@ -52,6 +59,8 @@ export function ActivityScheduleDialog({
   );
   const [repeatWeeks, setRepeatWeeks] = React.useState(4);
   const [repeatFrom, setRepeatFrom] = React.useState(() => key(new Date()));
+  const [extending, setExtending] = React.useState(!!continuation);
+  const [extraDays, setExtraDays] = React.useState(15);
 
   const repeatDates = React.useMemo(() => {
     if (!repeat) return [];
@@ -68,7 +77,12 @@ export function ActivityScheduleDialog({
     return out;
   }, [repeat, repeatDays, repeatWeeks, repeatFrom]);
 
-  const targetDates = repeat ? repeatDates : Array.from(selected);
+  const targetDates =
+    extending && continuation
+      ? continuationDates(continuation, extraDays)
+      : repeat
+        ? repeatDates
+        : Array.from(selected);
 
   React.useEffect(() => {
     if (open) {
@@ -77,8 +91,10 @@ export function ActivityScheduleDialog({
       setMonth(startOfMonth(new Date()));
       setRepeat(false);
       setRepeatFrom(key(new Date()));
+      setExtending(!!continuation);
+      setExtraDays(15);
     }
-  }, [open, activity?.id]);
+  }, [open, activity?.id, continuation]);
 
   const first = startOfWeek(month, { weekStartsOn: 1 });
   const days = Array.from({ length: 42 }, (_, i) => addDays(first, i));
@@ -128,6 +144,7 @@ export function ActivityScheduleDialog({
       );
       if (result.failed === 0) onOpenChange(false);
       else {
+        setExtending(false);
         setRepeat(false);
         setSelected(new Set(result.failedDates));
         setMonth(startOfMonth(parseISO(result.failedDates[0]!)));
@@ -147,171 +164,240 @@ export function ActivityScheduleDialog({
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Thêm vào ngày</DialogTitle>
+          <DialogTitle>
+            {extending ? "Duy trì tiếp chuỗi" : "Thêm vào ngày"}
+          </DialogTitle>
           <DialogDescription>
-            Chọn các ngày để thêm “{activity?.title}”. Mỗi ngày sẽ có một công
-            việc riêng.
+            {extending
+              ? `Tiếp tục “${activity?.title}” trên cùng chuỗi, giữ nguyên lịch sử đã đạt.`
+              : `Chọn các ngày để thêm “${activity?.title}”. Mỗi ngày sẽ có một công việc riêng.`}
           </DialogDescription>
         </DialogHeader>
 
         <fieldset disabled={busy} className="min-w-0 space-y-4">
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={repeat}
-              onChange={(e) => setRepeat(e.target.checked)}
-              className="h-4 w-4 accent-[hsl(var(--primary))]"
-            />
-            <Repeat className="h-3.5 w-3.5 text-muted-foreground" />
-            Lặp lại hằng tuần
-          </label>
-
-          {repeat ? (
-            <div className="space-y-3 rounded-lg border border-border/60 p-3">
-              <div className="flex flex-wrap gap-1">
-                {WEEKDAYS.map((w, idx) => {
-                  const on = repeatDays.has(idx);
-                  return (
-                    <button
-                      key={w}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() =>
-                        setRepeatDays((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(idx)) next.delete(idx);
-                          else next.add(idx);
-                          return next;
-                        })
-                      }
-                      className={cn(
-                        "h-8 w-10 rounded-md border text-[12px] font-medium transition-colors",
-                        on
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      {w}
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                <label className="flex items-center gap-2">
-                  Từ ngày
-                  <input
-                    type="date"
-                    value={repeatFrom}
-                    onChange={(e) => setRepeatFrom(e.target.value)}
-                    className="h-8 rounded-md border border-border bg-background px-2 text-sm outline-none focus:border-primary dark:[color-scheme:dark]"
-                  />
-                </label>
-                <label className="flex items-center gap-2">
-                  trong
-                  <input
-                    type="number"
-                    min={1}
-                    max={12}
-                    value={repeatWeeks}
-                    onChange={(e) =>
-                      setRepeatWeeks(
-                        Math.min(12, Math.max(1, Number(e.target.value) || 1))
-                      )
-                    }
-                    className="h-8 w-16 rounded-md border border-border bg-background px-2 text-sm outline-none focus:border-primary"
-                  />
-                  tuần
-                </label>
-              </div>
-              <p className="text-[12px] text-muted-foreground">
-                {repeatDates.length > 0
-                  ? `Sẽ tạo ${repeatDates.length} công việc, từ ${format(parseISO(repeatDates[0]!), "d/M")} đến ${format(parseISO(repeatDates[repeatDates.length - 1]!), "d/M")}.`
-                  : "Chọn ít nhất một thứ trong tuần."}
+          {continuation && (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={extending}
+                onChange={(event) => setExtending(event.target.checked)}
+              />
+              Nối tiếp sau lịch đã có
+            </label>
+          )}
+          {extending && continuation && (
+            <div className="space-y-3 rounded-xl border bg-primary/5 p-3">
+              <p className="text-xs text-muted-foreground">
+                Bắt đầu từ{" "}
+                {format(parseISO(continuationStart(continuation)), "d/M/yyyy")};
+                giữ các ngày duy trì của chuỗi.
               </p>
+              <label className="flex items-center justify-between gap-3 text-sm">
+                Thêm bao nhiêu ngày duy trì?
+                <input
+                  type="number"
+                  aria-label="Số ngày duy trì thêm"
+                  min={1}
+                  max={90}
+                  step={1}
+                  value={extraDays}
+                  onChange={(event) => setExtraDays(Number(event.target.value))}
+                  className="h-9 w-20 rounded-lg border bg-background px-2"
+                />
+              </label>
+              <div className="flex gap-2">
+                {[7, 15, 30].map((count) => (
+                  <Button
+                    key={count}
+                    type="button"
+                    size="sm"
+                    variant={extraDays === count ? "default" : "outline"}
+                    onClick={() => setExtraDays(count)}
+                  >
+                    {count} ngày
+                  </Button>
+                ))}
+              </div>
+              <p className="text-xs leading-5 text-muted-foreground">
+                Mỗi đợt chọn tối đa 90 ngày. Bạn có thể nối tiếp nhiều đợt; số
+                ngày này không giới hạn độ dài chuỗi và không tự cộng ngày hoàn
+                thành.
+              </p>
+              {!!targetDates.length && (
+                <p className="text-xs">
+                  Sẽ tạo {targetDates.length} việc từ{" "}
+                  {format(parseISO(targetDates[0]!), "d/M/yyyy")} đến{" "}
+                  {format(parseISO(targetDates.at(-1)!), "d/M/yyyy")}.
+                </p>
+              )}
             </div>
-          ) : (
+          )}
+          {!extending && (
             <>
-              <div className="flex flex-wrap gap-1.5">
-                {chips.map((c) => {
-                  const active = c.dates.every((d) => selected.has(key(d)));
-                  return (
-                    <button
-                      key={c.label}
-                      type="button"
-                      onClick={() => toggleMany(c.dates)}
-                      className={cn(
-                        "rounded-full border px-3 py-1 text-[12px] transition-colors",
-                        active
-                          ? "border-primary bg-primary/15 text-primary"
-                          : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
-                      )}
-                    >
-                      {c.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={repeat}
+                  onChange={(e) => setRepeat(e.target.checked)}
+                  className="h-4 w-4 accent-[hsl(var(--primary))]"
+                />
+                <Repeat className="h-3.5 w-3.5 text-muted-foreground" />
+                Lặp lại hằng tuần
+              </label>
 
-              <div className="rounded-lg border border-border/60 p-2">
-                <div className="mb-1 flex items-center justify-between px-1">
-                  <button
-                    type="button"
-                    aria-label="Tháng trước"
-                    onClick={() => setMonth((m) => subMonths(m, 1))}
-                    className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <span className="text-sm font-semibold capitalize">
-                    {format(month, "MMMM yyyy", { locale: vi })}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Tháng sau"
-                    onClick={() => setMonth((m) => addMonths(m, 1))}
-                    className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
+              {repeat ? (
+                <div className="space-y-3 rounded-lg border border-border/60 p-3">
+                  <div className="flex flex-wrap gap-1">
+                    {WEEKDAYS.map((w, idx) => {
+                      const on = repeatDays.has(idx);
+                      return (
+                        <button
+                          key={w}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() =>
+                            setRepeatDays((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(idx)) next.delete(idx);
+                              else next.add(idx);
+                              return next;
+                            })
+                          }
+                          className={cn(
+                            "h-8 w-10 rounded-md border text-[12px] font-medium transition-colors",
+                            on
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {w}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 text-sm">
+                    <label className="flex items-center gap-2">
+                      Từ ngày
+                      <input
+                        type="date"
+                        value={repeatFrom}
+                        onChange={(e) => setRepeatFrom(e.target.value)}
+                        className="h-8 rounded-md border border-border bg-background px-2 text-sm outline-none focus:border-primary dark:[color-scheme:dark]"
+                      />
+                    </label>
+                    <label className="flex items-center gap-2">
+                      trong
+                      <input
+                        type="number"
+                        min={1}
+                        max={12}
+                        value={repeatWeeks}
+                        onChange={(e) =>
+                          setRepeatWeeks(
+                            Math.min(
+                              12,
+                              Math.max(1, Number(e.target.value) || 1)
+                            )
+                          )
+                        }
+                        className="h-8 w-16 rounded-md border border-border bg-background px-2 text-sm outline-none focus:border-primary"
+                      />
+                      tuần
+                    </label>
+                  </div>
+                  <p className="text-[12px] text-muted-foreground">
+                    {repeatDates.length > 0
+                      ? `Sẽ tạo ${repeatDates.length} công việc, từ ${format(parseISO(repeatDates[0]!), "d/M")} đến ${format(parseISO(repeatDates[repeatDates.length - 1]!), "d/M")}.`
+                      : "Chọn ít nhất một thứ trong tuần."}
+                  </p>
                 </div>
-                <div className="grid grid-cols-7 text-center text-[11px] text-muted-foreground">
-                  {WEEKDAYS.map((w) => (
-                    <div key={w} className="py-1">
-                      {w}
-                    </div>
-                  ))}
-                </div>
-                <div className="grid grid-cols-7 gap-0.5">
-                  {days.map((d) => {
-                    const k = key(d);
-                    const isSel = selected.has(k);
-                    return (
+              ) : (
+                <>
+                  <div className="flex flex-wrap gap-1.5">
+                    {chips.map((c) => {
+                      const active = c.dates.every((d) => selected.has(key(d)));
+                      return (
+                        <button
+                          key={c.label}
+                          type="button"
+                          onClick={() => toggleMany(c.dates)}
+                          className={cn(
+                            "rounded-full border px-3 py-1 text-[12px] transition-colors",
+                            active
+                              ? "border-primary bg-primary/15 text-primary"
+                              : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                          )}
+                        >
+                          {c.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="rounded-lg border border-border/60 p-2">
+                    <div className="mb-1 flex items-center justify-between px-1">
                       <button
-                        key={k}
                         type="button"
-                        aria-pressed={isSel}
-                        aria-label={format(d, "EEEE, d MMMM, yyyy", {
-                          locale: vi,
-                        })}
-                        onClick={() => toggle(k)}
-                        className={cn(
-                          "h-9 rounded-md text-[13px] tabular-nums transition-colors",
-                          !isSameMonth(d, month) && "text-muted-foreground/40",
-                          isToday(d) && !isSel && "font-semibold text-primary",
-                          isSel
-                            ? "bg-primary text-primary-foreground"
-                            : "hover:bg-accent"
-                        )}
+                        aria-label="Tháng trước"
+                        onClick={() => setMonth((m) => subMonths(m, 1))}
+                        className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
                       >
-                        {format(d, "d")}
+                        <ChevronLeft className="h-4 w-4" />
                       </button>
-                    );
-                  })}
-                </div>
-              </div>
+                      <span className="text-sm font-semibold capitalize">
+                        {format(month, "MMMM yyyy", { locale: vi })}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Tháng sau"
+                        onClick={() => setMonth((m) => addMonths(m, 1))}
+                        className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-7 text-center text-[11px] text-muted-foreground">
+                      {WEEKDAYS.map((w) => (
+                        <div key={w} className="py-1">
+                          {w}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-7 gap-0.5">
+                      {days.map((d) => {
+                        const k = key(d);
+                        const isSel = selected.has(k);
+                        return (
+                          <button
+                            key={k}
+                            type="button"
+                            aria-pressed={isSel}
+                            aria-label={format(d, "EEEE, d MMMM, yyyy", {
+                              locale: vi,
+                            })}
+                            onClick={() => toggle(k)}
+                            className={cn(
+                              "h-9 rounded-md text-[13px] tabular-nums transition-colors",
+                              !isSameMonth(d, month) &&
+                                "text-muted-foreground/40",
+                              isToday(d) &&
+                                !isSel &&
+                                "font-semibold text-primary",
+                              isSel
+                                ? "bg-primary text-primary-foreground"
+                                : "hover:bg-accent"
+                            )}
+                          >
+                            {format(d, "d")}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
             </>
           )}
-
           <label className="flex items-center justify-between gap-3 text-sm">
             <span>
               Giờ bắt đầu{" "}

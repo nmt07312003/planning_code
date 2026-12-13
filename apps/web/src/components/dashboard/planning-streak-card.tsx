@@ -13,6 +13,8 @@ import {
   Minus,
   Trophy,
   RotateCcw,
+  Trash2,
+  Plus,
 } from "lucide-react";
 import type { LibraryActivity } from "@open-sunsama/types";
 import { ActivityIcon } from "@/components/activities/activity-icons";
@@ -25,6 +27,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  ToastAction,
 } from "@/components/ui";
 import {
   usePlanningStreak,
@@ -33,6 +36,10 @@ import {
 import type { ActivityDayStatus } from "@/lib/activity-streak";
 import { calendarDay, shiftDay } from "@/lib/planning-streak";
 import { cn } from "@/lib/utils";
+import { useActivityLibrary } from "@/hooks/useActivityLibrary";
+import { useStreakGroups } from "@/hooks/useStreakGroups";
+import { toast } from "@/hooks/use-toast";
+import type { StreakContinuation } from "@/lib/streak-continuation";
 
 const ActivityScheduleDialog = React.lazy(() =>
   import("@/components/activities/activity-schedule-dialog").then((m) => ({
@@ -92,6 +99,28 @@ const states: Record<
 
 export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
   const streak = usePlanningStreak();
+  const library = useActivityLibrary();
+  const groups = useStreakGroups();
+  const [removing, setRemoving] = React.useState<StreakSummary | null>(null);
+  const [continuation, setContinuation] = React.useState<
+    StreakContinuation | undefined
+  >();
+  const changing = library.isSaving || groups.saving;
+  const continueActivity = (
+    activity: LibraryActivity,
+    summary: StreakSummary
+  ) => {
+    setContinuation({
+      today: streak.today,
+      plannedDays: summary.plannedDays,
+      weekdays: summary.group?.weekdays,
+    });
+    setSchedule(activity);
+  };
+  const track = async (summary: StreakSummary, enabled: boolean) => {
+    if (summary.group) await groups.toggle(summary.group.id, enabled);
+    else await library.update(summary.activity.id, { streakEnabled: enabled });
+  };
   const [offset, setOffset] = React.useState(0);
   const [detail, setDetail] = React.useState<{
     activityId: string;
@@ -101,7 +130,7 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
   const [linking, setLinking] = React.useState<LibraryActivity | null>(null);
   const [choosing, setChoosing] = React.useState<{
     summary: StreakSummary;
-    action: "schedule" | "link";
+    action: "schedule" | "link" | "continue";
   } | null>(null);
   const week = Array.from({ length: 7 }, (_, i) =>
     shiftDay(streak.today, offset + i - 6)
@@ -257,6 +286,18 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                           ngày
                         </span>
                       </span>
+                      {!compact && (
+                        <button
+                          type="button"
+                          aria-label={`Xóa chuỗi ${s.activity.title}`}
+                          title="Xóa chuỗi khỏi theo dõi"
+                          disabled={changing}
+                          onClick={() => setRemoving(s)}
+                          className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                     {!compact && (
                       <>
@@ -329,6 +370,21 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                           </Button>
                           <Button
                             size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              s.group
+                                ? setChoosing({
+                                    summary: s,
+                                    action: "continue",
+                                  })
+                                : continueActivity(s.activity, s)
+                            }
+                          >
+                            <Plus className="mr-1.5 h-3.5 w-3.5" />
+                            Duy trì tiếp
+                          </Button>
+                          <Button
+                            size="sm"
                             variant="ghost"
                             onClick={() =>
                               s.group
@@ -373,6 +429,62 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
           Quản lý nhóm chuỗi
         </Link>
       </div>
+      <Dialog
+        open={!!removing}
+        onOpenChange={(open) => {
+          if (!open && !changing) setRemoving(null);
+        }}
+      >
+        <DialogContent className="sm:rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              Xóa chuỗi “{removing?.activity.title}” khỏi theo dõi?
+            </DialogTitle>
+            <DialogDescription>
+              Chuỗi sẽ được gỡ khỏi danh sách này. Công việc, thư viện và lịch
+              sử đã đạt vẫn giữ nguyên. Bạn có thể bật lại trong Quản lý nhóm
+              chuỗi hoặc Thư viện việc.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              disabled={changing}
+              onClick={() => setRemoving(null)}
+            >
+              Hủy
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={changing}
+              onClick={() => {
+                if (!removing || changing) return;
+                const item = removing;
+                void track(item, false)
+                  .then(() => {
+                    setRemoving(null);
+                    toast({
+                      title: "Đã gỡ chuỗi khỏi theo dõi",
+                      action: (
+                        <ToastAction
+                          altText="Hoàn tác xóa chuỗi"
+                          onClick={() => {
+                            void track(item, true).catch(() => {});
+                          }}
+                        >
+                          Hoàn tác
+                        </ToastAction>
+                      ),
+                    });
+                  })
+                  .catch(() => {});
+              }}
+            >
+              Xóa chuỗi
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <Dialog
         open={!!detail}
         onOpenChange={(open) => {
@@ -478,9 +590,11 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
             </DialogTitle>
             <DialogDescription>
               Các việc trong nhóm đều góp vào cùng chuỗi. Chọn việc bạn muốn{" "}
-              {choosing?.action === "link"
-                ? "liên kết với việc đã có"
-                : "lên kế hoạch"}
+              {choosing?.action === "continue"
+                ? "duy trì tiếp chuỗi"
+                : choosing?.action === "link"
+                  ? "liên kết với việc đã có"
+                  : "lên kế hoạch"}
               .
             </DialogDescription>
           </DialogHeader>
@@ -495,6 +609,8 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                   type="button"
                   onClick={() => {
                     if (choosing?.action === "link") setLinking(activity);
+                    else if (choosing?.action === "continue")
+                      continueActivity(activity, choosing.summary);
                     else setSchedule(activity);
                     setChoosing(null);
                   }}
@@ -519,9 +635,13 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
         <React.Suspense fallback={null}>
           <ActivityScheduleDialog
             activity={schedule}
+            continuation={continuation}
             open
             onOpenChange={(open) => {
-              if (!open) setSchedule(null);
+              if (!open) {
+                setSchedule(null);
+                setContinuation(undefined);
+              }
             }}
           />
         </React.Suspense>
