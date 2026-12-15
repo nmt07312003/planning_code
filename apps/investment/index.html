@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Life Planner | Investment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></span>
+      <div><b>Life Planner</b><small>Investment</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="grp">Phân hệ</div>
+      <a class="off"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Planner<span class="tag">sau</span></a>
+      <a class="off"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M16 15h2"/></svg>Finance<span class="tag">sau</span></a>
+      <div class="grp">A · Thị trường</div>
+      <a href="#/overview" data-p="overview"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Tổng quan</a>
+      <a href="#/board" data-p="board"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18M3 10h18M3 15h18M3 20h18"/></svg>Bảng giá</a>
+      <a href="#/flow" data-p="flow"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="11"/><rect x="15" y="3" width="6" height="6"/><rect x="15" y="11" width="6" height="10"/><rect x="3" y="16" width="10" height="5"/></svg>Dòng tiền & Heatmap</a>
+      <a href="#/stock" data-p="stock"><svg class="ic" viewBox="0 0 24 24"><path d="M7 3v18M17 3v18"/><rect x="4.5" y="7" width="5" height="9" rx="1"/><rect x="14.5" y="5" width="5" height="7" rx="1"/></svg>Phân tích cổ phiếu</a>
+      <a href="#/screener" data-p="screener"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>Bộ lọc</a>
+      <a href="#/watchlist" data-p="watchlist"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>Watchlist</a>
+      <a href="#/alerts" data-p="alerts"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg>Cảnh báo</a>
+      <a href="#/compare" data-p="compare"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>So sánh mã</a>
+      <div class="grp">C · Thực hành</div>
+      <a href="#/paper" data-p="paper"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Paper Trading</a>
+      <a href="#/risk" data-p="risk"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Máy tính rủi ro</a>
+      <div class="grp">Dữ liệu</div>
+      <a href="#/backup" data-p="backup"><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Sao lưu / khôi phục</a>
+    </nav>
+    <div class="side-foot">Dữ liệu: VNDirect (công khai), có thể trễ.<br>Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts.<br>Công cụ học tập – không phải khuyến nghị đầu tư.</div>
+  </aside>
+  <div class="mainwrap">
+    <header class="top">
+      <div class="search">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" placeholder="Tìm mã cổ phiếu…" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+        <div class="dd" id="qdd" hidden></div>
+      </div>
+      <div class="ticker" id="ticker"></div>
+      <a class="bell" id="bell" href="#/alerts" hidden></a>
+      <div class="status" id="status"></div>
+    </header>
+    <main id="main"></main>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/market.js"></script>
+<script src="js/data.js"></script>
+<script src="js/fund.js"></script>
+<script src="js/indicators.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pages-market.js"></script>
+<script src="js/pages-stock.js"></script>
+<script src="js/pages-tools.js"></script>
+<script src="js/pages-alerts.js"></script>
+<script src="js/paper.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

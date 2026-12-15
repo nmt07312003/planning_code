@@ -1,0 +1,104 @@
+# Life Planner | Investment (V1 + V2)
+
+## Cách chạy (Docker)
+Cần Docker Desktop và Internet. Không cần tài khoản hay API key. Phím tắt: `/` để tìm mã.
+- **Bật:** nhấp đúp `Chay-web.bat`. File này tự mở Docker Desktop nếu đang tắt, khởi động database và web, rồi mở `http://localhost:8080`. Lần đầu mất vài phút để tải image.
+- **Tắt:** nhấp đúp `Dung-web.bat`. Dữ liệu vẫn còn nguyên.
+- Docker Desktop bật cùng Windows thì web cũng tự chạy lại.
+- Dung lượng đo thật (12/2026): image ~0,67 GB và build cache ~0,23 GB (tải một lần); database ~8 MB; mỗi file sao lưu vài KB.
+- Docker chưa chạy được: `Chay-web.bat` tự chạy tạm không database ở cùng địa chỉ `localhost:8080`. Dữ liệu giữ trong trình duyệt và tự đẩy lên database ở lần đầu chạy được Docker. Thanh trên cùng hiện nhãn "Chưa có DB".
+- Docker báo "no virtualization available" dù BIOS đã bật ảo hóa: mở PowerShell **bằng quyền Administrator**, chạy `bcdedit /set hypervisorlaunchtype auto`, rồi khởi động lại máy.
+
+Ba container:
+| Container | Việc |
+|---|---|
+| `db` | PostgreSQL 16. Dữ liệu nằm trong volume `lifeplanner_pgdata`, không mở cổng ra ngoài. |
+| `app` | Server Node: phục vụ web, API lưu dữ liệu cá nhân, trung chuyển dữ liệu giá và dữ liệu cơ bản/khối ngoại (có cache), chạy cảnh báo nền. Chỉ nghe ở `127.0.0.1:8080`. |
+| `backup` | Mỗi lần khởi động và mỗi 24 giờ xuất database ra `backups/lifeplanner-*.sql.gz`, giữ 30 ngày. |
+
+Đổi cổng hoặc nơi sao lưu: tạo file `.env` cạnh `docker-compose.yml`, ví dụ
+```
+WEB_PORT=8080
+BACKUP_DIR=C:/Users/<ten>/OneDrive/LifePlanner-backups
+```
+Nên trỏ `BACKUP_DIR` vào thư mục OneDrive/Google Drive để có một bản nằm ngoài máy.
+
+Khôi phục database từ một file trong thư mục sao lưu (thay tên file):
+```
+docker compose exec db sh -c "gunzip -c /backups/lifeplanner-20261215-090000.sql.gz | psql -U lp -d lifeplanner"
+```
+
+Lưu ý: `docker compose down -v`, hoặc "Clean / Purge data" trong Docker Desktop, sẽ **xóa volume database**. Trước khi làm, hãy chắc chắn đã có bản sao lưu.
+
+## Nguồn dữ liệu
+API biểu đồ công khai của VNDirect (`dchart-api.vndirect.com.vn`): giá OHLCV ngày và phút, VN-Index, VN30, HNX, UPCoM.
+- Miễn phí, nhưng **không chính thức**: có thể đổi hoặc chặn bất cứ lúc nào.
+- Giá đã điều chỉnh theo sự kiện quyền. Có thể trễ vài phút so với bảng giá của công ty chứng khoán.
+- Trần/sàn tự tính theo biên độ và bước giá. Tham chiếu UPCoM = bình quân gia quyền giá khớp liên tục phiên trước (tính từ nến 1 phút).
+- Giá trị giao dịch = giá điển hình (Cao+Thấp+Đóng)/3 × KL (ước tính).
+
+API dữ liệu công khai của VNDirect (`api-finfo.vndirect.com.vn/v4`), chỉ gọi được qua server Docker:
+- Chỉ số cơ bản mới nhất (vốn hóa, P/E, P/B, P/S, ROE, ROA, ROIC, EPS, cổ tức, beta, sở hữu NN…), có ngày của từng chỉ số.
+- BCTC theo quý/năm (KQKD, cân đối, lưu chuyển tiền tệ) cho doanh nghiệp, ngân hàng, chứng khoán, bảo hiểm. Số quý là số riêng từng quý (đã kiểm tra: 4 quý cộng lại bằng cả năm). Cột "ngày nguồn ghi nhận" ≈ ngày công bố.
+- Khối ngoại và tự doanh: mua, bán, ròng theo ngày (khớp lệnh + thỏa thuận), room NN; tổng toàn thị trường theo sàn.
+- Sự kiện quyền: cổ tức tiền/cổ phiếu, phát hành thêm, chốt quyền/họp ĐHCĐ.
+- Cache ở server: chỉ số 6 giờ, BCTC 12 giờ, khối ngoại 3 phút trong ngày (12–24 giờ với ngày đã qua), sự kiện 3 giờ. Nguồn lỗi thì dùng tạm bản cũ.
+- Mở bằng file `index.html` hoặc chạy tạm không Docker thì các mục này báo "cần chạy Docker", không điền số giả.
+- Chưa có: tin tức, mua/bán chủ động, dữ liệu sổ lệnh. TCBS/CafeF chặn bot nên không dùng.
+
+## Cách tải dữ liệu
+- Lần đầu: tải khoảng 2 năm giá ngày cho 93 mã và 4 chỉ số (tối đa 6 request song song, tự thử lại khi lỗi mạng).
+- Lưu vào bộ nhớ của trình duyệt (IndexedDB). Lần sau mở web hiện ngay, rồi chỉ tải vài phiên mới nhất.
+- Nếu nguồn điều chỉnh giá (chia cổ tức, tách cổ phiếu…), web tự phát hiện và tải lại lịch sử của mã đó.
+- Tự cập nhật: trong giờ giao dịch khoảng 40 giây/lần; lúc mở cửa và sau 15:05 lấy dữ liệu chốt phiên; tạm dừng khi tab bị ẩn.
+
+## Các trang
+- **Tổng quan:** chỉ số, độ rộng, ngành, bản tin phiên, khối ngoại/tự doanh toàn thị trường, sự kiện quyền 3 tuần tới.
+- **Bảng giá.**
+- **Dòng tiền & Heatmap:** kỳ 1/5/10/20/60 phiên, tuần/tháng/quý/năm đến nay hoặc từ–đến; lọc sàn, ngành. Heatmap tô theo % giá, khối ngoại ròng hoặc tự doanh ròng; diện tích theo giá trị GD, vốn hóa hoặc bằng nhau. Bảng ngành có % trung bình, % theo vốn hóa, tỷ trọng thanh khoản, NN/TD ròng. Khung nhóm nhà đầu tư: tổng theo sàn (kỳ ≤ 60 phiên) và mã mua/bán ròng nhiều nhất.
+- **Phân tích cổ phiếu:** chọn mã bất kỳ; nến 15 phút/1 giờ/ngày/tuần/tháng; MA10/20/50/200, EMA20, Bollinger, Fibonacci, trendline và mẫu hình nến tự động; RSI, MACD, MFI, OBV, A/D. Ba nhóm phân tích (kỹ thuật, dòng tiền, cơ bản) có chú thích công thức. Phần dưới: BCTC quý/năm có ngày công bố; bảng chỉ số đặt số của nguồn cạnh số tự tính từ BCTC để đối chiếu (P/E, P/B, ROE, ROA, D/E, EV/EBITDA, FCF, ROS…); so sánh ngành; khối ngoại & tự doanh theo phiên; lịch sự kiện quyền.
+- **Bộ lọc:** bốn nhóm tiêu chí (phạm vi, cơ bản, kỹ thuật, dòng tiền), AND/OR, mẫu có sẵn, lưu/xóa bộ lọc, ba kiểu xem kết quả, CSV, thêm vào watchlist, chọn mã để so sánh.
+- **So sánh mã:** tối đa 6 mã, giá chuẩn hóa về 100 và bảng chỉ số.
+- **Watchlist:** nhiều danh sách, ghi chú, khối ngoại 5 phiên, sự kiện tới, trạng thái cảnh báo.
+- **Cảnh báo** (xem dưới) · Paper Trading · Máy tính rủi ro · Sao lưu.
+
+## Cảnh báo
+- Điều kiện: giá vượt lên/xuống; % tăng/giảm trong phiên; KL ≥ N × TB20; RSI/MFI cắt mức; giá cắt MA; MA nhanh cắt MA chậm; khối ngoại mua/bán ròng N phiên liên tiếp; ngành tăng/giảm trung bình ≥ X%; sự kiện quyền sắp tới; có BCTC quý mới.
+- Server Docker kiểm tra mỗi phút trong giờ giao dịch, 10 phút ngoài giờ, kể cả khi đã đóng web. Chỉ báo dùng chung công thức với trang phân tích (`js/indicators.js`).
+- Mỗi lần kích hoạt lưu: điều kiện, thời điểm, dữ liệu lúc đó, nguồn, ngày dữ liệu, trạng thái đã đọc (bảng `alerts`, `alert_events`; thông báo giữ 180 ngày).
+- Không gửi trùng: mỗi điều kiện tối đa một thông báo cho mỗi phiên (hoặc mỗi sự kiện, mỗi kỳ BCTC). Cảnh báo giá/chỉ báo chỉ gửi trong 9:00–15:10 khi đã có nến hôm nay.
+- Web hiện chuông có số chưa đọc và thông báo nổi; có thể bật thông báo của trình duyệt.
+- Cảnh báo **không bao giờ** tự đặt lệnh, kể cả lệnh giả lập.
+
+## Paper Trading
+- Vốn ảo tự cấp. Reset sẽ lưu tài khoản cũ thành phiên bản lưu trữ.
+- Sổ cái chỉ lưu lệnh và lần khớp. Tiền, cổ phiếu, giá vốn, lãi/lỗ đều tính lại từ đó, nên số dư không bao giờ lệch.
+- Lệnh LO, lô 100, bước giá, biên độ, phí 0,15%/chiều, thuế bán 0,1%, thanh toán T+2 (~13:00).
+- Giá vốn bình quân gia quyền, gồm phí mua.
+- Khớp theo nến phút thật **sau** thời điểm đặt. Tối đa 20% KL mỗi nến, chia chung giữa các lệnh cùng mã. Mỗi nến chỉ xét một lần, không khớp lặp. Không có dữ liệu sổ lệnh, nên đây chỉ là ước lượng.
+- Lịch phiên lấy theo các phiên VN-Index thật, nên tự bỏ qua ngày lễ và Tết. Lệnh rơi vào ngày nghỉ được chuyển sang phiên kế tiếp. Hết phiên (sau 15:10), phần chưa khớp hết hiệu lực.
+- Tắt web không sao: lần mở sau, lệnh vẫn được xét khớp theo nến phút của đúng phiên đó.
+- Đường vốn và các chỉ số hiệu suất (tỷ lệ thắng, profit factor, MDD, Sharpe) tính lại từ lịch sử khớp lệnh và giá đóng cửa từng phiên, có so với VN-Index.
+- Mọi thời gian hiển thị theo giờ Việt Nam.
+
+## Dữ liệu cá nhân
+Watchlist, bộ lọc, tài khoản ảo, nhật ký lệnh.
+- Chạy bằng Docker: lưu trong PostgreSQL, bảng `kv` (mỗi khóa là một JSON).
+  - Trình duyệt giữ một bản làm việc để thao tác tức thì, sửa gì thì 0,8 giây sau tự đẩy lên database.
+  - Mất kết nối: dữ liệu giữ lại trong trình duyệt và tự gửi lại. Đổi trình duyệt hay xóa dữ liệu duyệt web: mở lại là dữ liệu tự về.
+  - Mỗi lần sửa, bản cũ được cất vào bảng `kv_history` (50 bản gần nhất mỗi khóa, tối đa 90 ngày).
+- Thanh trên cùng có nhãn **DB**: xanh là đã lưu, vàng là đang chờ, đỏ là lỗi.
+- Trang **Sao lưu / khôi phục**: xuất hoặc nhập file `.json`, đồng bộ ngay, xem tình trạng lưu trữ.
+
+## Cấu trúc mã
+- `js/core.js`: namespace, event bus, lưu trữ, định dạng số/ngày.
+- `js/market.js`: quy tắc thị trường (bước giá, biên độ, lịch phiên, T+2, ảnh chụp giá).
+- `js/data.js`: gọi API (giới hạn song song, chống gọi trùng, thử lại), cache IndexedDB, đồng bộ tăng dần.
+- `js/fund.js`: dữ liệu cơ bản, khối ngoại/tự doanh, sự kiện (qua server) và các phép tính TTM, tăng trưởng, ROE, D/E, EV/EBITDA, FCF.
+- `js/indicators.js`: chỉ báo kỹ thuật, A/D, %B, mẫu hình nến, Fibonacci, trendline. Server dùng lại file này cho cảnh báo.
+- `js/ui.js`: bảng, biểu đồ, các thành phần giao diện.
+- `js/pages-*.js`, `js/paper.js`: các trang. `js/app.js`: điều hướng, tìm mã, lịch đồng bộ.
+- `server/server.js`: web server, API `/api/kv` (dữ liệu cá nhân), `/api/market/history` (proxy giá có cache), `/api/health`.
+- `server/finfo.js`: `/api/fund/ratios`, `/api/fund/statements`, `/api/flow/investors`, `/api/flow/market`, `/api/events` (chỉ GET, có cache).
+- `server/alerts.js`: bộ máy cảnh báo và API `/api/alerts…`.
+- `docker-compose.yml`: database, web, sao lưu tự động.

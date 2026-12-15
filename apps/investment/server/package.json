@@ -1,0 +1,10 @@
+{
+  "name": "lifeplanner-investment-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web server + API luu du lieu ca nhan (PostgreSQL) + proxy du lieu thi truong",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "pg": "^8.13.1" }
+}
