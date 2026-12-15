@@ -1,34 +1,31 @@
-# Life Planner | Investment (V1 + V2)
+# Đầu tư (Life Planner)
 
-## Cách chạy (Docker)
-Cần Docker Desktop và Internet. Không cần tài khoản hay API key. Phím tắt: `/` để tìm mã.
-- **Bật:** nhấp đúp `Chay-web.bat`. File này tự mở Docker Desktop nếu đang tắt, khởi động database và web, rồi mở `http://localhost:8080`. Lần đầu mất vài phút để tải image.
-- **Tắt:** nhấp đúp `Dung-web.bat`. Dữ liệu vẫn còn nguyên.
-- Docker Desktop bật cùng Windows thì web cũng tự chạy lại.
-- Dung lượng đo thật (12/2026): image ~0,67 GB và build cache ~0,23 GB (tải một lần); database ~8 MB; mỗi file sao lưu vài KB.
-- Docker chưa chạy được: `Chay-web.bat` tự chạy tạm không database ở cùng địa chỉ `localhost:8080`. Dữ liệu giữ trong trình duyệt và tự đẩy lên database ở lần đầu chạy được Docker. Thanh trên cùng hiện nhãn "Chưa có DB".
-- Docker báo "no virtualization available" dù BIOS đã bật ảo hóa: mở PowerShell **bằng quyền Administrator**, chạy `bcdedit /set hypervisorlaunchtype auto`, rồi khởi động lại máy.
+Chức năng thứ ba của Life Planner, bên cạnh Lịch và Thu chi: theo dõi thị trường chứng khoán Việt Nam, phân tích cổ phiếu, dòng tiền, cảnh báo và giao dịch giả lập bằng vốn ảo. Dữ liệu thị trường miễn phí, có thể trễ; đây là công cụ học tập, không phải khuyến nghị đầu tư.
 
-Ba container:
-| Container | Việc |
+## Cách mở
+- Bấm `BAT_DAU.cmd` ở thư mục gốc, mở <http://localhost:3000> rồi chọn **Đầu tư** (hoặc vào thẳng <http://localhost:3000/investment/>).
+- Từ Lịch: nút **Đầu tư** trên thanh đầu. Từ Thu chi: **Chuyển sang Đầu tư** trong menu. Menu của Đầu tư có lối về Lịch, Thu chi và trang chọn chức năng.
+- Không cần tài khoản hay API key. Phím tắt: `/` để tìm mã.
+
+## Chạy trong Docker
+| Thành phần | Việc |
 |---|---|
-| `db` | PostgreSQL 16. Dữ liệu nằm trong volume `lifeplanner_pgdata`, không mở cổng ra ngoài. |
-| `app` | Server Node: phục vụ web, API lưu dữ liệu cá nhân, trung chuyển dữ liệu giá và dữ liệu cơ bản/khối ngoại (có cache), chạy cảnh báo nền. Chỉ nghe ở `127.0.0.1:8080`. |
-| `backup` | Mỗi lần khởi động và mỗi 24 giờ xuất database ra `backups/lifeplanner-*.sql.gz`, giữ 30 ngày. |
+| `investment` (`Dockerfile.investment`) | Server Node: phục vụ web, API dữ liệu cá nhân, trung chuyển dữ liệu giá và dữ liệu cơ bản/khối ngoại (có cache), chạy cảnh báo nền. Không mở cổng ra ngoài. |
+| `web` | Chuyển `/investment/…` sang `investment` (`apps/web/investment-proxy.ts`). Chỉ nhận yêu cầu từ localhost; yêu cầu ghi phải đến từ chính trang Life Planner. |
+| `postgres` | Dùng chung với Lịch nhưng tách database riêng `investment`. Lần đầu chạy, server tự tạo database này; database của Lịch không bị thay đổi. |
 
-Đổi cổng hoặc nơi sao lưu: tạo file `.env` cạnh `docker-compose.yml`, ví dụ
-```
-WEB_PORT=8080
-BACKUP_DIR=C:/Users/<ten>/OneDrive/LifePlanner-backups
-```
-Nên trỏ `BACKUP_DIR` vào thư mục OneDrive/Google Drive để có một bản nằm ngoài máy.
+`docker compose logs --tail=80 investment` xem nhật ký khi Đầu tư báo chưa sẵn sàng.
 
-Khôi phục database từ một file trong thư mục sao lưu (thay tên file):
-```
-docker compose exec db sh -c "gunzip -c /backups/lifeplanner-20261215-090000.sql.gz | psql -U lp -d lifeplanner"
-```
-
-Lưu ý: `docker compose down -v`, hoặc "Clean / Purge data" trong Docker Desktop, sẽ **xóa volume database**. Trước khi làm, hãy chắc chắn đã có bản sao lưu.
+## Sao lưu và khôi phục
+- `SAO_LUU.cmd` và `CAP_NHAT.cmd` xuất database `investment` thành `investment.dump`, cùng thư mục với `database.dump` của Lịch.
+- Trang **Sao lưu / khôi phục** trong Đầu tư xuất hoặc nhập file `.json` (watchlist, bộ lọc, tài khoản ảo, nhật ký lệnh). Cảnh báo nằm trong database nên chỉ có trong `investment.dump`.
+- Khôi phục từ một bộ sao lưu (thay tên thư mục), chạy ở thư mục gốc:
+  ```
+  docker compose stop investment
+  cmd /c "docker compose exec -T postgres pg_restore -U opensunsama -d investment --clean --if-exists < backups\20261215-090000-000\investment.dump"
+  docker compose start investment
+  ```
+- Đang dùng bản Đầu tư chạy riêng (`localhost:8080`)? Ở bản cũ vào **Sao lưu / khôi phục → Tải file sao lưu**, rồi ở Life Planner vào Đầu tư → **Sao lưu / khôi phục → Nhập file**. Cảnh báo cần tạo lại.
 
 ## Nguồn dữ liệu
 API biểu đồ công khai của VNDirect (`dchart-api.vndirect.com.vn`): giá OHLCV ngày và phút, VN-Index, VN30, HNX, UPCoM.
@@ -83,7 +80,7 @@ API dữ liệu công khai của VNDirect (`api-finfo.vndirect.com.vn/v4`), ch�
 
 ## Dữ liệu cá nhân
 Watchlist, bộ lọc, tài khoản ảo, nhật ký lệnh.
-- Chạy bằng Docker: lưu trong PostgreSQL, bảng `kv` (mỗi khóa là một JSON).
+- Lưu trong database `investment`, bảng `kv` (mỗi khóa là một JSON).
   - Trình duyệt giữ một bản làm việc để thao tác tức thì, sửa gì thì 0,8 giây sau tự đẩy lên database.
   - Mất kết nối: dữ liệu giữ lại trong trình duyệt và tự gửi lại. Đổi trình duyệt hay xóa dữ liệu duyệt web: mở lại là dữ liệu tự về.
   - Mỗi lần sửa, bản cũ được cất vào bảng `kv_history` (50 bản gần nhất mỗi khóa, tối đa 90 ngày).
@@ -91,6 +88,7 @@ Watchlist, bộ lọc, tài khoản ảo, nhật ký lệnh.
 - Trang **Sao lưu / khôi phục**: xuất hoặc nhập file `.json`, đồng bộ ngay, xem tình trạng lưu trữ.
 
 ## Cấu trúc mã
+- `index.html`, `css/app.css`: giao diện. Mọi đường dẫn đều tương đối, nên web chạy được ở `/investment/` lẫn khi chạy riêng.
 - `js/core.js`: namespace, event bus, lưu trữ, định dạng số/ngày.
 - `js/market.js`: quy tắc thị trường (bước giá, biên độ, lịch phiên, T+2, ảnh chụp giá).
 - `js/data.js`: gọi API (giới hạn song song, chống gọi trùng, thử lại), cache IndexedDB, đồng bộ tăng dần.
@@ -98,7 +96,7 @@ Watchlist, bộ lọc, tài khoản ảo, nhật ký lệnh.
 - `js/indicators.js`: chỉ báo kỹ thuật, A/D, %B, mẫu hình nến, Fibonacci, trendline. Server dùng lại file này cho cảnh báo.
 - `js/ui.js`: bảng, biểu đồ, các thành phần giao diện.
 - `js/pages-*.js`, `js/paper.js`: các trang. `js/app.js`: điều hướng, tìm mã, lịch đồng bộ.
-- `server/server.js`: web server, API `/api/kv` (dữ liệu cá nhân), `/api/market/history` (proxy giá có cache), `/api/health`.
+- `server/server.js`: web server, API `/api/kv` (dữ liệu cá nhân), `/api/market/history` (proxy giá có cache), `/api/health`; tự tạo database khi chưa có.
 - `server/finfo.js`: `/api/fund/ratios`, `/api/fund/statements`, `/api/flow/investors`, `/api/flow/market`, `/api/events` (chỉ GET, có cache).
 - `server/alerts.js`: bộ máy cảnh báo và API `/api/alerts…`.
-- `docker-compose.yml`: database, web, sao lưu tự động.
+- Ngoài thư mục này: `Dockerfile.investment`, dịch vụ `investment` trong `docker-compose.yml`, `apps/web/investment-proxy.ts`, `tests/investment-proxy.test.ts`.

@@ -10,6 +10,11 @@ MỞ TRÊN WINDOWS
 3. Mở thư mục life-planner, bấm đúp BAT_DAU.cmd.
 4. Chờ dựng xong. Trình duyệt sẽ mở http://localhost:3000.
 
+Trang đầu có ba chức năng: Lịch (kế hoạch, công việc), Thu chi (thu nhập,
+chi tiêu, ngân sách) và Đầu tư (thị trường chứng khoán, phân tích cổ phiếu,
+cảnh báo, giao dịch giả lập bằng vốn ảo). Thanh đầu mỗi chức năng có nút
+chuyển sang hai chức năng còn lại.
+
 Lần đầu chưa có dữ liệu. Bạn tự thêm kế hoạch, lộ trình và trồng cây của mình.
 Các lần mở sau vẫn dùng BAT_DAU.cmd; dữ liệu của bạn được giữ trong Docker volumes.
 Để tạm dừng, bấm TAM_DUNG.cmd. Thao tác tạm dừng giữ lại dữ liệu.
@@ -63,6 +68,7 @@ NẾU KHÔNG MỞ ĐƯỢC
 - Nếu báo cổng 3000 hoặc 3001 đang được dùng, dừng ứng dụng đang dùng cổng đó.
 - Xem trạng thái: docker compose ps
 - Xem nhật ký: docker compose logs --tail=80 api web
+- Đầu tư báo chưa sẵn sàng: docker compose logs --tail=80 investment
 
 DỮ LIỆU VÀ CHIA SẺ
 Mỗi người chạy trên máy riêng, có dữ liệu và khóa tự sinh riêng.

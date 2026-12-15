@@ -34,11 +34,11 @@ function Assert-PlannerStorage {
     if ($Config.services.postgres.image -ne $PostgresImage) { throw 'PostgreSQL image changed. This updater does not perform database-engine upgrades.' }
 }
 function Export-PlannerDatabase {
-    param([string]$Path)
+    param([string]$Path, [ValidateSet('opensunsama','investment')][string]$Database = 'opensunsama')
     # Copy raw stdout bytes. PowerShell 5 text redirection would corrupt a binary dump.
     $info = New-Object System.Diagnostics.ProcessStartInfo
     $info.FileName = 'docker'
-    $info.Arguments = 'compose exec -T postgres pg_dump -Fc -U opensunsama -d opensunsama'
+    $info.Arguments = "compose exec -T postgres pg_dump -Fc -U opensunsama -d $Database"
     $info.WorkingDirectory = $PSScriptRoot
     $info.UseShellExecute = $false
     $info.CreateNoWindow = $true
@@ -117,6 +117,13 @@ try {
     if ($oldFinance) { Invoke-Docker -DockerArgs @('stop',$oldFinance) }
     Write-Host 'Backing up database, photos, attachments and login keys...'
     Export-PlannerDatabase (Join-Path $backup 'database.dump')
+    # The investment module keeps its own database on the same PostgreSQL server.
+    $investmentDatabase = (& docker compose exec -T postgres psql -U opensunsama -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'investment'" | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot check the investment database; update cancelled.' }
+    if ($investmentDatabase -eq '1') {
+        Write-Host 'Backing up investment data...'
+        Export-PlannerDatabase (Join-Path $backup 'investment.dump') 'investment'
+    }
     [void](New-Item -ItemType Directory -Path (Join-Path $backup 'api-secrets'))
     Invoke-Docker -DockerArgs @('cp',"${oldApi}:/app/secrets/.",(Join-Path $backup 'api-secrets'))
     if ($oldFinance) {
@@ -149,6 +156,7 @@ try {
         }
         $buildServices = @('compose','build','api','web')
         if ($next.services.PSObject.Properties['finance']) { $buildServices += 'finance' }
+        if ($next.services.PSObject.Properties['investment']) { $buildServices += 'investment' }
         Invoke-Docker -DockerArgs $buildServices
         Invoke-Docker -DockerArgs @('compose','up','-d','--no-build')
         $stopped = $false

@@ -4,6 +4,18 @@ Web lập kế hoạch cá nhân: lịch, công việc, thư viện việc, lộ
 
 Repo chỉ có mã nguồn sạch. Mỗi người chạy app trên máy riêng và giữ dữ liệu riêng trong Docker volumes.
 
+## Ba chức năng
+
+Mở <http://localhost:3000> rồi chọn một trong ba chức năng. Mỗi chức năng là một ứng dụng riêng trong repo, chạy chung một lần `BAT_DAU.cmd`:
+
+| Chức năng | Địa chỉ | Mã nguồn | Dữ liệu |
+| --- | --- | --- | --- |
+| **Lịch**: công việc, lộ trình, tập trung, giữ chuỗi, khu vườn | `/app/…` | `apps/web`, `apps/api` | PostgreSQL, database `opensunsama`; volume `api_secrets` cho ảnh/tệp |
+| **Thu chi**: thu nhập, chi tiêu, ngân sách, tiết kiệm | `/finance/` | `apps/finance` | volume `finance_data` |
+| **Đầu tư**: thị trường, dòng tiền, phân tích cổ phiếu, cảnh báo, giao dịch giả lập | `/investment/` | `apps/investment` | PostgreSQL, database `investment` |
+
+Thanh đầu của mỗi chức năng có nút chuyển sang hai chức năng còn lại.
+
 ## Lịch tuần và bảng công việc
 
 - Lịch Tổng quan hiển thị **06:00–24:00**; khung Thư viện việc nằm cạnh lịch trên máy tính và máy tính bảng để kéo hoạt động vào giờ trống. Đầu ngày và cột giờ được ghim khi cuộn; thống kê gọn, chi tiết Giữ chuỗi mở bằng nút ở đầu trang.
@@ -56,13 +68,13 @@ Xem từng bước trong **[GITHUB-CAP-NHAT.md](GITHUB-CAP-NHAT.md)**. Máy đã
 | `BAT_DAU.cmd` | Dựng/mở app từ code đang có |
 | `TAM_DUNG.cmd` | Tạm dừng, giữ dữ liệu |
 | `CAP_NHAT.cmd` | Sao lưu rồi cập nhật và build |
-| `SAO_LUU.cmd` | Sao lưu database, ảnh/tệp và khóa đăng nhập |
+| `SAO_LUU.cmd` | Sao lưu database, ảnh/tệp, khóa đăng nhập, dữ liệu Thu chi và Đầu tư |
 
 Các bản sao lưu nằm trong `backups/`, được loại khỏi Git và Docker build context. Không xóa volume hoặc chạy `docker compose down -v` khi cập nhật.
 
 ## Dữ liệu nằm ở đâu?
 
-- `postgres_data`: công việc, lộ trình, hành trình 30 ngày, giữ chuỗi, kế hoạch vườn.
+- `postgres_data`: công việc, lộ trình, hành trình 30 ngày, giữ chuỗi, kế hoạch vườn. Database riêng `investment` trong cùng volume giữ watchlist, bộ lọc, tài khoản giao dịch giả lập và cảnh báo của Đầu tư.
 - `api_secrets`: khóa đăng nhập, ảnh cây và tệp đính kèm của Lộ trình.
 - `redis_data`: dữ liệu Redis của app.
 
@@ -97,9 +109,9 @@ Bộ đọc PDF dùng PDF.js của Mozilla, theo [giấy phép Apache 2.0](apps/
 
 Ứng dụng dùng Bun, React/Vite và Hono, với PostgreSQL và Redis khi self-host. Lệnh Docker được đóng gói sẵn cho người dùng Windows; các nền tảng khác có thể chạy `docker compose up -d --build` tại thư mục repo.
 
-### Lịch và Thu chi trong cùng Life Planner
+### Lịch, Thu chi và Đầu tư trong cùng Life Planner
 
-Mở `http://localhost:3000` rồi chọn **Lịch** hoặc **Thu chi**. Trên thanh đầu của các màn Lịch có nút **Chuyển sang Thu chi**; trong Thu chi có nút **Chuyển sang Lịch**. Thu chi chạy ở `/finance/`; `BAT_DAU.cmd` bật cả hai phần. Dữ liệu lịch vẫn ở PostgreSQL, dữ liệu thu chi được lưu riêng trong volume `finance_data`. Không chép dữ liệu tài chính vào Git.
+Mở `http://localhost:3000` rồi chọn **Lịch**, **Thu chi** hoặc **Đầu tư**. Trên thanh đầu của các màn Lịch có nút **Chuyển sang Thu chi** và **Đầu tư**; trong Thu chi có nút **Chuyển sang Lịch** và **Chuyển sang Đầu tư**; menu của Đầu tư có Lịch và Thu chi. Thu chi chạy ở `/finance/`, Đầu tư ở `/investment/`; `BAT_DAU.cmd` bật cả ba phần. Dữ liệu lịch vẫn ở PostgreSQL, dữ liệu thu chi được lưu riêng trong volume `finance_data`. Không chép dữ liệu tài chính vào Git.
 
 Trong Thu chi, **Tổng quan** hiển thị tổng thu nhập và tổng chi, có bộ lọc tháng và biểu đồ cột theo tháng/lũy kế. Tiết kiệm được theo dõi riêng khi bạn ghi khoản thực tế. **Tiết kiệm tháng** chứa mục tiêu tháng và Nhật ký tích lũy. **Mục tiêu lớn** có trang riêng. Tổng tích lũy chỉ tính các khoản đã ghi vào Nhật ký, không tự lấy thu trừ chi. Xóa mục tiêu lớn giữ lại khoản tích lũy ở tiết kiệm chung.
 
@@ -109,4 +121,10 @@ Trong Thu chi, **Tổng quan** hiển thị tổng thu nhập và tổng chi, c�
 
 Trong **Ngân sách**, đặt hạn mức cho tất cả chi tiêu, cả nhóm **Chi tiêu cá nhân**, cả nhóm **Chi tiêu thiết yếu - gia đình**, hoặc từng hoạt động riêng trong tháng. Hạn mức nhóm tính mọi khoản chi thuộc nhóm, kể cả hoạt động mới và khoản nhập trực tiếp. Báo cáo nhắc khi đã dùng ít nhất 80% hạn mức hoặc chi vượt ngân sách. Các hạn mức được theo dõi riêng, không cộng chồng. So sánh tháng hiện tại dùng cùng khoảng ngày của tháng trước. Phần thu nhập còn lại sau chi được tách khỏi số tiền đã tiết kiệm.
 
-`CAP_NHAT.cmd`/`SAO_LUU.cmd` sao lưu cả dữ liệu Thu chi nếu đã cài module này và kiểm tra chỗ lưu không thay đổi khi cập nhật. Với bản Thu chi chạy riêng có dữ liệu, sao lưu và chuyển đúng thư mục dữ liệu trước khi bật phần tích hợp; không nhập lại từng khoản hay chạy hai máy chủ cùng ghi vào một thư mục.
+### Đầu tư
+
+**Đầu tư** dùng dữ liệu công khai miễn phí của VNDirect (giá, chỉ số, BCTC, khối ngoại/tự doanh, sự kiện quyền), có thể trễ vài phút và không phải khuyến nghị đầu tư. Gồm Tổng quan thị trường, Bảng giá, Dòng tiền & Heatmap, Phân tích cổ phiếu, Bộ lọc, So sánh mã, Watchlist, Cảnh báo, Paper Trading (vốn ảo) và Máy tính rủi ro. Cảnh báo được server kiểm tra cả khi đã đóng web và không bao giờ tự đặt lệnh. Xem chi tiết trong [apps/investment/README.md](apps/investment/README.md).
+
+Lần đầu mở, Đầu tư tự tạo database `investment` trong PostgreSQL đang có; database của Lịch không bị thay đổi. Trình duyệt tải khoảng 2 năm giá cho danh sách mã theo dõi, nên lần đầu mất khoảng một phút.
+
+`CAP_NHAT.cmd`/`SAO_LUU.cmd` sao lưu dữ liệu Đầu tư thành `investment.dump` trong cùng thư mục sao lưu. `CAP_NHAT.cmd`/`SAO_LUU.cmd` sao lưu cả dữ liệu Thu chi nếu đã cài module này và kiểm tra chỗ lưu không thay đổi khi cập nhật. Với bản Thu chi chạy riêng có dữ liệu, sao lưu và chuyển đúng thư mục dữ liệu trước khi bật phần tích hợp; không nhập lại từng khoản hay chạy hai máy chủ cùng ghi vào một thư mục.
