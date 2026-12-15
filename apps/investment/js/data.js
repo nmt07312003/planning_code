@@ -7,7 +7,7 @@
   const LP = window.LP, M = LP.mkt, DAY = M.DAY;
   // Chạy bằng Docker: gọi qua server (có cache, gộp request, không phụ thuộc CORS); mở file trực tiếp: gọi thẳng nguồn
   const DIRECT = 'https://dchart-api.vndirect.com.vn/dchart/history';
-  const src = () => LP.store && LP.store.mode !== 'local' ? '/api/market/history' : DIRECT;
+  const src = () => LP.store && LP.store.mode !== 'local' ? 'api/market/history' : DIRECT;
   const SRC_NAME = 'VNDirect (API biểu đồ công khai)';
   const UNI = new Map(M.UNIVERSE.map(m => [m.sym, m]));
   const IDX = new Map(M.INDICES.map(m => [m.sym, m]));

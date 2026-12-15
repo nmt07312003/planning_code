@@ -38,7 +38,7 @@
 
   // ---------- Đồng bộ với server ----------
   async function refresh() {
-    const [l, e] = await Promise.all([api('GET', '/api/alerts'), api('GET', '/api/alerts/events?limit=200')]);
+    const [l, e] = await Promise.all([api('GET', 'api/alerts'), api('GET', 'api/alerts/events?limit=200')]);
     Object.assign(A, { items: l.items, live: l.live, lastRun: l.last_run, events: e.items, unread: e.unread, at: Date.now(), err: null, ready: true });
     notifyNew();
     renderBell(); LP.bus.emit('alerts');
@@ -107,7 +107,7 @@
       if (!KINDS[form.kind]) form.kind = 'price_above';
       if (!available()) {
         main.innerHTML = `${U.pageHead('Cảnh báo', 'Theo dõi điều kiện giá, khối lượng, chỉ báo, khối ngoại, ngành và sự kiện quyền.')}
-          ${U.card(null, U.empty('Cảnh báo chạy ở server Docker (kiểm tra cả khi đóng web) và lưu trong database. Hãy mở web bằng <b>Chay-web.bat</b> để dùng tính năng này.'))}`;
+          ${U.card(null, U.empty('Cảnh báo chạy ở server Docker (kiểm tra cả khi đóng web) và lưu trong database. Hãy mở Life Planner bằng <b>BAT_DAU.cmd</b> để dùng tính năng này.'))}`;
         return {};
       }
       const groups = [...new Set(Object.values(KINDS).map(k => k.g))];
@@ -163,22 +163,22 @@
           <div class="mt">${U.note('Cảnh báo chỉ thông báo dữ kiện, <b>không bao giờ tự đặt lệnh</b> mua/bán – kể cả lệnh giả lập. Dữ liệu từ nguồn công khai có thể trễ vài phút; giá/chỉ báo tính trên nến ngày đã điều chỉnh.')}</div>`;
         $('#alForm').innerHTML = formHtml(); bindForm();
         $('#alList').innerHTML = listHtml(); $('#alEv').innerHTML = eventsHtml();
-        $('#alCheck').onclick = async e => { e.target.disabled = true; try { const r = await api('POST', '/api/alerts/check', {}); await refresh(); U.toast(r.skipped ? 'Server đang kiểm tra, thử lại sau ít giây' : `Đã kiểm tra ${r.checked} điều kiện, ${r.fired} thông báo mới`, 'ok'); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); } if (alive) draw(); };
+        $('#alCheck').onclick = async e => { e.target.disabled = true; try { const r = await api('POST', 'api/alerts/check', {}); await refresh(); U.toast(r.skipped ? 'Server đang kiểm tra, thử lại sau ít giây' : `Đã kiểm tra ${r.checked} điều kiện, ${r.fired} thông báo mới`, 'ok'); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); } if (alive) draw(); };
         const nb = $('#alNotif'); if (nb) nb.onclick = () => Notification.requestPermission().then(() => draw());
         U.onSeg(main, 'evf', v => { evOnly = v === 'unread'; $('#alEv').innerHTML = eventsHtml(); });
-        const ra = $('#alReadAll'); if (ra) ra.onclick = async () => { try { await api('POST', '/api/alerts/events/read', { all: true }); await refresh(); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); } };
+        const ra = $('#alReadAll'); if (ra) ra.onclick = async () => { try { await api('POST', 'api/alerts/events/read', { all: true }); await refresh(); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); } };
         $('#alList').onclick = async e => {
           const d = e.target.closest('[data-del]'); if (!d) return;
           const a = A.items.find(x => x.id === +d.dataset.del); if (!a || !confirm(`Xóa cảnh báo "${a.sym}: ${(KINDS[a.kind] || { d: () => a.kind }).d(a.params)}"? Các thông báo đã có vẫn được giữ.`)) return;
-          try { await api('DELETE', '/api/alerts/' + a.id); await refresh(); U.toast('Đã xóa cảnh báo', 'ok'); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); }
+          try { await api('DELETE', 'api/alerts/' + a.id); await refresh(); U.toast('Đã xóa cảnh báo', 'ok'); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); }
         };
         $('#alList').onchange = async e => {
           const t = e.target.closest('[data-tog]'); if (!t) return;
-          try { await api('PUT', '/api/alerts/' + t.dataset.tog, { active: t.checked }); await refresh(); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); t.checked = !t.checked; }
+          try { await api('PUT', 'api/alerts/' + t.dataset.tog, { active: t.checked }); await refresh(); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); t.checked = !t.checked; }
         };
         $('#alEv').onclick = async e => {
           const r = e.target.closest('[data-read]'); if (!r) return;
-          try { await api('POST', '/api/alerts/events/read', { ids: [+r.dataset.read] }); await refresh(); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); }
+          try { await api('POST', 'api/alerts/events/read', { ids: [+r.dataset.read] }); await refresh(); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); }
         };
       }
       function bindForm() {
@@ -198,7 +198,7 @@
           if (!K.sector && !/^[A-Z0-9]{3,10}$/.test(sym || '')) return U.toast('Mã không hợp lệ', 'err');
           const btn = $('#alAdd'); btn.disabled = true;
           try {
-            const a = await api('POST', '/api/alerts', { sym, kind: form.kind, params, freq: form.freq, note: form.note || '' });
+            const a = await api('POST', 'api/alerts', { sym, kind: form.kind, params, freq: form.freq, note: form.note || '' });
             if (!K.sector) LP.data.track(sym);
             await refresh(); form.note = '';
             U.toast(`Đã tạo cảnh báo ${a.sym}: ${K.d(a.params)}${a.last_state && a.last_state.hit ? ' – điều kiện đang thỏa' : ''}`, 'ok');

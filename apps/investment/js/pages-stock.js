@@ -149,7 +149,7 @@
 
   // ---------- Ô phân tích (bên phải) ----------
   function drawAn(ctx, s) { const b = $('#anBox'); if (!b) return; b.innerHTML = anHtml(ctx, s, st.tab); if (st.tab !== 'tech') fillMini(ctx); }
-  const needDocker = what => U.note(`${what} lấy từ VNDirect finfo – nguồn này chỉ gọi được qua server. Hãy mở web bằng <b>Chay-web.bat</b> (Docker).`);
+  const needDocker = what => U.note(`${what} lấy từ VNDirect finfo – nguồn này chỉ gọi được qua server. Hãy mở Life Planner bằng <b>BAT_DAU.cmd</b> (Docker).`);
   function anHtml(ctx, s, tab) {
     const A = ctx.A, n = A.n;
     if (tab === 'flow') return `<div class="kv">

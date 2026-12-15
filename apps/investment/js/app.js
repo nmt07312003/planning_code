@@ -11,7 +11,7 @@
     try { cur && cur.destroy && cur.destroy(); } catch (e) { console.error(e); }
     U.disposeCharts(); U.resetTables();
     document.querySelectorAll('#nav a[data-p]').forEach(a => a.classList.toggle('on', a.dataset.p === p));
-    document.title = `${LP.pages[p].title}${arg ? ' · ' + arg : ''} | Life Planner Investment`;
+    document.title = `${LP.pages[p].title}${arg ? ' · ' + arg : ''} · Đầu tư · Life Planner`;
     main.scrollTop = 0;
     try { cur = LP.pages[p].render(main, arg) || {}; }
     catch (e) { console.error(e); cur = {}; main.innerHTML = U.empty(`Lỗi hiển thị trang: ${esc(e.message)}`); }
@@ -135,6 +135,8 @@
 
   // ================= Khởi động =================
   async function boot() {
+    // Chạy trong Life Planner (/investment/): bật liên kết sang trang chọn chức năng, Lịch và Thu chi
+    if (/^\/investment(\/|$)/.test(location.pathname)) document.querySelectorAll('#nav a[data-lp]').forEach(a => { a.href = a.dataset.lp; a.classList.remove('off'); });
     renderStatus();
     try { await LP.store.init(); } catch (e) { console.warn('Không kết nối được database', e); }
     renderStatus();
@@ -153,7 +155,7 @@
     renderStatus();
     try { await p; } catch (e) { console.error(e); }
     if (!D.has('VNINDEX')) {
-      main.innerHTML = `<div class="boot"><h2>Không tải được dữ liệu</h2><div class="muted">Kiểm tra kết nối Internet rồi thử lại. Nếu mở bằng file index.html bị chặn, hãy chạy <b>Chay-web.bat</b>.</div><button class="btn pri mt" onclick="location.reload()">Thử lại</button></div>`;
+      main.innerHTML = `<div class="boot"><h2>Không tải được dữ liệu</h2><div class="muted">Kiểm tra kết nối Internet rồi thử lại. Nếu mở bằng file index.html bị chặn, hãy mở Life Planner bằng <b>BAT_DAU.cmd</b>.</div><button class="btn pri mt" onclick="location.reload()">Thử lại</button></div>`;
       renderStatus(); return;
     }
     booted = true; renderTicker(); route(); renderStatus(); lastAuto = Date.now();

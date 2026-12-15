@@ -65,6 +65,8 @@ services:
         condition: service_healthy
       finance:
         condition: service_started
+      investment:
+        condition: service_started
     restart: unless-stopped
   finance:
     image: life-planner-friend-finance:local
@@ -77,6 +79,18 @@ services:
       DATA_DIR: /app/data
     volumes:
       - finance_data:/app/data
+    restart: unless-stopped
+  investment:
+    image: life-planner-friend-investment:local
+    build:
+      context: .
+      dockerfile: Dockerfile.investment
+    environment:
+      # Same PostgreSQL server as the planner, separate "investment" database (created on first start)
+      DATABASE_URL: postgresql://opensunsama:${POSTGRES_PASSWORD:-opensunsama}@postgres:5432/investment
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 volumes:
   postgres_data:

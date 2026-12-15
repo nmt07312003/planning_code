@@ -11,7 +11,7 @@ const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
 const vm = require('vm');
-const { Pool } = require('pg');
+const { Pool, Client } = require('pg');
 const finfo = require('./finfo');
 const createAlerts = require('./alerts');
 
@@ -43,10 +43,29 @@ CREATE TABLE IF NOT EXISTS kv_history (
 );
 CREATE INDEX IF NOT EXISTS kv_history_key_idx ON kv_history (key, id DESC);`;
 
+// Trong Life Planner, Đầu tư dùng chung PostgreSQL với Lịch nhưng có database riêng.
+// Lần chạy đầu database chưa có: tạo nó qua database "postgres" mặc định (không động vào database khác).
+async function ensureDatabase() {
+  const url = new URL(process.env.DATABASE_URL);
+  const name = decodeURIComponent(url.pathname.slice(1));
+  if (!/^[a-z_][a-z0-9_]{0,62}$/.test(name)) throw new Error('invalid database name in DATABASE_URL');
+  url.pathname = '/postgres';
+  const c = new Client({ connectionString: url.toString() });
+  await c.connect();
+  try {
+    const r = await c.query('SELECT 1 FROM pg_database WHERE datname = $1', [name]);
+    if (!r.rowCount) { await c.query(`CREATE DATABASE "${name}"`); log('created database', name); }
+  } catch (e) { if (e.code !== '42P04') throw e; } // 42P04: vừa được tạo cùng lúc
+  finally { await c.end().catch(() => { }); }
+}
 async function initDb() {
   for (let i = 1; ; i++) {
     try { await pool.query(SCHEMA); await alerts.init(); dbReady = true; log('database ready'); await prune(); return; }
-    catch (e) { log(`database not ready (${e.message}), retry #${i}`); await new Promise(r => setTimeout(r, Math.min(10000, 1000 * i))); }
+    catch (e) {
+      log(`database not ready (${e.message}), retry #${i}`);
+      if (e.code === '3D000') await ensureDatabase().catch(e2 => log('cannot create database:', e2.message)); // 3D000: database chưa tồn tại
+      await new Promise(r => setTimeout(r, Math.min(10000, 1000 * i)));
+    }
   }
 }
 // Giữ tối đa 50 phiên bản cũ mỗi khóa, không quá 90 ngày

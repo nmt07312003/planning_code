@@ -182,6 +182,84 @@ export function WelcomePig({ size = 90 }: { size?: number }) {
   );
 }
 
+export function WelcomeChart({ size = 44 }: { size?: number }) {
+  return (
+    <svg
+      className="welcome-money-art"
+      width={size}
+      height={size}
+      viewBox="0 0 96 96"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect
+        x="10"
+        y="16"
+        width="76"
+        height="64"
+        rx="12"
+        fill="#bfe3d6"
+        stroke="#f3fff9"
+        strokeWidth="4"
+      />
+      <path
+        d="M22 68h52"
+        stroke="#86b8a6"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M30 34v28M66 24v26"
+        stroke="#5f9b84"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M48 28v28"
+        stroke="#c97c7c"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <rect x="25" y="41" width="10" height="15" rx="3" fill="#78bb98" />
+      <rect x="43" y="33" width="10" height="15" rx="3" fill="#eaa2a2" />
+      <rect x="61" y="29" width="10" height="13" rx="3" fill="#78bb98" />
+      <path
+        d="m78 5 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"
+        fill="#f0d57c"
+        stroke="#fff6db"
+        strokeWidth="2"
+      />
+    </svg>
+  );
+}
+
+export function WelcomeTrend() {
+  return (
+    <svg
+      width="130"
+      height="102"
+      viewBox="0 0 130 102"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g
+        fill="none"
+        stroke="#7fc4a4"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M8 88 40 60l22 14 52-56" />
+        <path d="M96 16h20v20" />
+      </g>
+      <g fill="#a9dcc3">
+        <circle cx="40" cy="60" r="6" />
+        <circle cx="62" cy="74" r="6" />
+      </g>
+    </svg>
+  );
+}
+
 export function WelcomeCoins({ size = 65 }: { size?: number }) {
   return (
     <svg

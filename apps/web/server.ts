@@ -16,6 +16,7 @@
 import path from "node:path";
 import { trackAICrawlerResponse } from "@datafast/ai-crawl";
 import { proxyFinance } from "./finance-proxy";
+import { proxyInvestment } from "./investment-proxy";
 
 const DIST_DIR = path.resolve(import.meta.dir, "dist");
 const PORT = Number(process.env.PORT || 3000);
@@ -87,11 +88,17 @@ const MOVED: Record<string, string> = {
 };
 
 async function respond(req: Request) {
-  const financePath = new URL(req.url).pathname;
-  if (financePath === "/finance" || financePath.startsWith("/finance/")) {
+  const modulePath = new URL(req.url).pathname;
+  if (modulePath === "/finance" || modulePath.startsWith("/finance/")) {
     return proxyFinance(
       req,
       process.env.FINANCE_UPSTREAM || "http://127.0.0.1:5050"
+    );
+  }
+  if (modulePath === "/investment" || modulePath.startsWith("/investment/")) {
+    return proxyInvestment(
+      req,
+      process.env.INVESTMENT_UPSTREAM || "http://127.0.0.1:8080"
     );
   }
   if (new URL(req.url).pathname === "/health") {

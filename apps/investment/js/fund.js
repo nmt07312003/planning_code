@@ -21,14 +21,14 @@
   const universe = () => codesOf([...M.UNIVERSE.map(m => m.sym), ...LP.data.tracked()]);
 
   // ---------- Truy vấn ----------
-  const ratios = (codes = universe()) => get(`/api/fund/ratios?codes=${codesOf(codes).join(',')}`, 30 * 60e3).then(j => j.items);
-  const statements = (code, type = 'Q') => get(`/api/fund/statements?codes=${code}&type=${type}&years=${type === 'Y' ? 9 : 5}`, 60 * 60e3).then(j => j.items[code] || null);
-  const coreAll = (codes = universe()) => get(`/api/fund/statements?codes=${codesOf(codes).join(',')}&type=Q&set=core&years=3`, 60 * 60e3).then(j => j.items);
+  const ratios = (codes = universe()) => get(`api/fund/ratios?codes=${codesOf(codes).join(',')}`, 30 * 60e3).then(j => j.items);
+  const statements = (code, type = 'Q') => get(`api/fund/statements?codes=${code}&type=${type}&years=${type === 'Y' ? 9 : 5}`, 60 * 60e3).then(j => j.items[code] || null);
+  const coreAll = (codes = universe()) => get(`api/fund/statements?codes=${codesOf(codes).join(',')}&type=Q&set=core&years=3`, 60 * 60e3).then(j => j.items);
   function investors(codes, from, to) {
     const t = to || today(), live = t >= today();
-    return get(`/api/flow/investors?codes=${codesOf(codes).join(',')}&from=${from}&to=${t}`, live ? 2 * 60e3 : 6 * 3600e3).then(j => j.items);
+    return get(`api/flow/investors?codes=${codesOf(codes).join(',')}&from=${from}&to=${t}`, live ? 2 * 60e3 : 6 * 3600e3).then(j => j.items);
   }
-  const market = dates => get(`/api/flow/market?dates=${dates.join(',')}`, dates[dates.length - 1] >= today() ? 2 * 60e3 : 6 * 3600e3).then(j => j.days);
+  const market = dates => get(`api/flow/market?dates=${dates.join(',')}`, dates[dates.length - 1] >= today() ? 2 * 60e3 : 6 * 3600e3).then(j => j.days);
   // Tối đa 30 ngày mỗi lần gọi → chia nhóm; tối đa 60 phiên để không dội nguồn
   async function marketRange(days) {
     const ds = days.slice(-60), out = [];
@@ -41,7 +41,7 @@
     if (ds.length && ds[ds.length - 1] < t && M.isTradingDay(t) && M.sessionStatus().live) ds.push(t);
     return ds.slice(-n);
   }
-  const events = (codes, from, to) => get(`/api/events?codes=${codesOf(codes).join(',')}&from=${from}&to=${to}`, 3 * 3600e3).then(j => j.items);
+  const events = (codes, from, to) => get(`api/events?codes=${codesOf(codes).join(',')}&from=${from}&to=${to}`, 3 * 3600e3).then(j => j.items);
 
   // ---------- Bộ nhớ dùng chung cho các trang (tải nền, phát sự kiện 'fund' khi có) ----------
   const S = { ratios: {}, core: {}, inv: {}, invFrom: null, evts: [], at: {}, err: {}, loading: null, v: 0 };

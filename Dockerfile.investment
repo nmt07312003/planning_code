@@ -1,0 +1,15 @@
+# Đầu tư: web tĩnh + server Node (API dữ liệu cá nhân, proxy dữ liệu thị trường, cảnh báo chạy nền)
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY apps/investment/server/package.json ./
+RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
+COPY apps/investment/server/server.js apps/investment/server/finfo.js apps/investment/server/alerts.js ./
+COPY apps/investment/index.html /srv/web/index.html
+COPY apps/investment/css /srv/web/css
+COPY apps/investment/js /srv/web/js
+ENV PORT=8080 WEB_DIR=/srv/web TZ=Asia/Ho_Chi_Minh
+USER node
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --retries=5 CMD wget -qO- http://127.0.0.1:8080/api/health >/dev/null || exit 1
+CMD ["node", "server.js"]

@@ -5,10 +5,12 @@ import { ArrowUpRight, Moon, Sun, Sparkles } from "lucide-react";
 import { StickerArt } from "@/components/stickers";
 import {
   WelcomeBanknotes,
+  WelcomeChart,
   WelcomeCoins,
   WelcomePig,
   WelcomeChecklist,
   WelcomeSavings,
+  WelcomeTrend,
 } from "./welcome-money-art";
 import "./welcome.css";
 
@@ -116,7 +118,7 @@ export default function WelcomePage() {
         >
           <StickerArt name="bunny" size={36} tilt={-4} />
           <span>
-            Life Planner<small>Lịch & Thu chi</small>
+            Life Planner<small>Lịch · Thu chi · Đầu tư</small>
           </span>
         </Link>
         <div className="welcome-controls">
@@ -177,7 +179,8 @@ export default function WelcomePage() {
           <em>bạn muốn làm gì?</em>
         </h1>
         <p className="welcome-intro">
-          Chọn lịch để sắp xếp công việc, hoặc thu chi để quản lý tài chính.
+          Chọn lịch để sắp xếp công việc, thu chi để quản lý tài chính, hoặc
+          đầu tư để theo dõi thị trường chứng khoán.
         </p>
         <div className="welcome-choices" aria-label="Chọn chức năng">
           <Link className="welcome-choice welcome-calendar" to="/app/dashboard">
@@ -220,6 +223,27 @@ export default function WelcomePage() {
               <WelcomeSavings />
             </span>
           </a>
+          <a className="welcome-choice welcome-investment" href="/investment/">
+            <div className="welcome-choice-top">
+              <span className="welcome-choice-icon">
+                <WelcomeChart size={43} />
+              </span>
+              <span className="welcome-choice-kicker">
+                CHỨNG KHOÁN & DÒNG TIỀN
+              </span>
+              <ArrowUpRight className="welcome-choice-arrow" size={23} />
+            </div>
+            <div className="welcome-choice-title">
+              Đầu tư <span>03</span>
+            </div>
+            <p>Phân tích cổ phiếu, dòng tiền, cảnh báo và giao dịch giả lập.</p>
+            <span className="welcome-choice-cta">
+              Mở đầu tư <span>→</span>
+            </span>
+            <span className="welcome-card-doodle" aria-hidden="true">
+              <WelcomeTrend />
+            </span>
+          </a>
         </div>
       </section>
 
@@ -229,7 +253,7 @@ export default function WelcomePage() {
             <StickerArt name="bunny" size={25} tilt={4} />
           </span>
           <span>
-            Life Planner<small>Lịch & Thu chi</small>
+            Life Planner<small>Lịch · Thu chi · Đầu tư</small>
           </span>
         </div>
       </footer>

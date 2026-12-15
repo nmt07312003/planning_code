@@ -156,7 +156,7 @@
       <div class="small mute2" style="margin:14px 0 6px">NHẬN ĐỊNH CỦA BẠN · lưu theo ngày, hệ thống không tự đưa khuyến nghị</div>
       <textarea id="briefNote" rows="3" style="width:100%" placeholder="Yếu tố cần quan sát phiên tới, kịch bản, kế hoạch…">${esc(LS.get(noteKey, ''))}</textarea>`;
   }
-  const NEED_DOCKER = 'Nguồn VNDirect finfo chỉ gọi được qua server – hãy mở web bằng <b>Chay-web.bat</b> (Docker).';
+  const NEED_DOCKER = 'Nguồn VNDirect finfo chỉ gọi được qua server – hãy mở Life Planner bằng <b>BAT_DAU.cmd</b> (Docker).';
   const tyS = x => F.ok(x) ? F.sgn(x / 1e9, 1) : '—';
   const symA = s => `<a href="#/stock/${s}"><b>${s}</b></a>`;
   // Khối ngoại & tự doanh toàn thị trường (cổ phiếu, mọi sàn) – phiên gần nhất và 5 phiên

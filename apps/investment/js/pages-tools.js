@@ -316,8 +316,8 @@
              <button class="btn block mt" id="bkSync">${U.icon('refresh')} Đồng bộ ngay</button>`
           : `<div class="row" style="margin-bottom:12px"><span class="badge warn">${S.mode === 'degraded' ? 'Database chưa sẵn sàng' : 'Chỉ trong trình duyệt'}</span></div>
              ${U.note(S.mode === 'degraded' ? 'Server đang chạy nhưng database chưa sẵn sàng. Dữ liệu tạm giữ trong trình duyệt và sẽ tự đẩy lên khi database chạy.'
-    : location.protocol === 'file:' ? 'Bạn đang mở trực tiếp file index.html nên dữ liệu chỉ nằm trong trình duyệt này. Chạy <b>Chay-web.bat</b> (Docker) để lưu vào database.'
-    : 'Web đang chạy tạm vì Docker chưa chạy được. Dữ liệu giữ trong trình duyệt và <b>tự đẩy lên database</b> ở lần đầu chạy được Docker (cùng địa chỉ localhost:8080). Nên tải file sao lưu .json trong lúc chờ.')}`;
+    : location.protocol === 'file:' ? 'Bạn đang mở trực tiếp file index.html nên dữ liệu chỉ nằm trong trình duyệt này. Mở Life Planner bằng <b>BAT_DAU.cmd</b> (Docker) để lưu vào database.'
+    : 'Web đang chạy tạm vì Docker chưa chạy được. Dữ liệu giữ trong trình duyệt và <b>tự đẩy lên database</b> ở lần đầu chạy được Docker (cùng địa chỉ web). Nên tải file sao lưu .json trong lúc chờ.')}`;
         main.innerHTML = `
           ${U.pageHead('Sao lưu / khôi phục', 'Dữ liệu cá nhân: watchlist, bộ lọc, tài khoản ảo, nhật ký lệnh. Số liệu thị trường luôn tải lại từ nguồn nên không cần sao lưu.')}
           <div class="grid g2">

@@ -51,7 +51,7 @@
     schedule(ms = 800) { if (store.mode !== 'server') return; clearTimeout(timer); timer = setTimeout(store.push, ms); },
     async init() {
       if (location.protocol === 'file:') { store.mode = 'local'; return store.mode; }
-      try { store.health = await api('GET', '/api/health', null, 3000); store.mode = store.health.ok && store.health.db ? 'server' : 'degraded'; }
+      try { store.health = await api('GET', 'api/health', null, 3000); store.mode = store.health.ok && store.health.db ? 'server' : 'degraded'; }
       catch { store.mode = 'local'; return store.mode; }
       if (store.mode === 'server') {
         try { await store.pull(); await store.push(); }
@@ -62,7 +62,7 @@
     },
     // Kéo từ database về; trả về các khóa đã thay đổi trong trình duyệt
     async pull() {
-      const { items } = await api('GET', '/api/kv');
+      const { items } = await api('GET', 'api/kv');
       const meta = rj(META, {}), dirty = rj(DIRTY, {}), changed = [], onServer = new Set();
       for (const it of items) {
         onServer.add(it.key);
@@ -86,8 +86,8 @@
         for (const [k, ts] of Object.entries(rj(DIRTY, {}))) {
           const raw = localStorage.getItem('lp_' + k);
           const r = raw == null
-            ? await api('DELETE', `/api/kv/${encodeURIComponent(k)}?ts=${ts}`)
-            : await api('PUT', '/api/kv/' + encodeURIComponent(k), { value: JSON.parse(raw), updated_at: ts });
+            ? await api('DELETE', `api/kv/${encodeURIComponent(k)}?ts=${ts}`)
+            : await api('PUT', 'api/kv/' + encodeURIComponent(k), { value: JSON.parse(raw), updated_at: ts });
           const d = rj(DIRTY, {});
           if (d[k] === ts) { delete d[k]; wj(DIRTY, d); }
           if (r && r.skipped && d[k] == null) { // database có bản mới hơn (sửa từ trình duyệt khác) → lấy bản đó
@@ -102,19 +102,19 @@
     async replaceAll(data) {
       const now = Date.now(), items = {}, meta = {};
       for (const [k, v] of Object.entries(data)) if (k.startsWith('lp_') && !k.startsWith('lp__')) { items[k.slice(3)] = JSON.parse(v); meta[k.slice(3)] = now; }
-      if (store.mode === 'server') await api('PUT', '/api/kv', { items, updated_at: now });
+      if (store.mode === 'server') await api('PUT', 'api/kv', { items, updated_at: now });
       Object.keys(localStorage).filter(k => k.startsWith('lp_')).forEach(k => localStorage.removeItem(k));
       for (const [k, v] of Object.entries(items)) localStorage.setItem('lp_' + k, JSON.stringify(v));
       wj(META, meta); wj(DIRTY, store.mode === 'server' ? {} : { ...meta });
       LP.bus.emit('store');
     },
-    history: key => api('GET', `/api/kv/${encodeURIComponent(key)}/history`)
+    history: key => api('GET', `api/kv/${encodeURIComponent(key)}/history`)
   };
   window.addEventListener('pagehide', () => {
     if (store.mode !== 'server' || !navigator.sendBeacon) return;
     for (const [k, ts] of Object.entries(rj(DIRTY, {}))) {
       const raw = localStorage.getItem('lp_' + k); if (raw == null) continue;
-      navigator.sendBeacon('/api/kv/' + encodeURIComponent(k), new Blob([`{"value":${raw},"updated_at":${ts}}`], { type: 'text/plain;charset=UTF-8' }));
+      navigator.sendBeacon('api/kv/' + encodeURIComponent(k), new Blob([`{"value":${raw},"updated_at":${ts}}`], { type: 'text/plain;charset=UTF-8' }));
     }
   });
 
