@@ -104,6 +104,40 @@ function Save-PlannerProject {
     }
 }
 
+function Get-PlannerFolder {
+    # The folder the existing installation was last started from (Compose records it on every container).
+    param($Installation)
+    $folder = $Installation.Api.Config.Labels.'com.docker.compose.project.working_dir'
+    if ($folder -is [string] -and $folder.Trim()) { return $folder.Trim() }
+    return $null
+}
+
+function Test-SamePlannerFolder {
+    param([string]$First, [string]$Second)
+    if (-not $First -or -not $Second) { return $false }
+    $normalize = { param($path) [IO.Path]::GetFullPath($path).TrimEnd('\','/') }
+    return ((& $normalize $First) -ieq (& $normalize $Second))
+}
+
+function Import-PlannerLocalSettings {
+    # A ZIP extracted to a new folder has no .env/override yet. Copy them from the folder the
+    # existing installation runs from, so the same database password and keys are used.
+    # Files that already exist here are never overwritten.
+    param([string]$Root, $Installation)
+    $oldRoot = Get-PlannerFolder $Installation
+    if (-not $oldRoot -or (Test-SamePlannerFolder $oldRoot $Root) -or -not (Test-Path -LiteralPath $oldRoot -PathType Container)) { return @() }
+    $copied = @()
+    foreach ($name in @('.env','docker-compose.override.yml','compose.override.yaml')) {
+        $source = Join-Path $oldRoot $name
+        $target = Join-Path $Root $name
+        if ((Test-Path -LiteralPath $source -PathType Leaf) -and -not (Test-Path -LiteralPath $target)) {
+            Copy-Item -LiteralPath $source -Destination $target
+            $copied += $name
+        }
+    }
+    return $copied
+}
+
 function Assert-PlannerConnection {
     param($Config, $Installation)
     $pgEnvironment = Get-PlannerEnvironment $Installation.Database

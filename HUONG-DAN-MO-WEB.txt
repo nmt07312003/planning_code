@@ -80,4 +80,4 @@ Mã nguồn dựa trên Open Sunsama và đã được tùy chỉnh.
 Giữ kèm LICENSE và README-UPSTREAM.md khi chuyển tiếp bộ mã nguồn.
 
 CAP NHAT TU GITHUB
-Xem GITHUB-CAP-NHAT.md. CAP_NHAT.cmd sao luu truoc khi build.
+Xem CACH-CAP-NHAT.txt (3 buoc: tai ZIP, giai nen, bam CAP_NHAT.cmd) va GITHUB-CAP-NHAT.md. CAP_NHAT.cmd sao luu truoc khi build.

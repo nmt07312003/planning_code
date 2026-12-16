@@ -55,9 +55,9 @@ Thanh đầu của mỗi chức năng có nút chuyển sang hai chức năng c�
 
 ## Đang dùng bản cũ và muốn cập nhật
 
-**Giữ nguyên `.env`, tên project và các volume Docker đang dùng.**
+**Ba bước, xem [CACH-CAP-NHAT.txt](CACH-CAP-NHAT.txt):** tải ZIP mới, giải nén ra bất kỳ đâu, bấm **CAP_NHAT.cmd** trong thư mục vừa giải nén.
 
-Tải ZIP mới, giải nén rồi chép nội dung vào thư mục đang dùng. Giữ lại `.env`, `docker-compose.override.yml` (nếu có) và `backups/`; dùng `docker-compose.yml` mới để có đủ module Thu chi. Nếu trước đây đã sửa trực tiếp cấu hình Compose, giữ một bản sao để đối chiếu. Chạy **CAP_NHAT.cmd**: script tìm bản Life Planner hiện có, kể cả khi container đang dừng, và ghi nhớ đúng tên project vào `.env`.
+Script tìm bản Life Planner hiện có, kể cả khi container đang dừng. Nếu bạn giải nén ra thư mục mới, nó tự chép `.env` và `docker-compose.override.yml` (nếu có) từ thư mục cũ sang, không ghi đè file đã có, rồi ghi nhớ đúng tên project vào `.env`. Chép đè vào thư mục đang dùng vẫn được như trước. Nếu đã sửa trực tiếp `docker-compose.yml`, đưa phần sửa sang bản mới; script sẽ dừng khi chỗ lưu dữ liệu không khớp. Lỡ bấm **BAT_DAU.cmd** trong thư mục mới thì nó dừng lại và nhắc dùng CAP_NHAT.cmd, không tạo bản cài trống.
 
 Script chỉ tiếp tục khi xác định được bản cài và đối chiếu đúng các volume, kết nối database và khóa đã cấu hình. Nếu có nhiều bản cài mà bạn chưa chọn project trong `.env`, nó sẽ dừng. Sau đó script sao lưu database cùng ảnh/tệp/khóa trước khi build. Với Git checkout sạch, nó tự chạy `git pull --ff-only` trước khi build.
 

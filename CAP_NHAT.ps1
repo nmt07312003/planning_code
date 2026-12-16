@@ -1,7 +1,27 @@
-param([switch]$BackupOnly, [switch]$CheckOnly)
+param([switch]$BackupOnly, [switch]$CheckOnly, [switch]$StartCheck)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 . (Join-Path $PSScriptRoot 'planner-installation.ps1')
+
+if ($StartCheck) {
+    # Used by BAT_DAU.cmd. Exit 3 when this is a freshly extracted folder while Life Planner
+    # already runs from another folder: the data must be taken over by CAP_NHAT (with a backup),
+    # not by starting a second, empty installation. Any doubt: exit 0 and start as before.
+    if (Test-Path -LiteralPath (Join-Path $PSScriptRoot '.env')) { exit 0 }
+    try {
+        $found = @(Read-PlannerCandidates)
+        if ($found.Count -ne 1) { exit 0 }
+        $oldRoot = Get-PlannerFolder $found[0]
+        if (-not $oldRoot -or (Test-SamePlannerFolder $oldRoot $PSScriptRoot)) { exit 0 }
+    } catch { exit 0 }
+    Write-Host ''
+    Write-Host 'Life Planner da duoc cai tren may nay (co du lieu) tu mot thu muc khac:' -ForegroundColor Yellow
+    Write-Host "  $oldRoot"
+    Write-Host 'Day la thu muc code moi. Hay dong cua so nay va bam CAP_NHAT.cmd trong thu muc nay' -ForegroundColor Yellow
+    Write-Host 'de chuyen sang code moi ma van giu du lieu cu. Chua co gi bi thay doi.' -ForegroundColor Yellow
+    Write-Host '(Life Planner is already installed from another folder. Run CAP_NHAT.cmd here instead. Nothing was changed.)'
+    exit 3
+}
 
 function Read-Compose {
     param([string]$Project)
@@ -75,6 +95,13 @@ try {
     $installation = Select-PlannerInstallation -Candidates @(Read-PlannerCandidates) -PreferredProject $requested.name -ExplicitProject $explicitProject
     $existingProject = $installation.Project
     $existingPostgresImage = $installation.PostgresImage
+    $previousFolder = Get-PlannerFolder $installation
+    $movedFolder = $previousFolder -and -not (Test-SamePlannerFolder $previousFolder $PSScriptRoot)
+    if (-not $CheckOnly) {
+        # New ZIP folder: bring over the old .env/override so the same password and keys are used.
+        $copiedSettings = @(Import-PlannerLocalSettings -Root $PSScriptRoot -Installation $installation)
+        if ($copiedSettings.Count) { Write-Host "Copied local settings from the previous folder ($previousFolder): $($copiedSettings -join ', ')" }
+    }
     $original = Read-Compose -Project $existingProject
     Assert-PlannerStorage $original $existingProject $installation.DatabaseVolume $installation.FilesVolume $existingPostgresImage $installation.RedisVolume
     Assert-PlannerConnection $original $installation
@@ -161,6 +188,12 @@ try {
         Invoke-Docker -DockerArgs @('compose','up','-d','--no-build')
         $stopped = $false
         Write-Host 'Update completed. Open http://localhost:3000 and refresh the page.'
+        Write-Host 'Cap nhat xong. Du lieu cu van giu nguyen.' -ForegroundColor Green
+        if ($movedFolder) {
+            Write-Host "Tu gio hay dung BAT_DAU.cmd / TAM_DUNG.cmd trong thu muc nay: $PSScriptRoot" -ForegroundColor Green
+            Write-Host "Dung bam BAT_DAU.cmd trong thu muc cu ($previousFolder) nua: no se mo lai code cu."
+            Write-Host 'Co the xoa thu muc cu (giu lai thu muc backups trong do neu muon).'
+        }
         Start-Process 'http://localhost:3000'
     } else {
         Invoke-Docker -DockerArgs @('start',$oldApi,$oldWeb)

@@ -6,14 +6,17 @@ Repo chỉ chứa mã nguồn. Dữ liệu công việc, hành trình, cây, ả
 
 ## Người đã dùng bộ ZIP cũ
 
-1. Trong thư mục đang dùng, giữ lại `.env`, `docker-compose.override.yml` (nếu có) và `backups/`. Nếu đã sửa trực tiếp `docker-compose.yml`, sao chép riêng bản cũ để đối chiếu cấu hình. Không xóa Docker volumes hay container cũ; dùng `TAM_DUNG.cmd` hoặc Stop nếu muốn dừng app.
-2. Tải code mới bằng **Code → Download ZIP**, giải nén toàn bộ.
-3. Chép toàn bộ nội dung bên trong thư mục ZIP đã giải nén vào thư mục đang dùng, chọn ghi đè mã nguồn. Dùng `docker-compose.yml` mới để thêm module Thu chi; giữ `.env` và cấu hình override cũ. Nếu có tùy chỉnh trực tiếp Compose, đưa các tùy chỉnh cần thiết sang bản mới trước khi cập nhật; script sẽ dừng khi chỗ lưu dữ liệu không khớp. Giữ đủ `CAP_NHAT.ps1` và `planner-installation.ps1` cùng các file còn lại, không chạy riêng một file trong ZIP chưa giải nén.
-4. Mở Docker Desktop. Đóng trang web trong lúc cập nhật.
-5. Bấm **CAP_NHAT.cmd**. Script tìm bản Life Planner cũ (kể cả đã Stop), xác định đúng project và đối chiếu các volume/kết nối database. Nó thêm `COMPOSE_PROJECT_NAME` vào `.env` khi chưa có để các lần mở/dừng sau vẫn dùng đúng project cũ. Sau đó nó sao lưu database cùng ảnh/tệp, khóa đăng nhập, dữ liệu Thu chi và Đầu tư đang có vào `backups`, rồi build API/web/Thu chi/Đầu tư mới.
-6. Khi hoàn tất, mở http://localhost:3000 và nhấn Ctrl+F5.
+Bản ngắn cho người không rành máy tính: **[CACH-CAP-NHAT.txt](CACH-CAP-NHAT.txt)**.
 
-Thư mục giải nén từ ZIP chưa có lịch sử Git, nên CAP_NHAT.cmd sẽ build code đã chép vào. Lần cập nhật tiếp theo, tải ZIP mới rồi làm lại bước 3–5.
+1. Không xóa Docker volumes hay container cũ; dùng `TAM_DUNG.cmd` hoặc Stop nếu muốn dừng app. Nếu đã sửa trực tiếp `docker-compose.yml`, sao chép riêng bản cũ để đối chiếu cấu hình.
+2. Tải code mới bằng **Code → Download ZIP**, giải nén toàn bộ. Có thể giải nén ra thư mục mới (ví dụ trong Downloads) hoặc chép đè vào thư mục đang dùng; cả hai cách đều giữ dữ liệu. Giữ đủ `CAP_NHAT.ps1` và `planner-installation.ps1` cùng các file còn lại, không chạy riêng một file trong ZIP chưa giải nén.
+3. Mở Docker Desktop. Đóng trang web trong lúc cập nhật.
+4. Bấm **CAP_NHAT.cmd** trong thư mục vừa giải nén. Script tìm bản Life Planner cũ (kể cả đã Stop) và xác định đúng project. Nếu đây là thư mục mới, nó chép `.env` và `docker-compose.override.yml` (nếu có) từ thư mục bản cũ đang chạy sang, không ghi đè file đã có. Nó đối chiếu các volume/kết nối database và thêm `COMPOSE_PROJECT_NAME` vào `.env` khi chưa có để các lần mở/dừng sau vẫn dùng đúng project cũ. Sau đó nó sao lưu database cùng ảnh/tệp, khóa đăng nhập, dữ liệu Thu chi và Đầu tư đang có vào `backups`, rồi build API/web/Thu chi/Đầu tư mới.
+5. Khi hoàn tất, mở http://localhost:3000 và nhấn Ctrl+F5. Nếu đã giải nén ra thư mục mới, từ giờ dùng `BAT_DAU.cmd`/`TAM_DUNG.cmd` trong thư mục mới; đừng bấm `BAT_DAU.cmd` ở thư mục cũ (nó mở lại code cũ). Giữ thư mục `backups` của thư mục cũ nếu muốn.
+
+Lỡ bấm `BAT_DAU.cmd` trong thư mục mới khi bản cũ đang ở thư mục khác: nó dừng lại, không đổi gì, và nhắc bấm `CAP_NHAT.cmd`.
+
+Thư mục giải nén từ ZIP chưa có lịch sử Git, nên CAP_NHAT.cmd sẽ build code trong thư mục đó. Lần cập nhật tiếp theo, tải ZIP mới rồi làm lại bước 2–4.
 
 Ví dụ: bản cũ dùng project `open-sunsama`, nhưng ZIP mới nằm ở `D:\source_code\planning_code-main`. Nếu đó là bản Life Planner duy nhất trên máy, script sẽ nhận diện `open-sunsama`, giữ volume `open-sunsama_postgres_data` và `open-sunsama_api_secrets`. Máy người khác vẫn dùng project riêng của họ.
 

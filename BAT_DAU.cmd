@@ -13,6 +13,11 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0CAP_NHAT.ps1" -StartCheck
+if errorlevel 3 (
+  pause
+  exit /b 1
+)
 echo Preparing Life Planner. The first build needs Internet and may take several minutes.
 docker compose up -d --build
 if errorlevel 1 (

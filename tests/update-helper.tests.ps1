@@ -85,6 +85,33 @@ try {
     } else { throw 'Unsafe test cleanup path.' }
 }
 
+# A ZIP extracted to a new folder takes over .env/override from the folder the install runs from.
+$moveRoot = Join-Path ([IO.Path]::GetTempPath()) ('planner-env-test-' + [Guid]::NewGuid().ToString('N'))
+$oldFolder = Join-Path $moveRoot 'old'; $newFolder = Join-Path $moveRoot 'new'
+[void](New-Item -ItemType Directory -Path $oldFolder); [void](New-Item -ItemType Directory -Path $newFolder)
+try {
+    [IO.File]::WriteAllText((Join-Path $oldFolder '.env'),"POSTGRES_PASSWORD=old-secret`r`n",[Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText((Join-Path $oldFolder 'docker-compose.override.yml'),"services: {}`r`n",[Text.UTF8Encoding]::new($false))
+    $moved = [pscustomobject]@{Api=[pscustomobject]@{Config=[pscustomobject]@{Labels=[pscustomobject]@{'com.docker.compose.project.working_dir'=$oldFolder}}}}
+    Assert-True ((Get-PlannerFolder $moved) -eq $oldFolder) 'The previous folder must be read from the container labels.'
+    Assert-True (Test-SamePlannerFolder ($oldFolder.ToUpper() + '\') $oldFolder) 'Folder comparison must ignore case and a trailing slash.'
+    Assert-True (-not (Test-SamePlannerFolder $oldFolder $newFolder)) 'Different folders must not compare equal.'
+    $copied = @(Import-PlannerLocalSettings $newFolder $moved)
+    Assert-True (($copied -join ',') -eq '.env,docker-compose.override.yml') 'Old .env and override must be copied to a new folder.'
+    Assert-True ([IO.File]::ReadAllText((Join-Path $newFolder '.env')) -eq "POSTGRES_PASSWORD=old-secret`r`n") 'Copied settings must be identical.'
+    [IO.File]::WriteAllText((Join-Path $newFolder '.env'),"POSTGRES_PASSWORD=kept`r`n",[Text.UTF8Encoding]::new($false))
+    Assert-True (@(Import-PlannerLocalSettings $newFolder $moved).Count -eq 0) 'Existing files must not be overwritten.'
+    Assert-True ([IO.File]::ReadAllText((Join-Path $newFolder '.env')) -eq "POSTGRES_PASSWORD=kept`r`n") 'Existing .env must stay unchanged.'
+    Assert-True (@(Import-PlannerLocalSettings $oldFolder $moved).Count -eq 0) 'The same folder must copy nothing.'
+    $gone = [pscustomobject]@{Api=[pscustomobject]@{Config=[pscustomobject]@{Labels=[pscustomobject]@{'com.docker.compose.project.working_dir'=(Join-Path $moveRoot 'deleted')}}}}
+    Assert-True (@(Import-PlannerLocalSettings $newFolder $gone).Count -eq 0) 'A deleted old folder must copy nothing.'
+    Assert-True ($null -eq (Get-PlannerFolder ([pscustomobject]@{Api=[pscustomobject]@{Config=[pscustomobject]@{Labels=[pscustomobject]@{}}}}))) 'A missing label must give no folder.'
+} finally {
+    if ([IO.Path]::GetFullPath($moveRoot).StartsWith([IO.Path]::GetFullPath([IO.Path]::GetTempPath())) -and (Split-Path -Leaf $moveRoot) -like 'planner-env-test-*') {
+        Remove-Item -LiteralPath $moveRoot -Recurse
+    } else { throw 'Unsafe test cleanup path.' }
+}
+
 # Mock every Docker call; executing CheckOnly must never build/start/stop anything.
 $global:plannerMockRecords = $records
 $global:plannerDockerCalls = @()
@@ -117,4 +144,17 @@ try {
 } finally { $env:COMPOSE_PROJECT_NAME = $previousProject }
 Assert-True ($result.Project -eq 'open-sunsama' -and $result.CheckOnly) 'CheckOnly must resolve the legacy project.'
 Assert-True (-not (Test-Path -LiteralPath (Join-Path $repoRoot '.env'))) 'CheckOnly must not write .env.'
+# BAT_DAU guard: block only when the single existing install runs from another folder.
+$apiLabels = $global:plannerMockRecords[0].Config.Labels
+& (Join-Path $repoRoot 'CAP_NHAT.ps1') -StartCheck | Out-Null
+Assert-True ($LASTEXITCODE -eq 0) 'StartCheck must allow starting when the old folder is unknown.'
+$apiLabels['com.docker.compose.project.working_dir'] = $repoRoot
+& (Join-Path $repoRoot 'CAP_NHAT.ps1') -StartCheck | Out-Null
+Assert-True ($LASTEXITCODE -eq 0) 'StartCheck must allow starting from the same folder.'
+$apiLabels['com.docker.compose.project.working_dir'] = 'C:\Old Planner Folder'
+& (Join-Path $repoRoot 'CAP_NHAT.ps1') -StartCheck 6>$null | Out-Null
+Assert-True ($LASTEXITCODE -eq 3) 'StartCheck must stop BAT_DAU in a new folder while data lives elsewhere.'
+Assert-True (-not (Test-Path -LiteralPath (Join-Path $repoRoot '.env'))) 'StartCheck must not write .env.'
+Assert-True (-not ($global:plannerDockerCalls | Where-Object { $_ -match '^(compose (up|build|start|stop|exec)|start|stop|cp)' })) 'StartCheck/CheckOnly must not change containers.'
+$apiLabels.Remove('com.docker.compose.project.working_dir')
 Write-Output "$script:checks checks passed; Docker was mocked, no containers or user data changed."
