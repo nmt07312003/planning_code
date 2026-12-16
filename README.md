@@ -55,7 +55,7 @@ Thanh đầu của mỗi chức năng có nút chuyển sang hai chức năng c�
 
 ## Đang dùng bản cũ và muốn cập nhật
 
-**Ba bước, xem [CACH-CAP-NHAT.txt](CACH-CAP-NHAT.txt):** tải ZIP mới, giải nén ra bất kỳ đâu, bấm **CAP_NHAT.cmd** trong thư mục vừa giải nén.
+**Ba bước, xem [CACH-CAP-NHAT.txt](CACH-CAP-NHAT.txt):** tải ZIP mới, giải nén vào một thư mục cố định (không phải Downloads hay Desktop, vì `backups` sẽ nằm trong đó), bấm **CAP_NHAT.cmd** trong thư mục vừa giải nén.
 
 Script tìm bản Life Planner hiện có, kể cả khi container đang dừng. Nếu bạn giải nén ra thư mục mới, nó tự chép `.env` và `docker-compose.override.yml` (nếu có) từ thư mục cũ sang, không ghi đè file đã có, rồi ghi nhớ đúng tên project vào `.env`. Chép đè vào thư mục đang dùng vẫn được như trước. Nếu đã sửa trực tiếp `docker-compose.yml`, đưa phần sửa sang bản mới; script sẽ dừng khi chỗ lưu dữ liệu không khớp. Lỡ bấm **BAT_DAU.cmd** trong thư mục mới thì nó dừng lại và nhắc dùng CAP_NHAT.cmd, không tạo bản cài trống.
 

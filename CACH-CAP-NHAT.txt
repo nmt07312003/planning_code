@@ -4,25 +4,32 @@ CÁCH CẬP NHẬT LIFE PLANNER (giữ nguyên dữ liệu cũ)
 Dành cho máy ĐÃ dùng Life Planner từ trước. Dữ liệu Lịch, Thu chi của bạn
 nằm trong Docker, không nằm trong thư mục code, nên tải code mới về không làm mất dữ liệu.
 
-Trước khi làm: mở Docker Desktop và chờ nó chạy xong. Đóng trang Life Planner trên trình duyệt.
+Trước khi làm:
+  - Mở Docker Desktop, chờ tới khi hiện "Engine running".
+  - Đóng trang Life Planner trên trình duyệt.
 
 
 BƯỚC 1 - Tải code mới
   Vào https://github.com/nmt07312003/planning_code
-  Bấm nút xanh "Code" -> "Download ZIP".
+  Bấm nút xanh "<> Code" -> "Download ZIP".
+  File tải về tên planning_code-main.zip (thường nằm trong Downloads).
 
-BƯỚC 2 - Giải nén
-  Chuột phải vào file ZIP vừa tải -> "Extract All..." (Giải nén tất cả) -> "Extract".
-  Mở thư mục vừa giải nén, mở tiếp vào trong cho tới khi thấy file CAP_NHAT.cmd.
-  Giải nén ra đâu cũng được (Downloads, Desktop...), KHÔNG cần chép vào thư mục cũ.
+BƯỚC 2 - Giải nén vào một thư mục CỐ ĐỊNH
+  Tạo trước một thư mục sẽ giữ lâu dài, ví dụ D:\LifePlanner hoặc Documents\LifePlanner.
+  KHÔNG giải nén vào Downloads hay Desktop: thư mục này sẽ chứa cả các bản sao lưu
+  ("backups"), dọn Downloads/Desktop là mất luôn.
+  Chuột phải vào file ZIP -> "Extract All..." (Giải nén tất cả) -> chọn thư mục đó -> "Extract".
+  Mở thư mục vừa giải nén, mở tiếp vào trong cho tới khi thấy file CAP_NHAT.cmd
+  (thường có 2 lớp planning_code-main lồng nhau).
+  KHÔNG cần chép vào thư mục cũ.
 
 BƯỚC 3 - Bấm đúp CAP_NHAT.cmd
   Nếu Windows hỏi "Do you want to run this file?" hoặc "Windows protected your PC":
   bấm "Run" (hoặc "More info" -> "Run anyway").
-  Chờ vài phút. CAP_NHAT tự làm hết:
+  Chờ 5-15 phút, cần có mạng, đừng tắt cửa sổ đen. CAP_NHAT tự làm hết:
     - tìm bản Life Planner cũ và lấy cấu hình cũ (mật khẩu, khóa đăng nhập),
     - sao lưu toàn bộ dữ liệu vào thư mục "backups",
-    - dựng bản mới rồi tự mở http://localhost:3000.
+    - dựng bản mới rồi tự mở http://localhost:3000 (nhấn Ctrl+F5 để tải lại trang).
   Thấy dòng màu xanh "Cap nhat xong. Du lieu cu van giu nguyen." là xong.
   Bấm phím bất kỳ để đóng cửa sổ.
 
@@ -31,7 +38,14 @@ SAU KHI CẬP NHẬT
   - Từ giờ dùng BAT_DAU.cmd (mở) và TAM_DUNG.cmd (tạm dừng) trong THƯ MỤC MỚI này.
   - Đừng bấm BAT_DAU.cmd trong thư mục cũ nữa (nó mở lại code cũ). Có thể xóa thư mục cũ,
     nhưng nên giữ lại thư mục "backups" trong đó.
+  - Đừng xóa thư mục mới: các bản sao lưu từ giờ nằm trong "backups" của nó.
   - Trang đầu có 3 phần: Lịch, Thu chi và Đầu tư (mới). Phần Đầu tư bắt đầu trống.
+
+NHỮNG ĐIỀU KHÔNG LÀM
+  - Không dùng file ZIP cũ đã tải trước đây; chỉ dùng file vừa tải ở bước 1.
+  - Không tải ở chỗ khác (Releases, Tags, nhánh khác); chỉ dùng nút "Code" -> "Download ZIP".
+  - Không bấm CAP_NHAT.cmd khi đang xem bên trong file ZIP chưa giải nén: phải Extract trước.
+  - Không gỡ Docker, không xóa container hay volume trong Docker Desktop.
 
 NẾU CÓ CHỮ ĐỎ
   CAP_NHAT dừng lại và KHÔNG xóa gì. App cũ được mở lại như trước.
