@@ -192,7 +192,8 @@ try {
         if ($movedFolder) {
             Write-Host "Tu gio hay dung BAT_DAU.cmd / TAM_DUNG.cmd trong thu muc nay: $PSScriptRoot" -ForegroundColor Green
             Write-Host "Dung bam BAT_DAU.cmd trong thu muc cu ($previousFolder) nua: no se mo lai code cu."
-            Write-Host 'Co the xoa thu muc cu (giu lai thu muc backups trong do neu muon).'
+            Write-Host 'Giu lai thu muc cu va backups. Thu muc cu co the van chua du lieu Thu chi dang duoc Docker su dung.' -ForegroundColor Yellow
+            Write-Host 'Chi don code cu sau khi da kiem tra duong dan luu du lieu; khong xoa thu muc data.'
         }
         Start-Process 'http://localhost:3000'
     } else {

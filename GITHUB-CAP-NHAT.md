@@ -4,6 +4,8 @@ Repo: https://github.com/nmt07312003/planning_code
 
 Repo chỉ chứa mã nguồn. Dữ liệu công việc, hành trình, cây, ảnh và tệp của mỗi người vẫn nằm trong Docker volumes trên máy của người đó. Dữ liệu Thu chi nằm riêng trong volume `finance_data`, hoặc thư mục dữ liệu đã được cấu hình trước đó; bộ cập nhật kiểm tra và giữ đúng chỗ lưu này.
 
+Khi chuyển sang thư mục code mới, hãy giữ thư mục cũ và các bản sao lưu cho tới khi đã kiểm tra chỗ lưu dữ liệu. Một cấu hình Thu chi có thể vẫn gắn thư mục `data` bên trong thư mục code cũ vào Docker; xóa thư mục cũ lúc đó sẽ xóa dữ liệu đang dùng.
+
 ## Người đã dùng bộ ZIP cũ
 
 Bản ngắn cho người không rành máy tính: **[CACH-CAP-NHAT.txt](CACH-CAP-NHAT.txt)**.

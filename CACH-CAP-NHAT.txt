@@ -1,8 +1,9 @@
 CÁCH CẬP NHẬT LIFE PLANNER (giữ nguyên dữ liệu cũ)
 ==================================================
 
-Dành cho máy ĐÃ dùng Life Planner từ trước. Dữ liệu Lịch, Thu chi của bạn
-nằm trong Docker, không nằm trong thư mục code, nên tải code mới về không làm mất dữ liệu.
+Dành cho máy ĐÃ dùng Life Planner từ trước. Dữ liệu Lịch và Đầu tư nằm trong
+volume PostgreSQL. Dữ liệu Thu chi có thể nằm trong volume Docker hoặc thư mục
+trên máy đã được gắn vào Docker. CAP_NHAT kiểm tra và dùng lại đúng chỗ lưu cũ.
 
 Trước khi làm:
   - Mở Docker Desktop, chờ tới khi hiện "Engine running".
@@ -36,8 +37,10 @@ BƯỚC 3 - Bấm đúp CAP_NHAT.cmd
 
 SAU KHI CẬP NHẬT
   - Từ giờ dùng BAT_DAU.cmd (mở) và TAM_DUNG.cmd (tạm dừng) trong THƯ MỤC MỚI này.
-  - Đừng bấm BAT_DAU.cmd trong thư mục cũ nữa (nó mở lại code cũ). Có thể xóa thư mục cũ,
-    nhưng nên giữ lại thư mục "backups" trong đó.
+  - Đừng bấm BAT_DAU.cmd trong thư mục cũ nữa (nó mở lại code cũ).
+  - Giữ lại thư mục cũ và "backups" cho tới khi đã kiểm tra chỗ lưu dữ liệu.
+    Thu chi có thể vẫn đang dùng thư mục "data" bên trong thư mục cũ;
+    xóa thư mục đó sẽ làm mất dữ liệu. Không xóa "data" khi dọn code.
   - Đừng xóa thư mục mới: các bản sao lưu từ giờ nằm trong "backups" của nó.
   - Trang đầu có 3 phần: Lịch, Thu chi và Đầu tư (mới). Phần Đầu tư bắt đầu trống.
 
