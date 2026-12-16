@@ -138,6 +138,26 @@ function Import-PlannerLocalSettings {
     return $copied
 }
 
+function Get-PlannerBackups {
+    # Complete backup sets (COMPLETE.txt + database.dump) under <Root>\backups, newest first.
+    # Copies taken automatically right before a restore are left out unless -IncludeSafety.
+    param([string]$Root, [switch]$IncludeSafety)
+    $folder = Join-Path $Root 'backups'
+    if (-not (Test-Path -LiteralPath $folder -PathType Container)) { return @() }
+    return @(Get-ChildItem -LiteralPath $folder -Directory | Where-Object {
+        (Test-Path -LiteralPath (Join-Path $_.FullName 'COMPLETE.txt') -PathType Leaf) -and
+        (Test-Path -LiteralPath (Join-Path $_.FullName 'database.dump') -PathType Leaf) -and
+        ($IncludeSafety -or -not (Test-Path -LiteralPath (Join-Path $_.FullName 'BEFORE_RESTORE.txt')))
+    } | Sort-Object Name -Descending)
+}
+
+function Select-PlannerBackup {
+    # The newest normal backup set, or the named one (a pre-restore copy can be named explicitly).
+    param([string]$Root, [string]$Name)
+    if ($Name) { return @(Get-PlannerBackups -Root $Root -IncludeSafety | Where-Object { $_.Name -eq $Name -or $_.FullName -eq $Name })[0] }
+    return @(Get-PlannerBackups -Root $Root)[0]
+}
+
 function Assert-PlannerConnection {
     param($Config, $Installation)
     $pgEnvironment = Get-PlannerEnvironment $Installation.Database

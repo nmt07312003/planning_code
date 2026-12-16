@@ -19,7 +19,8 @@ Chức năng thứ ba của Life Planner, bên cạnh Lịch và Thu chi: theo d
 ## Sao lưu và khôi phục
 - `SAO_LUU.cmd` và `CAP_NHAT.cmd` xuất database `investment` thành `investment.dump`, cùng thư mục với `database.dump` của Lịch.
 - Trang **Sao lưu / khôi phục** trong Đầu tư xuất hoặc nhập file `.json` (watchlist, bộ lọc, tài khoản ảo, nhật ký lệnh). Cảnh báo nằm trong database nên chỉ có trong `investment.dump`.
-- Khôi phục từ một bộ sao lưu (thay tên thư mục), chạy ở thư mục gốc:
+- Khôi phục cả Life Planner (gồm Đầu tư) từ một bộ sao lưu: bấm `KHOI_PHUC.cmd` ở thư mục gốc.
+- Chỉ khôi phục riêng Đầu tư (thay tên thư mục), chạy ở thư mục gốc:
   ```
   docker compose stop investment
   cmd /c "docker compose exec -T postgres pg_restore -U opensunsama -d investment --clean --if-exists < backups\20261215-090000-000\investment.dump"

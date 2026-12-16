@@ -40,6 +40,7 @@ Tải ZIP hoặc `git clone https://github.com/nmt07312003/planning_code.git`, m
 - **TAM_DUNG.cmd:** tạm dừng, giữ dữ liệu.
 - **SAO_LUU.cmd:** sao lưu database cùng ảnh/tệp/khóa, dữ liệu Thu chi và Đầu tư vào `backups`.
 - **CAP_NHAT.cmd:** sao lưu rồi cập nhật code và build; giữ các volume cũ.
+- **KHOI_PHUC.cmd:** khôi phục dữ liệu từ một bộ trong `backups` (tự sao lưu dữ liệu hiện tại trước, có thể hoàn tác). Xem README, mục "Khôi phục từ bản sao lưu".
 
 Sao lưu có file `COMPLETE.txt` mới là bộ đã hoàn tất. Giữ cả `database.dump`, `investment.dump` (khi đã dùng Đầu tư), `api-secrets` và các file cấu hình trong cùng bộ; chỉ file database là chưa đủ để khôi phục ảnh/tệp và khóa đăng nhập. Không đưa thư mục sao lưu lên GitHub hoặc gửi công khai.
 

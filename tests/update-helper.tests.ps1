@@ -112,6 +112,33 @@ try {
     } else { throw 'Unsafe test cleanup path.' }
 }
 
+# KHOI_PHUC picks complete backup sets only, newest first, skipping automatic pre-restore copies.
+$restoreParse = $null
+[void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $repoRoot 'KHOI_PHUC.ps1'), [ref]$tokens, [ref]$restoreParse)
+Assert-True (-not $restoreParse.Count) 'KHOI_PHUC.ps1 must parse.'
+$backupRoot = Join-Path ([IO.Path]::GetTempPath()) ('planner-env-test-' + [Guid]::NewGuid().ToString('N'))
+try {
+    Assert-True ($null -eq (Select-PlannerBackup $backupRoot)) 'No backups folder must give no backup.'
+    foreach ($set in @(
+        @{Name='20261201-080000-000'; Files=@('COMPLETE.txt','database.dump')},
+        @{Name='20261205-080000-000'; Files=@('COMPLETE.txt','database.dump','investment.dump')},
+        @{Name='20261206-080000-000'; Files=@('database.dump')},
+        @{Name='20261207-080000-000'; Files=@('COMPLETE.txt')},
+        @{Name='20261208-080000-000'; Files=@('COMPLETE.txt','database.dump','BEFORE_RESTORE.txt')})) {
+        $dir = Join-Path (Join-Path $backupRoot 'backups') $set.Name
+        [void](New-Item -ItemType Directory -Path $dir -Force)
+        foreach ($file in $set.Files) { [IO.File]::WriteAllText((Join-Path $dir $file), 'x') }
+    }
+    Assert-True ((Select-PlannerBackup $backupRoot).Name -eq '20261205-080000-000') 'The newest complete, normal backup must be chosen.'
+    Assert-True (((Get-PlannerBackups $backupRoot) | ForEach-Object Name) -join ',' -eq '20261205-080000-000,20261201-080000-000') 'Incomplete and pre-restore sets must be hidden.'
+    Assert-True ((Select-PlannerBackup $backupRoot '20261208-080000-000').Name -eq '20261208-080000-000') 'A pre-restore copy must be selectable by name (undo).'
+    Assert-True ($null -eq (Select-PlannerBackup $backupRoot '20261206-080000-000')) 'An incomplete set must never be selected.'
+} finally {
+    if ([IO.Path]::GetFullPath($backupRoot).StartsWith([IO.Path]::GetFullPath([IO.Path]::GetTempPath())) -and (Split-Path -Leaf $backupRoot) -like 'planner-env-test-*') {
+        if (Test-Path -LiteralPath $backupRoot) { Remove-Item -LiteralPath $backupRoot -Recurse }
+    } else { throw 'Unsafe test cleanup path.' }
+}
+
 # Mock every Docker call; executing CheckOnly must never build/start/stop anything.
 $global:plannerMockRecords = $records
 $global:plannerDockerCalls = @()

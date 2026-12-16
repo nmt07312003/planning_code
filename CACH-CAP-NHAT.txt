@@ -37,5 +37,10 @@ NẾU CÓ CHỮ ĐỎ
   CAP_NHAT dừng lại và KHÔNG xóa gì. App cũ được mở lại như trước.
   Chụp màn hình cửa sổ đó gửi cho người hỗ trợ. Đừng xóa Docker volumes, đừng cài lại Docker.
 
+NẾU CẬP NHẬT XONG MÀ DỮ LIỆU TRÔNG SAI
+  Bấm đúp KHOI_PHUC.cmd (cùng thư mục), nhấn Enter để chọn bộ sao lưu mới nhất,
+  rồi gõ Y và Enter. Dữ liệu quay về đúng lúc trước khi cập nhật.
+  KHOI_PHUC cũng tự sao lưu dữ liệu hiện tại trước, nên lỡ bấm nhầm vẫn lấy lại được.
+
 LẦN ĐẦU CÀI (máy chưa từng dùng Life Planner)
   Làm bước 1, 2 rồi bấm BAT_DAU.cmd thay cho CAP_NHAT.cmd.

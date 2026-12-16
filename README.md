@@ -69,8 +69,18 @@ Xem từng bước trong **[GITHUB-CAP-NHAT.md](GITHUB-CAP-NHAT.md)**. Máy đã
 | `TAM_DUNG.cmd` | Tạm dừng, giữ dữ liệu |
 | `CAP_NHAT.cmd` | Sao lưu rồi cập nhật và build |
 | `SAO_LUU.cmd` | Sao lưu database, ảnh/tệp, khóa đăng nhập, dữ liệu Thu chi và Đầu tư |
+| `KHOI_PHUC.cmd` | Đưa Lịch, Thu chi, Đầu tư, ảnh/tệp và khóa về đúng lúc của một bộ sao lưu |
 
 Các bản sao lưu nằm trong `backups/`, được loại khỏi Git và Docker build context. Không xóa volume hoặc chạy `docker compose down -v` khi cập nhật.
+
+### Khôi phục từ bản sao lưu
+
+Bấm **KHOI_PHUC.cmd** trong thư mục Life Planner đang chạy. Script liệt kê các bộ sao lưu hoàn chỉnh (có `COMPLETE.txt`), mới nhất ở trên; nhấn Enter để chọn bộ mới nhất hoặc gõ số của bộ khác, rồi gõ `Y` để xác nhận.
+
+- Trước khi khôi phục, nó tự sao lưu dữ liệu hiện tại thành một bộ mới có `BEFORE_RESTORE.txt`. Bộ này không hiện trong danh sách mặc định; muốn hoàn tác thì chạy `KHOI_PHUC.cmd -Backup <tên thư mục đó>`.
+- Mỗi database được khôi phục vào một bản tạm trước, xong mới thay vào. Nếu lỗi giữa chừng, database cũ được giữ nguyên và app được mở lại.
+- Ảnh, tệp, khóa đăng nhập và dữ liệu Thu chi được thay bằng đúng nội dung trong bộ sao lưu. Phần nào bộ sao lưu không có (ví dụ chưa dùng Đầu tư) thì giữ nguyên.
+- Chỉ chạy được trong thư mục mà bản cài đang chạy, và chỉ khi máy có đúng một bản Life Planner.
 
 ## Dữ liệu nằm ở đâu?
 
