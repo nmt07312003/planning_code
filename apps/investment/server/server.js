@@ -208,7 +208,7 @@ function loadSectors() {
 }
 const alerts = createAlerts({ pool, dailyBars, finfo, IND: loadWebJs('indicators.js', w => w.IND), SECTORS: loadSectors(), sectorLabel: market?.sectorLabel, log });
 
-const FINFO = { '/api/fund/ratios': finfo.ratios, '/api/fund/statements': finfo.statements, '/api/flow/investors': finfo.investors, '/api/flow/market': finfo.market, '/api/events': finfo.events };
+const FINFO = { '/api/fund/ratios': finfo.ratios, '/api/fund/statements': finfo.statements, '/api/flow/investors': finfo.investors, '/api/flow/market': finfo.market, '/api/events': finfo.events, '/api/news': finfo.news };
 
 // ================= Web tĩnh =================
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };

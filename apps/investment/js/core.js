@@ -144,6 +144,7 @@
   LP.sum = (a, f = x => x) => a.reduce((s, x) => s + (f(x) || 0), 0);
   LP.mean = a => a.length ? LP.sum(a) / a.length : null;
   LP.median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  LP.uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   // ---------- Watchlist (dữ liệu cá nhân) ----------
   LP.wl = {

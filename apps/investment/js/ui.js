@@ -77,12 +77,12 @@
   const isObj = o => o && typeof o === 'object' && !Array.isArray(o) && typeof o !== 'function';
   const deep = (a, b) => { const o = { ...a }; for (const k in b) o[k] = isObj(a[k]) && isObj(b[k]) ? deep(a[k], b[k]) : b[k]; return o; };
   // Trục thời gian theo kiểu Việt Nam. Nến ngày ở 00:00 UTC; nến phút đã cộng +7h nên đọc theo UTC là giờ VN.
-  const p2 = n => String(n).padStart(2, '0');
+  const p2 = n => String(n).padStart(2, '0'), MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const toDate = t => typeof t === 'object' ? new Date(Date.UTC(t.year, t.month - 1, t.day)) : typeof t === 'string' ? new Date(t + 'T00:00:00Z') : new Date(t * 1000);
   const tick = (t, type) => {
     const d = toDate(t);
     if (type === 0) return String(d.getUTCFullYear());
-    if (type === 1) return `T${d.getUTCMonth() + 1}/${String(d.getUTCFullYear()).slice(2)}`;
+    if (type === 1) return `${MON[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`;
     if (type === 2) return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}`;
     return `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`;
   };

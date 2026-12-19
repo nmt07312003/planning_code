@@ -1,4 +1,4 @@
-/* Trading terminal theme – theo bảng màu trong Product Blueprint V3 */
+/* Trading terminal theme – colours from the Product Blueprint V3 palette */
 :root{
   --bg:#0B1018;--panel:#111923;--panel-2:#0D141D;--elev:#16202B;--hover:#152030;
   --line:#293646;--line-2:#1B2633;
@@ -62,7 +62,7 @@ main{flex:1;overflow:auto;padding:20px 22px 32px;min-height:0}
 .page-h h1{font-size:20px;margin:0;letter-spacing:-.3px}
 .page-h p{margin:4px 0 0;color:var(--sub);font-size:12.5px}
 
-/* ---------- Lưới & card ---------- */
+/* ---------- Grid & cards ---------- */
 .grid{display:grid;gap:14px}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.g31{grid-template-columns:minmax(0,1fr) 380px}
@@ -72,12 +72,12 @@ main{flex:1;overflow:auto;padding:20px 22px 32px;min-height:0}
 .card-h h3{margin:0;font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.7px;color:var(--sub)}
 .card-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card-b{padding:14px;min-width:0;flex:1}.card-b.flush{padding:0}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.kpi{background:var(--panel);padding:12px 14px;min-width:0}
+.kpis{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.kpi{background:var(--panel);padding:12px 14px;min-width:0;flex:1 1 170px}
 .kpi .l{font-size:11.5px;color:var(--sub)}.kpi .v{font-size:18px;font-weight:650;margin-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .s{font-size:11.5px;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ---------- Bảng ---------- */
+/* ---------- Tables ---------- */
 .tbl{overflow:auto;position:relative}
 .tbl table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
 .tbl th{position:sticky;top:0;z-index:2;background:var(--panel);color:var(--mute);font-weight:550;font-size:11.5px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
@@ -145,7 +145,7 @@ a.badge,a.badge:hover{text-decoration:none}a.badge:hover{filter:brightness(1.2)}
 .skel{background:var(--elev);border-radius:var(--r);animation:sk 1.3s ease-in-out infinite}@keyframes sk{50%{opacity:.45}}
 .spark{display:block}
 
-/* ---------- Tổng quan ---------- */
+/* ---------- Overview ---------- */
 .idx .v{font-size:22px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
 .idx .card-b{padding:12px 14px 10px}
 .breadth{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;background:var(--line-2)}
@@ -171,7 +171,7 @@ a.badge,a.badge:hover{text-decoration:none}a.badge:hover{filter:brightness(1.2)}
 .heat .sec>span{position:absolute;left:0;top:0;right:0;height:17px;padding:1px 6px;font-size:10.5px;font-weight:600;color:var(--sub);background:rgba(11,16,24,.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scale{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--mute)}.scale i{width:28px;height:9px;border-radius:2px;display:inline-block}
 
-/* ---------- Phân tích cổ phiếu ---------- */
+/* ---------- Stock analysis ---------- */
 .picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .picker .recent a{margin-left:6px;font-weight:600;color:var(--sub)}.picker .recent a:hover{color:var(--text)}
 .quote{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:6px}
@@ -189,7 +189,7 @@ a.badge,a.badge:hover{text-decoration:none}a.badge:hover{filter:brightness(1.2)}
 .checks div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--line-2)}
 .checks div:last-child{border:0}
 
-/* ---------- Phiếu lệnh ---------- */
+/* ---------- Order ticket ---------- */
 .ticket .tq{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-2);border-radius:5px;overflow:hidden;margin:12px 0;min-height:44px}
 .ticket .tq>div{background:var(--panel-2);padding:6px 8px;display:flex;flex-direction:column}
 .ticket .tq span{font-size:10.5px;color:var(--mute)}.ticket .tq b{font-variant-numeric:tabular-nums;font-size:13px}
@@ -203,7 +203,7 @@ a.badge,a.badge:hover{text-decoration:none}a.badge:hover{filter:brightness(1.2)}
 .terr{color:var(--down);font-size:12px;margin:8px 0;display:grid;gap:2px}
 .ticket #tGo{padding:10px;font-size:13.5px}
 
-/* ---------- Khởi động ---------- */
+/* ---------- Startup ---------- */
 .boot{max-width:440px;margin:14vh auto;text-align:center}
 .boot h2{font-size:17px;margin:0 0 6px}
 .prog{height:4px;background:var(--line-2);border-radius:2px;overflow:hidden;margin:18px 0 8px}.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
@@ -214,7 +214,7 @@ a.badge,a.badge:hover{text-decoration:none}a.badge:hover{filter:brightness(1.2)}
 .toast.ok{border-left-color:var(--up)}.toast.err{border-left-color:var(--down)}.toast.out{opacity:0;transform:translateY(6px)}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}
 
-/* ---------- V2: phân tích sâu, dòng tiền, bộ lọc, cảnh báo ---------- */
+/* ---------- V2: deep analysis, money flow, screener, alerts ---------- */
 .ovbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 0}
 .filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px}
 .filters input[type=date]{width:150px}
@@ -255,7 +255,7 @@ details.fgrp[open]{padding-bottom:12px}
 .switch input:checked+i{background:var(--accent)}.switch input:checked+i::before{transform:translateX(13px);background:#fff}
 
 /* ---------- Responsive ---------- */
-@media (max-width:1400px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1400px){.kpi{flex-basis:200px}}
 @media (max-width:1240px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g21,.g31,.gside{grid-template-columns:minmax(0,1fr)}.ticker{display:none}}
 @media (max-width:860px){
   .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -263,7 +263,19 @@ details.fgrp[open]{padding-bottom:12px}
   .brand{border:0;height:48px}.brand div{display:none}
   .nav{display:flex;padding:4px;overflow-x:auto;align-items:center}.nav .grp,.side-foot,.nav a.off{display:none}.nav a{white-space:nowrap}
   .top{padding:0 10px;gap:8px}.search{flex:1}.dd{width:calc(100vw - 24px)}
-  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}.kpi{flex-basis:40%}
   main{padding:14px 12px 24px}.status .mute2{display:none}
   .heat{height:420px}.chart{height:340px}
 }
+/* ---------- V3–V6: practice, real portfolio, forecast lab, advanced ---------- */
+.note.warn{border-left-color:rgba(240,93,104,.7);background:rgba(240,93,104,.06);border-color:rgba(240,93,104,.25)}
+.facts li.up::before{background:var(--up)}.facts li.down::before{background:var(--down)}.facts li.ref::before{background:var(--ref)}
+.plist,.jlist,.news{display:flex;flex-direction:column}
+.pitem,.jitem,.nitem{padding:12px 14px;border-bottom:1px solid var(--line-2)}
+.pitem.off{opacity:.6}.pitem textarea,.jitem textarea{width:100%}
+.jhead{cursor:pointer;gap:8px}.jitem.open{background:var(--hover)}.jbody{margin-top:10px}
+.stars{color:var(--ref);letter-spacing:1px}
+.ntitle{font-weight:600;margin-top:4px;line-height:1.4}.ntitle a{color:var(--text)}.ntitle a:hover{color:var(--accent)}
+.nabs{margin-top:4px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sctbl{width:100%;border-collapse:collapse}.sctbl th,.sctbl td{padding:4px 6px;font-size:12.5px}.sctbl th{color:var(--sub);font-weight:500;text-align:left}.sctbl .num{text-align:right}
+.chart.sm{height:120px}

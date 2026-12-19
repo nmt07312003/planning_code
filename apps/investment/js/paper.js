@@ -144,7 +144,7 @@
   function placeOrder(a, f) {
     const v = validate(ledger(a), f); if (!v.ok) return v;
     a.orders.unshift({ id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sym: f.sym, side: f.side, price: f.price, qty: f.qty,
-      filled: 0, fills: [], status: 'pending', placedAt: M.now(), day: v.q.day, lastBar: -1, strategy: f.strategy || '', reason: f.reason || '' });
+      filled: 0, fills: [], status: 'pending', placedAt: M.now(), day: v.q.day, lastBar: -1, strategy: f.strategy || '', reason: f.reason || '', planId: f.planId || null });
     D.track(f.sym);
     return v;
   }
@@ -197,7 +197,14 @@
 
   // ================= Giao diện =================
   const view = { orders: 'open' };
-  const tk = Object.assign({ side: 'B', sym: 'FPT', price: null, qty: 100, strategy: '' }, LS.get('paperTicket', {}));
+  const tk = Object.assign({ side: 'B', sym: 'FPT', price: null, qty: 100, strategy: '', reason: '', planId: null }, LS.get('paperTicket', {}));
+  // One-shot prefill from another page (e.g. a trade plan): symbol, price, quantity, strategy, reason, plan id
+  function takePrefill() {
+    const p = LS.get('paperPrefill', null); if (!p) return false;
+    LS.set('paperPrefill', null);
+    Object.assign(tk, { side: p.side || 'B', sym: p.sym || tk.sym, price: p.price > 0 ? p.price : null, qty: p.qty > 0 ? p.qty : tk.qty, strategy: p.strategy || '', reason: p.reason || '', planId: p.planId || null });
+    return true;
+  }
 
   function setupPage(main, s) {
     main.innerHTML = `${U.pageHead('Paper trading', 'Practice with virtual funds separate from Finance and your real portfolio')}
@@ -220,7 +227,7 @@
     render(main, arg) {
       let s = S.load();
       if (!acct(s)) { setupPage(main, s); return {}; }
-      if (arg) { tk.sym = arg.toUpperCase(); tk.price = null; }
+      if (!takePrefill() && arg) { tk.sym = arg.toUpperCase(); tk.price = null; tk.planId = null; tk.reason = ''; }
       const ctx = { alive: true, busy: false };
       const a0 = acct(s);
       main.innerHTML = `<div id="pRoot">
@@ -348,7 +355,7 @@
       { k: 'qty', t: 'Order qty.', n: 1, f: r => F.v(r.qty) },
       { k: 'filled', t: 'Filled', n: 1, f: r => F.v(r.filled) },
       { k: 'avgpx', t: 'Avg. fill price', n: 1, sv: r => r.filled ? LP.sum(r.fills, f => f.px * f.q) / r.filled : null, f: r => r.filled ? F.p(LP.sum(r.fills, f => f.px * f.q) / r.filled) : '—' },
-      { k: 'status', t: 'Status', f: r => `<span class="badge ${ST[r.status]?.[1] || ''}">${ST[r.status]?.[0] || r.status}</span>${r.src === 'days' ? ' <span class="small mute2" title="No minute bars available. Using daily bars for fills.">(daily bars)</span>' : ''}` },
+      { k: 'status', t: 'Status', f: r => `<span class="badge ${ST[r.status]?.[1] || ''}">${ST[r.status]?.[0] || r.status}</span>${r.src === 'days' || r.src === 'ngày' ? ' <span class="small mute2" title="No minute bars available. Using daily bars for fills.">(daily bars)</span>' : ''}${r.planId ? ' <span class="badge info" title="Placed from a trade plan">plan</span>' : ''}` },
       { k: 'strategy', t: 'Strategy · rationale', f: r => `<span class="clip" title="${esc([r.strategy, r.reason].filter(Boolean).join(' — '))}">${esc([r.strategy, r.reason].filter(Boolean).join(' — ')) || '<span class="mute2">—</span>'}</span>` },
       { k: 'x', t: '', nosort: 1, f: r => OPEN(r) ? `<button class="btn sm" data-cancel="${r.id}">Cancel</button>` : '' }
     ], rows, { id: 'pOrd', sort: 'placedAt', empty: view.orders === 'open' ? 'No pending orders' : 'No orders yet', maxH: '340px' });
@@ -383,7 +390,7 @@
         <div class="row chips">${[25, 50, 75, 100].map(p => `<button type="button" class="chip" data-qpct="${p}">${p === 100 ? 'Maximum' : p + '%'}</button>`).join('')}</div></div>
       <div class="grid g2 mt-s">
         <div class="field"><label>Strategy</label><input id="tStr" list="strList" value="${esc(tk.strategy || '')}" placeholder="vd: MA20/50"><datalist id="strList"></datalist></div>
-        <div class="field"><label>Rationale (journal)</label><input id="tWhy" placeholder="Thesis, stop price…"></div>
+        <div class="field"><label>Rationale (journal)</label><input id="tWhy" value="${esc(tk.reason || '')}" placeholder="Thesis, stop price…"></div>
       </div>
       <div class="tsum" id="tSum"></div>
       <div id="tErr" class="terr"></div>
@@ -445,7 +452,7 @@
       const st = S.load(), ac = acct(st); read(); const f = { ...tk, reason: $('#tWhy').value.trim() };
       const v = placeOrder(ac, f);
       if (!v.ok) return U.toast(v.errs[0], 'err');
-      S.save(st); $('#tWhy').value = '';
+      S.save(st); $('#tWhy').value = ''; tk.reason = ''; tk.planId = null;
       U.toast(`Order placed ${f.side === 'B' ? 'buying' : 'selling'} ${F.v(f.qty)} ${f.sym} @ ${F.p(f.price)} · session ${F.day(v.q.day)}`, 'ok');
       view.orders = 'open'; LP.bus.emit('paper-changed'); // làm mới các bảng, giữ nguyên phiếu lệnh
       evalTk();

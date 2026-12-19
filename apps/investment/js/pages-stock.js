@@ -9,7 +9,7 @@
   const SUB = [['rsi', 'RSI'], ['macd', 'MACD'], ['mfi', 'MFI'], ['obv', 'OBV'], ['ad', 'A/D'], ['none', 'Hide']];
   const OV = [['ma10', 'MA10', '#FF8A5B'], ['ma20', 'MA20', '#E8BA54'], ['ma50', 'MA50', '#4B9EFF'], ['ma200', 'MA200', '#C77DFF'], ['ema20', 'EMA20', '#36C5F0'], ['bb', 'Bollinger', '#7D8FA3'],
     ['fibo', 'Fibonacci', '#B9A16B'], ['trend', 'Trendline', '#9BAEC1'], ['pat', 'Candlestick patterns', '#E07BB0']];
-  const DEEP = [['fs', 'Financial statements'], ['ratio', 'Ratios & benchmarks'], ['peer', 'Peer comparison'], ['inv', 'Foreign & proprietary trading'], ['evt', 'Corporate actions']];
+  const DEEP = [['fs', 'Financial statements'], ['ratio', 'Ratios & benchmarks'], ['peer', 'Peer comparison'], ['inv', 'Foreign & proprietary trading'], ['evt', 'Corporate actions'], ['news', 'News']];
   const ok = F.ok, fr = (x, d = 1) => ok(x) ? F.n(x * 100, d) + '%' : '—', ty = x => ok(x) ? F.ty(x) : '—';
   const T = (label, tip) => `<span class="tip" title="${esc(tip)}">${label}</span>`;
 
@@ -103,7 +103,7 @@
         <span class="spacer"></span>
         <div class="row"><select id="wlSel">${lists.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select><button class="btn" id="addWl">${U.icon('star')} Watch</button>
           <a class="btn" href="#/alerts/${ctx.sym}">${U.icon('bell')} Set alert</a><a class="btn" href="#/compare/${ctx.sym}">${U.icon('compare')} Compare</a>
-          <a class="btn pri" href="#/paper/${ctx.sym}">Paper trading</a></div>
+          <a class="btn" href="#/plans/${ctx.sym}">Plan a trade</a><a class="btn pri" href="#/paper/${ctx.sym}">Paper trading</a></div>
       </div>
       <div class="stats">
         ${stat('Reference', F.p(s.ref) + (s.refApprox ? '≈' : ''), 'ref')}${stat('Ceiling', F.p(s.ceil), 'ceil')}${stat('Floor', F.p(s.floor), 'floor')}
@@ -311,14 +311,14 @@
     const box = $('#deepBody'), act = $('#deepAct'); if (!box) return;
     const tab = st.deep; act.innerHTML = '';
     if (ctx.invChart) { U.disposeChart(ctx.invChart); ctx.invChart = null; }
-    if (!FD().available()) { box.innerHTML = needDocker('Financial statements, ratios, foreign and proprietary trades and corporate actions'); return; }
+    if (!FD().available()) { box.innerHTML = needDocker('Financial statements, ratios, foreign and proprietary trades, corporate actions and news'); return; }
     box.innerHTML = U.skel(2);
     try {
       if (tab === 'fs') await deepFs(ctx, box, act);
       else if (tab === 'ratio') await deepRatio(ctx, box);
       else if (tab === 'peer') await deepPeer(ctx, box);
       else if (tab === 'inv') await deepInv(ctx, box, act);
-      else if (tab === 'evt') await deepEvt(ctx, box);
+      else if (tab === 'evt') await deepEvt(ctx, box); else if (tab === 'news') await deepNews(ctx, box);
     } catch (e) { if (st.deep === tab && $('#deepBody')) box.innerHTML = U.empty('Could not load data. ' + esc(e.message)); }
   }
 
@@ -463,6 +463,13 @@
     box.innerHTML = `<div class="tbl" style="max-height:420px"><table><thead><tr><th>Ex-date / event date</th><th>Type</th><th>Description</th><th class="num">Announcement date</th><th class="num">Execution date</th></tr></thead><tbody>
       ${list.map(e => `<tr class="${e.ex >= t ? 'upcoming' : ''}"><td class="num b">${F.day(e.ex)}${e.ex >= t ? ' <span class="badge info">upcoming</span>' : ''}</td><td>${esc(FD().EVT_LABEL[e.type] || e.desc)}</td><td class="small">${esc(e.note)}</td><td class="num mute2">${F.day(e.disc)}</td><td class="num mute2">${F.day(e.pay)}</td></tr>`).join('')}
       </tbody></table></div><div class="small mute2 mt-s">Source: VNDirect finfo · corporate actions. Chart prices reflect adjustments for dividends and share issues after the ex-date.</div>`;
+  }
+
+  // ---- News ----
+  async function deepNews(ctx, box) {
+    const items = await FD().news([ctx.sym], 40); if (st.deep !== 'news' || !$('#deepBody')) return;
+    box.innerHTML = LP.newsList(items, `No news tagged ${esc(ctx.sym)} in the source feed.`) +
+      `<div class="small mute2 mt-s">Headlines tagged ${esc(ctx.sym)} by the VNDirect finfo news feed, in their original language. The feed may miss or mis-tag articles; nothing here is verified or a recommendation. <a href="#/news/${ctx.sym}">More news →</a></div>`;
   }
 
   // ---------- cập nhật trong phiên ----------

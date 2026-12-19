@@ -121,8 +121,11 @@
   const EVT_LABEL = { DIVIDEND: 'Cash dividend', STOCKDIV: 'Stock dividend', KINDDIV: 'Dividend in kind', ISSUE: 'Additional share issue', RIGHT: 'Rights offering', meetingRight: 'Shareholder meeting record date', MEETING: 'Shareholder meeting', POLL: 'Shareholder vote', BONUS: 'Bonus shares' };
   const nextEvent = sym => S.evts.filter(e => e.code === sym && e.ex && e.ex >= today()).sort((a, b) => a.ex < b.ex ? -1 : 1)[0] || null;
 
+  // News headlines (VNDirect finfo feed); no codes = latest market-wide company news
+  const news = (codes, limit = 50) => get(`api/news?limit=${limit}${codes && codes.length ? '&codes=' + codesOf(codes).join(',') : ''}`, 10 * 60e3).then(j => j.items);
+
   LP.fund = {
-    available, load, ratios, statements, coreAll, investors, market, marketRange, tradingDays, events,
+    available, load, ratios, statements, coreAll, investors, market, marketRange, tradingDays, events, news,
     metrics, flowSum, streak, sum4, nextEvent, EVT_LABEL,
     state: S, ratio: sym => S.ratios[sym] || null, core: sym => S.core[sym] || null, inv: sym => S.inv[sym] || null,
     version: () => S.v

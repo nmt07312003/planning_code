@@ -216,4 +216,23 @@ async function events(q) {
   });
 }
 
-module.exports = { ratios, statements, investors, market, events, stats, vnToday, addDays, parseCodes };
+// ================= News headlines =================
+// The source tags articles with symbols (tagCodes). Content stays in its original language (mostly Vietnamese).
+const NEWS_FIELDS = 'newsId,newsTitle,newsAbstract,newsDate,newsTime,newsSource,newsType,newsGroup,tagCodes,newsUrl';
+async function news(q) {
+  const limit = Math.max(1, Math.min(100, Number(q.get('limit')) || 40));
+  const codes = q.get('codes') ? parseCodes(q.get('codes'), 60) : [];
+  const filter = codes.length ? `tagCodes:${codes.join(',')}~locale:VN` : 'newsType:company_news~locale:VN';
+  return memo(`news|${codes.join(',')}|${limit}`, 10 * 60e3, async () => {
+    const j = await getJSON(`/news?q=${filter}&sort=newsDate:desc,newsTime:desc&size=${limit}&page=1&fields=${NEWS_FIELDS}`);
+    const items = (Array.isArray(j.data) ? j.data : []).map(r => ({
+      id: String(r.newsId || ''), title: String(r.newsTitle || '').trim().slice(0, 400), abstract: String(r.newsAbstract || '').trim().slice(0, 600),
+      date: r.newsDate || null, time: r.newsTime || null, source: r.newsSource || '', type: r.newsType || r.newsGroup || '',
+      tags: String(r.tagCodes || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 12),
+      url: /^https?:\/\//.test(r.newsUrl || '') ? r.newsUrl : null
+    })).filter(x => x.id && x.title);
+    return { codes, items, source: 'VNDirect finfo · news', at: Date.now() };
+  });
+}
+
+module.exports = { ratios, statements, investors, market, events, news, stats, vnToday, addDays, parseCodes };

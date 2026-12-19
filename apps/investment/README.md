@@ -59,6 +59,16 @@ API dữ liệu công khai của VNDirect (`api-finfo.vndirect.com.vn/v4`), ch�
 - **So sánh mã:** tối đa 6 mã, giá chuẩn hóa về 100 và bảng chỉ số.
 - **Watchlist:** nhiều danh sách, ghi chú, khối ngoại 5 phiên, sự kiện tới, trạng thái cảnh báo.
 - **Cảnh báo** (xem dưới) · Paper Trading · Máy tính rủi ro · Sao lưu.
+- **Tin tức (News):** tin gắn mã từ VNDirect finfo, giữ nguyên ngôn ngữ gốc; trang Phân tích cổ phiếu có thêm tab News.
+
+### Luyện tập, danh mục thật, phòng thí nghiệm (V3–V6)
+Chỉ dùng để học và ghi chép: không có trang nào đặt lệnh thật.
+- **Market replay (V3):** tua lại lịch sử từng phiên, lệnh khớp ở giá mở phiên sau, tôn trọng T+2, có chế độ ẩn mã/ngày.
+- **Trade plans (V3):** kế hoạch vào/ra lệnh, tính khối lượng theo mức rủi ro; nút "Paper trade it" điền sẵn phiếu lệnh ảo và gắn nhãn *plan* cho lệnh.
+- **Trading journal (V3):** nhập lệnh từ paper/replay/danh mục thật, gắn cảm xúc và lỗi, thống kê theo setup.
+- **Real portfolio (V4):** ghi nạp/rút, mua/bán, cổ tức, phí; lợi suất TWR so với VN-Index và XIRR; gợi ý cổ tức từ lịch sự kiện; nhập CSV của công ty chứng khoán; tab *Finance link* đối chiếu với Thu chi để không tính trùng.
+- **Scenarios & Backtest (V5):** ghi dự báo có xác suất rồi chấm Brier so với tỷ lệ nền; backtest 5 chiến lược với phí, T+2, stop-loss, chia trong mẫu/ngoài mẫu, tối ưu tham số và kiểm tra trên cả ngành.
+- **Performance, System review, Broker connection (V6):** so sánh paper/replay/thật/backtest; tự rút ra điểm mạnh yếu từ nhật ký và kế hoạch; trang ghi chú nghiên cứu kết nối công ty chứng khoán (chưa kết nối).
 
 ## Cảnh báo
 - Điều kiện: giá vượt lên/xuống; % tăng/giảm trong phiên; KL ≥ N × TB20; RSI/MFI cắt mức; giá cắt MA; MA nhanh cắt MA chậm; khối ngoại mua/bán ròng N phiên liên tiếp; ngành tăng/giảm trung bình ≥ X%; sự kiện quyền sắp tới; có BCTC quý mới.
@@ -96,8 +106,9 @@ Watchlist, bộ lọc, tài khoản ảo, nhật ký lệnh.
 - `js/fund.js`: dữ liệu cơ bản, khối ngoại/tự doanh, sự kiện (qua server) và các phép tính TTM, tăng trưởng, ROE, D/E, EV/EBITDA, FCF.
 - `js/indicators.js`: chỉ báo kỹ thuật, A/D, %B, mẫu hình nến, Fibonacci, trendline. Server dùng lại file này cho cảnh báo.
 - `js/ui.js`: bảng, biểu đồ, các thành phần giao diện.
+- `js/practice.js` (replay, plans, journal), `js/portfolio.js` (danh mục thật), `js/lab.js` (news, scenarios, backtest), `js/advanced.js` (performance, system review, broker).
 - `js/pages-*.js`, `js/paper.js`: các trang. `js/app.js`: điều hướng, tìm mã, lịch đồng bộ.
-- `server/server.js`: web server, API `/api/kv` (dữ liệu cá nhân), `/api/market/history` (proxy giá có cache), `/api/health`; tự tạo database khi chưa có.
+- `server/server.js`: web server, API `/api/kv` (dữ liệu cá nhân), `/api/market/history` (proxy giá có cache), `/api/news` (tin tức), `/api/health`; tự tạo database khi chưa có.
 - `server/finfo.js`: `/api/fund/ratios`, `/api/fund/statements`, `/api/flow/investors`, `/api/flow/market`, `/api/events` (chỉ GET, có cache).
 - `server/alerts.js`: bộ máy cảnh báo và API `/api/alerts…`.
 - Ngoài thư mục này: `Dockerfile.investment`, dịch vụ `investment` trong `docker-compose.yml`, `apps/web/investment-proxy.ts`, `tests/investment-proxy.test.ts`.
