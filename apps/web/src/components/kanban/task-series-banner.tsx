@@ -74,7 +74,7 @@ export function TaskSeriesBanner({
     return (
       <div className="flex items-center gap-2 px-3 py-2 bg-muted/50 rounded-md text-sm text-muted-foreground">
         <Repeat className="h-4 w-4 animate-pulse" />
-        <span>Đang tải...</span>
+        <span>Loading…</span>
       </div>
     );
   }
@@ -145,11 +145,11 @@ export function TaskSeriesBanner({
 
         <div className="flex-1 min-w-0">
           <span className="text-muted-foreground">
-            Lặp lại {scheduleDesc.toLowerCase()}
+            Repeat {scheduleDesc.toLowerCase()}
           </span>
           {instanceNumber > 0 && (
             <span className="text-muted-foreground/70 ml-1">
-              · Lần thứ {instanceNumber}
+              · Occurrence {instanceNumber}
             </span>
           )}
         </div>
@@ -163,7 +163,7 @@ export function TaskSeriesBanner({
               className="h-6 w-6"
               disabled={!prevInstance}
               onClick={handlePrevInstance}
-              title="Lần trước"
+              title="Previous occurrence"
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -173,7 +173,7 @@ export function TaskSeriesBanner({
               className="h-6 w-6"
               disabled={!nextInstance}
               onClick={handleNextInstance}
-              title="Lần sau"
+              title="Next occurrence"
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -190,14 +190,14 @@ export function TaskSeriesBanner({
           <DropdownMenuContent align="end" className="w-52">
             <DropdownMenuItem onClick={handleSyncInstances}>
               <RefreshCw className="mr-2 h-4 w-4" />
-              Cập nhật mọi lần chưa xong
+              Update all incomplete occurrences
             </DropdownMenuItem>
 
             <DropdownMenuSeparator />
 
             <DropdownMenuItem onClick={handleStopRepeating}>
               <Square className="mr-2 h-4 w-4" />
-              Ngừng lặp lại
+              Stop repeating
             </DropdownMenuItem>
 
             <DropdownMenuItem
@@ -205,7 +205,7 @@ export function TaskSeriesBanner({
               className="text-destructive focus:text-destructive"
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              Ngừng và xóa các lần chưa xong
+              Stop and delete incomplete occurrences
             </DropdownMenuItem>
 
             <DropdownMenuSeparator />
@@ -213,7 +213,7 @@ export function TaskSeriesBanner({
             <DropdownMenuItem asChild>
               <Link to="/app/settings" search={{ tab: "routines" }}>
                 <Settings className="mr-2 h-4 w-4" />
-                Quản lý thói quen
+                Manage routines
               </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -226,13 +226,13 @@ export function TaskSeriesBanner({
           <DialogHeader>
             <DialogTitle>
               {confirmAction === "stop"
-                ? "Ngừng lặp lại?"
-                : "Ngừng và xóa?"}
+                ? "Stop repeating?"
+                : "Stop and delete?"}
             </DialogTitle>
             <DialogDescription>
               {confirmAction === "stop"
-                ? "Công việc sẽ ngừng lặp lại. Các lần đã tạo vẫn được giữ."
-                : "Công việc sẽ ngừng lặp lại và mọi lần chưa xong sẽ bị xóa. Các lần đã xong vẫn được giữ."}
+                ? "The task will stop repeating. All existing occurrences will be kept."
+                : "The task will stop repeating. Incomplete occurrences will be deleted and completed ones will be kept."}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -240,7 +240,7 @@ export function TaskSeriesBanner({
               variant="outline"
               onClick={() => setConfirmDialogOpen(false)}
             >
-              Hủy
+              Cancel
             </Button>
             <Button
               onClick={handleConfirmAction}

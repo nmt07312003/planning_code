@@ -57,8 +57,8 @@ export function TimeBlockContextMenu({
     });
 
     toast({
-      title: "Đã bỏ liên kết công việc",
-      description: `"${timeBlock.title}" không còn liên kết với công việc.`,
+      title: "Task unlinked",
+      description: `"${timeBlock.title}" is no longer linked to the task.`,
     });
   };
 
@@ -75,12 +75,12 @@ export function TimeBlockContextMenu({
           {hasLinkedTask ? (
             <>
               <Eye className="mr-2 h-4 w-4" />
-              Mở công việc
+              Open task
             </>
           ) : (
             <>
               <Pencil className="mr-2 h-4 w-4" />
-              Sửa
+              Edit
             </>
           )}
           <ContextMenuShortcut>Enter</ContextMenuShortcut>
@@ -90,7 +90,7 @@ export function TimeBlockContextMenu({
         {hasLinkedTask && (
           <ContextMenuItem onClick={handleEditBlock}>
             <Pencil className="mr-2 h-4 w-4" />
-            Sửa khung giờ
+            Edit time block
           </ContextMenuItem>
         )}
 
@@ -101,7 +101,7 @@ export function TimeBlockContextMenu({
           <>
             <ContextMenuItem onClick={handleUnlinkTask}>
               <Unlink className="mr-2 h-4 w-4" />
-              Bỏ liên kết công việc
+              Unlink task
             </ContextMenuItem>
             <ContextMenuSeparator />
           </>
@@ -113,7 +113,7 @@ export function TimeBlockContextMenu({
             className="text-destructive focus:text-destructive focus:bg-destructive/10"
           >
             <Trash2 className="mr-2 h-4 w-4" />
-            Xóa công việc trên các màn
+            Delete task from all views
           </ContextMenuItem>
         )}
         {/* Delete Time Block */}
@@ -122,7 +122,7 @@ export function TimeBlockContextMenu({
           className="text-destructive focus:text-destructive focus:bg-destructive/10"
         >
           <Trash2 className="mr-2 h-4 w-4" />
-          {hasLinkedTask ? "Bỏ khung giờ, giữ công việc" : "Xóa khung giờ"}
+          {hasLinkedTask ? "Remove time block and keep task" : "Delete time block"}
           <ContextMenuShortcut>⌫</ContextMenuShortcut>
         </ContextMenuItem>
       </ContextMenuContent>

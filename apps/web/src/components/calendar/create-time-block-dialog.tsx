@@ -32,7 +32,7 @@ export function CreateTimeBlockDialog({
   const content = (
     <>
       <h2 id={titleId} className="sr-only">
-        Thêm sự kiện
+        Add event
       </h2>
       <EventForm
         date={date}
@@ -74,7 +74,7 @@ export function CreateTimeBlockDialog({
         aria-labelledby={titleId}
         aria-describedby={undefined}
       >
-        <DialogTitle className="sr-only">Thêm sự kiện</DialogTitle>
+        <DialogTitle className="sr-only">Add event</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

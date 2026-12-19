@@ -11,7 +11,7 @@ import {
   startOfWeek,
   subMonths,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { ChevronLeft, ChevronRight, Loader2, Repeat } from "lucide-react";
 import type { LibraryActivity } from "@open-sunsama/types";
 import {
@@ -31,7 +31,7 @@ import {
   type StreakContinuation,
 } from "@/lib/streak-continuation";
 
-const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const key = (d: Date) => format(d, "yyyy-MM-dd");
 
 /** Pick several days (and an optional start time) to add an activity to. */
@@ -123,13 +123,13 @@ export function ActivityScheduleDialog({
   const today = new Date();
   const monday = startOfWeek(today, { weekStartsOn: 1 });
   const chips: { label: string; dates: Date[] }[] = [
-    { label: "Hôm nay", dates: [today] },
-    { label: "Ngày mai", dates: [addDays(today, 1)] },
+    { label: "Today", dates: [today] },
+    { label: "Tomorrow", dates: [addDays(today, 1)] },
     {
-      label: "Các ngày trong tuần này",
+      label: "Days this week",
       dates: [0, 1, 2, 3, 4].map((i) => addDays(monday, i)),
     },
-    { label: "Cuối tuần", dates: [5, 6].map((i) => addDays(monday, i)) },
+    { label: "Weekend", dates: [5, 6].map((i) => addDays(monday, i)) },
   ];
 
   const confirm = async () => {
@@ -165,12 +165,12 @@ export function ActivityScheduleDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {extending ? "Duy trì tiếp chuỗi" : "Thêm vào ngày"}
+            {extending ? "Extend streak schedule" : "Add to schedule"}
           </DialogTitle>
           <DialogDescription>
             {extending
-              ? `Tiếp tục “${activity?.title}” trên cùng chuỗi, giữ nguyên lịch sử đã đạt.`
-              : `Chọn các ngày để thêm “${activity?.title}”. Mỗi ngày sẽ có một công việc riêng.`}
+              ? `Continue “${activity?.title}” on the same streak and keep your history.`
+              : `Choose dates for “${activity?.title}”. Each date gets a separate task.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -182,21 +182,20 @@ export function ActivityScheduleDialog({
                 checked={extending}
                 onChange={(event) => setExtending(event.target.checked)}
               />
-              Nối tiếp sau lịch đã có
+              Continue after the last scheduled date
             </label>
           )}
           {extending && continuation && (
             <div className="space-y-3 rounded-xl border bg-primary/5 p-3">
               <p className="text-xs text-muted-foreground">
-                Bắt đầu từ{" "}
-                {format(parseISO(continuationStart(continuation)), "d/M/yyyy")};
-                giữ các ngày duy trì của chuỗi.
+                Starting on{" "}
+                {format(parseISO(continuationStart(continuation)), "d/M/yyyy")}, using the same streak days.
               </p>
               <label className="flex items-center justify-between gap-3 text-sm">
-                Thêm bao nhiêu ngày duy trì?
+                How many more days would you like to schedule?
                 <input
                   type="number"
-                  aria-label="Số ngày duy trì thêm"
+                  aria-label="Additional days"
                   min={1}
                   max={90}
                   step={1}
@@ -214,19 +213,17 @@ export function ActivityScheduleDialog({
                     variant={extraDays === count ? "default" : "outline"}
                     onClick={() => setExtraDays(count)}
                   >
-                    {count} ngày
+                    {count} days
                   </Button>
                 ))}
               </div>
               <p className="text-xs leading-5 text-muted-foreground">
-                Mỗi đợt chọn tối đa 90 ngày. Bạn có thể nối tiếp nhiều đợt; số
-                ngày này không giới hạn độ dài chuỗi và không tự cộng ngày hoàn
-                thành.
+                Add up to 90 days at a time. You can extend the schedule again. Scheduling doesn’t cap your streak or mark tasks as complete.
               </p>
               {!!targetDates.length && (
                 <p className="text-xs">
-                  Sẽ tạo {targetDates.length} việc từ{" "}
-                  {format(parseISO(targetDates[0]!), "d/M/yyyy")} đến{" "}
+                  This will create {targetDates.length} tasks from{" "}
+                  {format(parseISO(targetDates[0]!), "d/M/yyyy")} to{" "}
                   {format(parseISO(targetDates.at(-1)!), "d/M/yyyy")}.
                 </p>
               )}
@@ -242,7 +239,7 @@ export function ActivityScheduleDialog({
                   className="h-4 w-4 accent-[hsl(var(--primary))]"
                 />
                 <Repeat className="h-3.5 w-3.5 text-muted-foreground" />
-                Lặp lại hằng tuần
+                Repeat weekly
               </label>
 
               {repeat ? (
@@ -277,7 +274,7 @@ export function ActivityScheduleDialog({
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-sm">
                     <label className="flex items-center gap-2">
-                      Từ ngày
+                      From
                       <input
                         type="date"
                         value={repeatFrom}
@@ -302,13 +299,13 @@ export function ActivityScheduleDialog({
                         }
                         className="h-8 w-16 rounded-md border border-border bg-background px-2 text-sm outline-none focus:border-primary"
                       />
-                      tuần
+                      weeks
                     </label>
                   </div>
                   <p className="text-[12px] text-muted-foreground">
                     {repeatDates.length > 0
-                      ? `Sẽ tạo ${repeatDates.length} công việc, từ ${format(parseISO(repeatDates[0]!), "d/M")} đến ${format(parseISO(repeatDates[repeatDates.length - 1]!), "d/M")}.`
-                      : "Chọn ít nhất một thứ trong tuần."}
+                      ? `This will create ${repeatDates.length} tasks, from ${format(parseISO(repeatDates[0]!), "d/M")} to ${format(parseISO(repeatDates[repeatDates.length - 1]!), "d/M")}.`
+                      : "Select at least one day of the week."}
                   </p>
                 </div>
               ) : (
@@ -338,18 +335,18 @@ export function ActivityScheduleDialog({
                     <div className="mb-1 flex items-center justify-between px-1">
                       <button
                         type="button"
-                        aria-label="Tháng trước"
+                        aria-label="Previous month"
                         onClick={() => setMonth((m) => subMonths(m, 1))}
                         className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
                       <span className="text-sm font-semibold capitalize">
-                        {format(month, "MMMM yyyy", { locale: vi })}
+                        {format(month, "MMMM yyyy", { locale: enGB })}
                       </span>
                       <button
                         type="button"
-                        aria-label="Tháng sau"
+                        aria-label="Next month"
                         onClick={() => setMonth((m) => addMonths(m, 1))}
                         className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
                       >
@@ -373,7 +370,7 @@ export function ActivityScheduleDialog({
                             type="button"
                             aria-pressed={isSel}
                             aria-label={format(d, "EEEE, d MMMM, yyyy", {
-                              locale: vi,
+                              locale: enGB,
                             })}
                             onClick={() => toggle(k)}
                             className={cn(
@@ -400,8 +397,8 @@ export function ActivityScheduleDialog({
           )}
           <label className="flex items-center justify-between gap-3 text-sm">
             <span>
-              Giờ bắt đầu{" "}
-              <span className="text-muted-foreground">(không bắt buộc)</span>
+              Start time{" "}
+              <span className="text-muted-foreground">(optional)</span>
             </span>
             <input
               type="time"
@@ -412,7 +409,7 @@ export function ActivityScheduleDialog({
           </label>
           {startTime && (
             <p className="-mt-2 text-[12px] text-muted-foreground">
-              Mỗi ngày sẽ có thêm một khung giờ lúc {startTime}.
+              Each selected day will have a time block starting at {startTime}.
             </p>
           )}
         </fieldset>
@@ -422,7 +419,7 @@ export function ActivityScheduleDialog({
             onClick={() => onOpenChange(false)}
             disabled={busy}
           >
-            Hủy
+            Cancel
           </Button>
           <Button
             onClick={() => void confirm()}
@@ -430,8 +427,8 @@ export function ActivityScheduleDialog({
           >
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {targetDates.length > 0
-              ? `Thêm vào ${targetDates.length} ngày`
-              : "Chọn ngày"}
+              ? `Add to ${targetDates.length} ${targetDates.length === 1 ? "day" : "days"}`
+              : "Choose dates"}
           </Button>
         </DialogFooter>
       </DialogContent>

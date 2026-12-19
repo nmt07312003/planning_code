@@ -126,7 +126,7 @@ export function useTaskTimerToggle() {
         for (const [key, data] of snapshots) qc.setQueryData(key, data);
         toast({
           variant: "destructive",
-          title: wasRunning ? "Không dừng được hẹn giờ" : "Không bắt đầu được hẹn giờ",
+          title: wasRunning ? "Unable to stop timer" : "Unable to start timer",
           description: error instanceof Error ? error.message : undefined,
         });
       } finally {
@@ -229,7 +229,7 @@ export function useSubtaskTimerToggle() {
         for (const [key, data] of snapshots) qc.setQueryData(key, data);
         toast({
           variant: "destructive",
-          title: wasRunning ? "Không dừng được hẹn giờ" : "Không bắt đầu được hẹn giờ",
+          title: wasRunning ? "Unable to stop timer" : "Unable to start timer",
           description: error instanceof Error ? error.message : undefined,
         });
       } finally {

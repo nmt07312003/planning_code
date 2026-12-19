@@ -1,6 +1,6 @@
 import * as React from "react";
 import { format, parseISO } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { Link } from "@tanstack/react-router";
 import {
   CalendarDays,
@@ -51,47 +51,47 @@ const states: Record<
   { label: string; color: string; icon: typeof Check }
 > = {
   restored: {
-    label: "Đã khôi phục bằng giải trình",
+    label: "Restored in Daily review",
     color: "bg-pastel-sky text-pastel-sky-fg",
     icon: RotateCcw,
   },
   partial: {
-    label: "Đã làm một phần · chưa đủ mục tiêu",
+    label: "Partially complete · Target not met",
     color: "bg-pastel-violet text-pastel-violet-fg",
     icon: Clock3,
   },
   rest: {
-    label: "Nghỉ theo lịch · chuỗi được giữ",
+    label: "Scheduled rest day · Streak protected",
     color: "bg-muted/50 text-muted-foreground",
     icon: Minus,
   },
   done: {
-    label: "Đã nối chuỗi",
+    label: "Streak extended",
     color: "bg-pastel-mint text-pastel-mint-fg",
     icon: Check,
   },
   pending: {
-    label: "Đã lên lịch · chờ hoàn thành",
+    label: "Scheduled · Pending completion",
     color: "bg-pastel-violet text-pastel-violet-fg",
     icon: Clock3,
   },
   missed: {
-    label: "Chưa hoàn thành trong ngày",
+    label: "Incomplete on this day",
     color: "bg-pastel-peach text-pastel-peach-fg",
     icon: Clock3,
   },
   "other-day": {
-    label: "Hoàn thành khác ngày · chưa được cộng",
+    label: "Completed on another day · Not counted",
     color: "bg-pastel-peach text-pastel-peach-fg",
     icon: Clock3,
   },
   empty: {
-    label: "Chưa lên lịch",
+    label: "Unscheduled",
     color: "bg-muted text-muted-foreground",
     icon: Minus,
   },
   future: {
-    label: "Đã lên lịch · ngày sắp tới",
+    label: "Scheduled · Upcoming",
     color: "bg-pastel-sky text-pastel-sky-fg",
     icon: CalendarDays,
   },
@@ -148,7 +148,7 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
     : [];
   return (
     <section
-      aria-label="Giữ chuỗi theo hoạt động"
+      aria-label="Activity streaks"
       className="mt-5 rounded-2xl border border-border/60 bg-card p-4 sm:p-5"
     >
       <div className="flex items-start justify-between gap-3">
@@ -157,10 +157,10 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
             <span className="grid h-8 w-8 place-items-center rounded-xl bg-pastel-peach text-pastel-peach-fg">
               <Flame className="h-5 w-5" />
             </span>
-            Giữ chuỗi
+            Streaks
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Giữ chuỗi riêng hoặc gộp nhiều việc vào một nhóm thói quen.
+            Track individual activities or group them into a single habit.
           </p>
         </div>
         <Sticker
@@ -172,16 +172,16 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
       </div>
       {streak.isPending ? (
         <p role="status" className="mt-4 text-sm text-muted-foreground">
-          Đang kiểm tra các ngày…
+          Checking streak history…
         </p>
       ) : streak.isError ? (
         <p role="alert" className="mt-4 text-sm">
-          Chưa tải được chuỗi.{" "}
+          Unable to load streaks.{" "}
           <button
             className="text-primary underline"
             onClick={() => void streak.retry()}
           >
-            Thử lại
+            Try again
           </button>
         </p>
       ) : !streak.summaries.length ? (
@@ -190,15 +190,14 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
             Chọn một điều nhỏ để giữ lửa nhé 🌱
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tạo nhóm như “Học tiếng Anh”, chọn Reading và Listening để tính
-            chung. Hoặc bật chuỗi riêng cho một việc trong Thư viện.
+            Create an English group for reading and listening, or track a single activity from the task library.
           </p>
           <Link
             to="/app/streaks"
             hash="nhom-chuoi"
             className="mt-3 inline-flex min-h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground"
           >
-            Tạo nhóm chuỗi
+            Create streak group
           </Link>
         </div>
       ) : (
@@ -213,18 +212,18 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="7 ngày trước"
+                  aria-label="Previous 7 days"
                   onClick={() => setOffset((o) => o - 7)}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <Button variant="ghost" size="sm" onClick={() => setOffset(0)}>
-                  Hôm nay
+                  Today
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="7 ngày sau"
+                  aria-label="Next 7 days"
                   onClick={() => setOffset((o) => o + 7)}
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -257,17 +256,17 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                         </h3>
                         {s.group && (
                           <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                            Nhóm ·{" "}
+                            Group ·{" "}
                             {streak.activities
                               .filter((activity) =>
                                 s.activityIds.includes(activity.id)
                               )
                               .map((activity) => activity.title)
-                              .join(", ") || "Các việc cũ đã liên kết"}
+                              .join(", ") || "Previously linked tasks"}
                           </p>
                         )}
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          Hôm nay: {state.label}
+                          Today: {state.label}
                         </p>
                         {s.group && s.progressForDay(streak.today).required && (
                           <p className="mt-1 text-xs text-primary">
@@ -275,22 +274,21 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                               s.progressForDay(streak.today).completed,
                               s.group.dailyTarget
                             )}
-                            /{s.group.dailyTarget} việc · mỗi ngày tối đa 1 mốc
-                            chuỗi
+                            /{s.group.dailyTarget} completed · Counts once per day
                           </p>
                         )}
                       </div>
                       <span className="shrink-0 text-lg font-semibold tabular-nums">
                         {s.current}
                         <span className="ml-1 text-xs font-normal text-muted-foreground">
-                          ngày
+                          {s.current === 1 ? "day" : "days"}
                         </span>
                       </span>
                       {!compact && (
                         <button
                           type="button"
-                          aria-label={`Xóa chuỗi ${s.activity.title}`}
-                          title="Xóa chuỗi khỏi theo dõi"
+                          aria-label={`Remove streak ${s.activity.title}`}
+                          title="Stop tracking this streak"
                           disabled={changing}
                           onClick={() => setRemoving(s)}
                           className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
@@ -303,17 +301,16 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                       <>
                         <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
                           <Trophy className="h-3.5 w-3.5" />
-                          Kỷ lục {s.longest} ngày · Tổng {s.dates.length} ngày
-                          đạt
+                          Best streak · {s.longest} {s.longest === 1 ? "day" : "days"} · Days completed: {s.dates.length}
                         </div>
                         <div
-                          aria-label={`Lịch chuỗi của ${s.activity.title}`}
+                          aria-label={`Streak calendar for ${s.activity.title}`}
                           className="mt-3 grid grid-cols-7 gap-1"
                         >
                           {week.map((date) => {
                             const status = states[s.statusForDay(date)];
                             const Icon = status.icon;
-                            const label = `${format(parseISO(date), "EEEE, d/M/yyyy", { locale: vi })}: ${status.label}`;
+                            const label = `${format(parseISO(date), "EEEE, d/M/yyyy", { locale: enGB })}: ${status.label}`;
                             return (
                               <button
                                 key={date}
@@ -330,8 +327,8 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                                 )}
                               >
                                 <span className="text-muted-foreground">
-                                  {format(parseISO(date), "EEEEE", {
-                                    locale: vi,
+                                  {format(parseISO(date), "EEE", {
+                                    locale: enGB,
                                   })}
                                 </span>
                                 <span
@@ -366,7 +363,7 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                             }
                           >
                             <CalendarDays className="mr-1.5 h-3.5 w-3.5" />
-                            Lên lịch
+                            Schedule
                           </Button>
                           <Button
                             size="sm"
@@ -381,7 +378,7 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                             }
                           >
                             <Plus className="mr-1.5 h-3.5 w-3.5" />
-                            Duy trì tiếp
+                            Extend schedule
                           </Button>
                           <Button
                             size="sm"
@@ -393,7 +390,7 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                             }
                           >
                             <Link2 className="mr-1.5 h-3.5 w-3.5" />
-                            Liên kết việc đã có
+                            Link existing tasks
                           </Button>
                         </div>
                       </>
@@ -405,11 +402,8 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
           </div>
           {!compact && (
             <p className="mt-4 text-xs leading-5 text-muted-foreground">
-              Chạm từng ngày để xem những việc được tính. Nhóm mặc định chỉ cần
-              hoàn thành 1 việc bất kỳ đã chọn; bạn có thể chỉnh mục tiêu. Việc
-              phải được lên kế hoạch và hoàn thành cùng ngày, theo múi giờ{" "}
-              {streak.timeZone}. Ngày nghỉ theo lịch không làm đứt chuỗi; ngày
-              tương lai chưa được cộng.
+              Select a day to see which tasks counted. Groups require one completed task by default. You can change the target. Tasks must be scheduled and completed on the same day in{" "}
+              {streak.timeZone}. Scheduled rest days preserve your streak. Future days don’t count yet.
             </p>
           )}
         </>
@@ -419,14 +413,14 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
           to="/app/streaks"
           className="rounded py-1 font-medium text-primary hover:underline"
         >
-          Xem tất cả chuỗi
+          View all streaks
         </Link>
         <Link
           to="/app/streaks"
           hash="nhom-chuoi"
           className="rounded py-1 text-muted-foreground hover:text-primary"
         >
-          Quản lý nhóm chuỗi
+          Manage streak groups
         </Link>
       </div>
       <Dialog
@@ -438,12 +432,10 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
         <DialogContent className="sm:rounded-2xl">
           <DialogHeader>
             <DialogTitle>
-              Xóa chuỗi “{removing?.activity.title}” khỏi theo dõi?
+              Stop tracking “{removing?.activity.title}”?
             </DialogTitle>
             <DialogDescription>
-              Chuỗi sẽ được gỡ khỏi danh sách này. Công việc, thư viện và lịch
-              sử đã đạt vẫn giữ nguyên. Bạn có thể bật lại trong Quản lý nhóm
-              chuỗi hoặc Thư viện việc.
+              This removes the streak from the list and keeps your tasks, library and history. You can turn tracking back on in Manage streak groups or the task library.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-2">
@@ -452,7 +444,7 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
               disabled={changing}
               onClick={() => setRemoving(null)}
             >
-              Hủy
+              Cancel
             </Button>
             <Button
               variant="destructive"
@@ -464,15 +456,15 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                   .then(() => {
                     setRemoving(null);
                     toast({
-                      title: "Đã gỡ chuỗi khỏi theo dõi",
+                      title: "Streak tracking turned off",
                       action: (
                         <ToastAction
-                          altText="Hoàn tác xóa chuỗi"
+                          altText="Undo streak removal"
                           onClick={() => {
                             void track(item, true).catch(() => {});
                           }}
                         >
-                          Hoàn tác
+                          Undo
                         </ToastAction>
                       ),
                     });
@@ -480,7 +472,7 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                   .catch(() => {});
               }}
             >
-              Xóa chuỗi
+              Remove streak
             </Button>
           </div>
         </DialogContent>
@@ -500,14 +492,14 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
             <DialogDescription>
               {selected && detail
                 ? states[selected.statusForDay(detail.date)].label
-                : "Chi tiết ngày"}
+                : "Day details"}
             </DialogDescription>
           </DialogHeader>
           {selected && detail && (
             <p className="rounded-xl bg-primary/5 p-3 text-xs">
               {selected.progressForDay(detail.date).required
-                ? `Đã hoàn thành ${selected.progressForDay(detail.date).completed}/${selected.progressForDay(detail.date).target} việc cần thiết trong ngày.`
-                : "Đây là ngày nghỉ của nhóm. Chuỗi chỉ tính những ngày bạn chọn duy trì."}
+                ? `Completed ${selected.progressForDay(detail.date).completed}/${selected.progressForDay(detail.date).target} tasks required today.`
+                : "Scheduled rest day. Only selected days count towards this group’s streak."}
             </p>
           )}
           {selected &&
@@ -529,21 +521,20 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                 className="rounded-lg bg-primary/10 px-3 py-2 text-center text-sm font-medium text-primary"
               >
                 {selected.progressForDay(detail.date).restored
-                  ? "Xem giải trình & ngày khôi phục"
-                  : "Giải trình & khôi phục chuỗi"}
+                  ? "View review and restored days"
+                  : "Review and restore streak"}
               </Link>
             )}
           {selected &&
             detail &&
             selected.progressForDay(detail.date).restored && (
               <p className="text-xs text-muted-foreground">
-                Chuỗi đã được khôi phục cho ngày này. Số việc hoàn thành vẫn giữ
-                theo thực tế.
+                Streak restored for this day. The completed task count is unchanged.
               </p>
             )}
           {!dayTasks.length ? (
             <p className="py-4 text-sm text-muted-foreground">
-              Ngày này chưa có việc nào được liên kết với hoạt động.
+              No tasks linked to this activity for this day.
             </p>
           ) : (
             <ul className="space-y-2">
@@ -561,10 +552,10 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
                       {task.title}
                     </Link>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Đã lên lịch ·{" "}
+                      Scheduled ·{" "}
                       {completedDay
-                        ? `Hoàn thành ${format(parseISO(completedDay), "d/M/yyyy")}${completedDay === detail?.date && detail.date <= streak.today && selected?.progressForDay(detail.date).required ? " · được tính vào mục tiêu" : " · chưa được cộng"}`
-                        : "Chưa hoàn thành"}
+                        ? `Completed on ${format(parseISO(completedDay), "d/M/yyyy")}${completedDay === detail?.date && detail.date <= streak.today && selected?.progressForDay(detail.date).required ? " · Counts towards target" : " · Not counted"}`
+                        : "Incomplete"}
                     </p>
                   </li>
                 );
@@ -572,8 +563,7 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
             </ul>
           )}
           <p className="text-xs leading-5 text-muted-foreground">
-            Mở tên việc để làm và đánh dấu hoàn thành. Việc hoàn thành vào ngày
-            khác không được cộng cho ngày này.
+            Open a task to work on it and mark it complete. Tasks completed on another day won’t count towards this day.
           </p>
         </DialogContent>
       </Dialog>
@@ -586,15 +576,15 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
         <DialogContent className="max-h-[85dvh] overflow-y-auto sm:rounded-2xl">
           <DialogHeader>
             <DialogTitle>
-              Chọn việc cho “{choosing?.summary.activity.title}”
+              Choose an activity for “{choosing?.summary.activity.title}”
             </DialogTitle>
             <DialogDescription>
-              Các việc trong nhóm đều góp vào cùng chuỗi. Chọn việc bạn muốn{" "}
+              These activities share a streak. Select one to{" "}
               {choosing?.action === "continue"
-                ? "duy trì tiếp chuỗi"
+                ? "extend the schedule"
                 : choosing?.action === "link"
-                  ? "liên kết với việc đã có"
-                  : "lên kế hoạch"}
+                  ? "link to existing tasks"
+                  : "schedule"}
               .
             </DialogDescription>
           </DialogHeader>
@@ -625,8 +615,7 @@ export function PlanningStreakCard({ compact = false }: { compact?: boolean }) {
             choosing?.summary.activityIds.includes(activity.id)
           ) && (
             <p className="text-sm text-muted-foreground">
-              Nhóm này chỉ còn việc cũ. Chỉnh nhóm để chọn thêm việc đang có
-              trong thư viện.
+              All activities in this group have been removed from the library. Edit the group to add current activities.
             </p>
           )}
         </DialogContent>

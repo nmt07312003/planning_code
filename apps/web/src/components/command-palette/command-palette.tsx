@@ -8,7 +8,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { format, isSameDay, isToday, isTomorrow } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { useNavigate } from "@tanstack/react-router";
 import type { Task } from "@open-sunsama/types";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -221,7 +221,7 @@ export function CommandPalette({ open, onOpenChange, onSelectTask, onAddTask, on
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Tìm công việc, ý tưởng, sự kiện — hoặc chạy lệnh…"
+            placeholder="Search tasks, ideas and events or run a command…"
             className="flex-1 bg-transparent text-[13px] outline-hidden placeholder:text-muted-foreground/60"
           />
           {isSearchingTasks && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground/60" />}
@@ -238,7 +238,7 @@ export function CommandPalette({ open, onOpenChange, onSelectTask, onAddTask, on
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <Search className="h-6 w-6 text-muted-foreground/40 mb-2" />
               <p className="text-[13px] text-muted-foreground">
-                Không có công việc, ý tưởng hay sự kiện nào khớp “{debouncedQuery.trim()}”
+                No tasks, ideas or events match “{debouncedQuery.trim()}”
               </p>
             </div>
           ) : (
@@ -259,12 +259,12 @@ export function CommandPalette({ open, onOpenChange, onSelectTask, onAddTask, on
                     {!query.trim() ? (
                       <>
                         <Sparkles className="h-3 w-3" />
-                        Gợi ý
+                        Suggestions
                       </>
                     ) : isMcpQuery(query) ? (
-                      "Thiết lập AI"
+                      "AI setup"
                     ) : (
-                      "Lệnh"
+                      "Commands"
                     )}
                   </div>
                   {commandItems.map((cmd, index) => (
@@ -280,7 +280,7 @@ export function CommandPalette({ open, onOpenChange, onSelectTask, onAddTask, on
               {taskItems.length > 0 && (
                 <>
                   <SectionHeader
-                    label="Công việc"
+                    label="Tasks"
                     shown={taskItems.length}
                     total={tasks.length}
                   />
@@ -303,7 +303,7 @@ export function CommandPalette({ open, onOpenChange, onSelectTask, onAddTask, on
               {ideaItems.length > 0 && (
                 <>
                   <SectionHeader
-                    label="Ý tưởng"
+                    label="Ideas"
                     shown={ideaItems.length}
                     total={ideaResults.length}
                   />
@@ -323,7 +323,7 @@ export function CommandPalette({ open, onOpenChange, onSelectTask, onAddTask, on
               {eventItems.length > 0 && (
                 <>
                   <SectionHeader
-                    label="Sự kiện"
+                    label="Events"
                     shown={eventItems.length}
                     total={eventResults.length}
                   />
@@ -386,19 +386,19 @@ function SectionHeader({
 
 /** Today / Tomorrow / "Mar 3" / Backlog, for a task's scheduled date. */
 function formatTaskDate(scheduledDate: string | null | undefined) {
-  if (!scheduledDate) return "Chưa lên lịch";
+  if (!scheduledDate) return "Unscheduled";
   const date = new Date(`${scheduledDate}T00:00:00`);
-  if (isToday(date)) return "Hôm nay";
-  if (isTomorrow(date)) return "Ngày mai";
-  return format(date, "d/M", { locale: vi });
+  if (isToday(date)) return "Today";
+  if (isTomorrow(date)) return "Tomorrow";
+  return format(date, "d/M", { locale: enGB });
 }
 
 /** "2:30 pm" for events today, otherwise "Mar 3" (or "Mar 3" for all-day). */
 function formatEventWhen(startTime: string, isAllDay: boolean) {
   const start = new Date(startTime);
-  if (isAllDay) return format(start, "d/M", { locale: vi });
+  if (isAllDay) return format(start, "d/M", { locale: enGB });
   if (isSameDay(start, new Date())) return format(start, timePattern()).toLowerCase();
-  return format(start, "d/M", { locale: vi });
+  return format(start, "d/M", { locale: enGB });
 }
 
 /**

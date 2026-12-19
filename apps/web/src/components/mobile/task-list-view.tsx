@@ -1,6 +1,6 @@
 import * as React from "react";
 import { format, addDays, subDays, isToday } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { Inbox, Menu, Plus } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import type { Task } from "@open-sunsama/types";
@@ -259,7 +259,7 @@ export function MobileTaskListView({
             <SheetTrigger asChild>
               <button
                 className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors active:bg-muted/50"
-                aria-label="Mở Chưa lên lịch"
+                aria-label="Open Unscheduled"
               >
                 <Menu className="h-5 w-5 text-muted-foreground" />
               </button>
@@ -274,7 +274,7 @@ export function MobileTaskListView({
             <ViewSearch
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder="Tìm công việc…"
+              placeholder="Search tasks…"
             />
             {!searchQuery && viewMode && onViewModeChange && onSortChange && (
               <MobileViewControls
@@ -330,11 +330,11 @@ export function MobileTaskListView({
             </div>
             <h2 className="text-lg font-medium text-muted-foreground mb-1">
               {isToday(currentDate)
-                ? "Hôm nay chưa có công việc"
-                : `Không có công việc cho ${format(currentDate, "EEEE, d/M", { locale: vi })}`}
+                ? "No tasks today"
+                : `No tasks for ${format(currentDate, "EEEE, d/M", { locale: enGB })}`}
             </h2>
             <p className="text-sm text-muted-foreground/70">
-              Chạm nút + để thêm công việc đầu tiên
+              Tap + to add your first task
             </p>
           </div>
         ) : (
@@ -391,7 +391,7 @@ export function MobileTaskListView({
           "active:scale-95 transition-transform",
           "lg:hidden" // Hide on desktop
         )}
-        aria-label="Thêm công việc"
+        aria-label="Add task"
       >
         <Plus className="h-6 w-6" />
       </button>
@@ -438,7 +438,7 @@ function MobileBacklogSidebar() {
         <div className="flex items-center justify-between border-b border-border/40 px-4 py-3">
           <div className="flex items-center gap-2">
             <Inbox className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium">Chưa lên lịch</span>
+            <span className="text-sm font-medium">Unscheduled</span>
             {pendingBacklogTasks.length > 0 && (
               <span className="text-xs text-muted-foreground">
                 {pendingBacklogTasks.length}
@@ -459,10 +459,10 @@ function MobileBacklogSidebar() {
             completedBacklogTasks.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <p className="text-sm text-muted-foreground">
-                Không có công việc chưa lên lịch
+                No unscheduled tasks
               </p>
               <p className="text-xs text-muted-foreground/70 mt-1">
-                Công việc chưa có ngày sẽ hiện ở đây
+                Tasks without a date will appear here
               </p>
             </div>
           ) : (

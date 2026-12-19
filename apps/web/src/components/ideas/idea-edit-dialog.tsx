@@ -84,7 +84,7 @@ export function IdeaEditDialog({
       return;
     }
     if (uploading) {
-      toast({ title: "Chờ tệp tải xong rồi lưu nhé" });
+      toast({ title: "Wait for uploads to finish before saving" });
       return;
     }
     if (savingRef.current) return;
@@ -109,8 +109,8 @@ export function IdeaEditDialog({
     } catch {
       toast({
         variant: "destructive",
-        title: "Chưa lưu được bước này",
-        description: "Nội dung vẫn ở đây. Bạn thử lưu lại nhé.",
+        title: "Unable to save this step",
+        description: "Your changes are still here. Try saving again.",
       });
     } finally {
       savingRef.current = false;
@@ -136,7 +136,7 @@ export function IdeaEditDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-24px)] max-w-lg flex-col gap-0 overflow-hidden p-0">
-        <DialogTitle className="sr-only">Sửa ý tưởng</DialogTitle>
+        <DialogTitle className="sr-only">Edit idea</DialogTitle>
 
         {/* Header: checkbox + title */}
         <div className="flex shrink-0 items-start gap-3 px-5 pb-3 pt-5">
@@ -165,7 +165,7 @@ export function IdeaEditDialog({
               }
             }}
             rows={1}
-            placeholder="Tên ý tưởng"
+            placeholder="Idea name"
             className={cn(
               "mt-0.5 min-w-0 flex-1 resize-none border-none bg-transparent p-0 pr-6 text-lg font-semibold outline-hidden focus:ring-0",
               isCompleted && "text-muted-foreground line-through"
@@ -216,7 +216,7 @@ export function IdeaEditDialog({
               >
                 <Clock className="h-3.5 w-3.5" />
                 <span>
-                  {formatTimeDisplayCompact(idea.estimatedMins) || "Ước lượng"}
+                  {formatTimeDisplayCompact(idea.estimatedMins) || "Estimated time"}
                 </span>
                 <ChevronDown className="h-3 w-3 opacity-50" />
               </Button>
@@ -242,7 +242,7 @@ export function IdeaEditDialog({
                     onClick={() => setEstimate(null)}
                     className="text-sm text-muted-foreground"
                   >
-                    Xóa
+                    Delete
                   </DropdownMenuItem>
                 </>
               )}
@@ -251,9 +251,9 @@ export function IdeaEditDialog({
         </div>
 
         <label className="block shrink-0 border-t border-border/40 px-5 py-3 text-xs font-medium">
-          Ngày dự kiến hoàn thành
+          Target completion date
           <input
-            aria-label="Ngày dự kiến của bước lộ trình"
+            aria-label="Target date for this step"
             type="date"
             value={plannedDate}
             onChange={(e) => setPlannedDate(e.target.value)}
@@ -261,43 +261,42 @@ export function IdeaEditDialog({
             className="mt-1.5 block h-9 max-w-full rounded-lg border border-border bg-background px-2 text-sm"
           />
           <span className="mt-1 block font-normal leading-5 text-muted-foreground">
-            Lưu & đóng để áp dụng. Qua ngày này mà chưa xong, bước sẽ vào Nhìn
-            lại & giải trình. Để trống nếu chưa muốn theo hạn.
+            Select Save and close to apply. Steps still open after this date appear in Daily review. Leave blank for no deadline.
           </span>
         </label>
         {/* Body: subtasks + notes */}
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto border-t border-border/40 px-5 py-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Việc con
+              Subtask
             </Label>
             <IdeaSubtaskList ideaId={idea.id} />
           </div>
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Nội dung & tài liệu của bước này
+              Step details and attachments
             </Label>
             <RichTextEditor
               uploadScope="roadmap"
               onUploadingChange={setUploading}
               value={notes}
               onChange={setNotes}
-              placeholder="Ghi rõ bước cần làm; thêm đề bài, ảnh minh họa hoặc kết quả cho bước này…"
+              placeholder="Describe this step and attach a brief, reference images or results…"
               minHeight="120px"
             />
           </div>
         </div>
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border/50 bg-primary/5 px-5 py-3">
           <p className="text-xs text-muted-foreground">
-            Ảnh và tệp được lưu cùng bước này.
+            Photos and files are saved with this step.
           </p>
           <Button
             size="sm"
             disabled={saving || uploading || dateSaving}
             onClick={() => void handleOpenChange(false)}
           >
-            {uploading ? "Đang tải tệp…" : saving ? "Đang lưu…" : "Lưu & đóng"}
+            {uploading ? "Uploading files…" : saving ? "Saving…" : "Save and close"}
           </Button>
         </div>
       </DialogContent>

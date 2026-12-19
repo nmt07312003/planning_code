@@ -135,9 +135,9 @@ export default function NbteaaPage() {
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Chưa đọc được ảnh",
+        title: "Unable to read this image",
         description:
-          error instanceof Error ? error.message : "Thử ảnh khác nhé.",
+          error instanceof Error ? error.message : "Try another image.",
       });
     } finally {
       if (version === photoVersion.current) setPhotoBusy(false);
@@ -161,9 +161,9 @@ export default function NbteaaPage() {
       }
       const ok = await garden.save((current) => {
         if (plantMode === "new" && current.activePlant)
-          throw new Error("Bạn đang chăm một cây rồi.");
+          throw new Error("You’re already growing a plant.");
         if (plantMode === "edit" && current.activePlant?.id !== activePlant?.id)
-          throw new Error("Cây vừa thay đổi, mở lại tùy chỉnh nhé.");
+          throw new Error("The plant has changed. Reopen the settings.");
         return {
           ...current,
           activePlant: {
@@ -189,17 +189,17 @@ export default function NbteaaPage() {
           title:
             plantMode === "new"
               ? "Đã gieo một mầm nhỏ 🌱"
-              : "Đã lưu cây của bạn",
+              : "Plant saved",
         });
       }
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Chưa lưu được ảnh cây",
+        title: "Unable to save the plant image",
         description:
           error instanceof Error
             ? error.message
-            : "Ảnh đang chọn vẫn được giữ để thử lại.",
+            : "Your image is still selected. Try saving again.",
       });
     } finally {
       setPhotoBusy(false);
@@ -210,9 +210,9 @@ export default function NbteaaPage() {
     if (!activePlant || !stats?.ready) return;
     const ok = await garden.save((current) => {
       if (current.activePlant?.id !== activePlant.id)
-        throw new Error("Cây vừa thay đổi, tải lại nhé.");
+        throw new Error("The plant has changed. Reload the page.");
       if (current.harvests.length >= 100)
-        throw new Error("Vườn đã có 100 cây trưởng thành.");
+        throw new Error("Your garden already has 100 mature plants.");
       return {
         ...current,
         activePlant: null,
@@ -228,7 +228,7 @@ export default function NbteaaPage() {
         ],
       };
     });
-    if (ok) toast({ title: "Cây đã về vườn kỷ niệm 🌿" });
+    if (ok) toast({ title: "Plant moved to the memory garden 🌿" });
   };
   const savePlan = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -247,8 +247,8 @@ export default function NbteaaPage() {
       setShowTrash(false);
       toast({
         title: editingTask
-          ? "Đã sửa kế hoạch"
-          : "Đã thêm kế hoạch riêng cho nbteaa",
+          ? "Plan updated"
+          : "Personal plan added for nbteaa",
       });
     }
   };
@@ -268,9 +268,9 @@ export default function NbteaaPage() {
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-medium text-pastel-mint-fg">
-              GÓC NHỎ CỦA BẠN
+              YOUR LITTLE CORNER
             </p>
-            <h1 className="mt-1 text-xl font-semibold">Dành cho nbteaa 🌱</h1>
+            <h1 className="mt-1 text-xl font-semibold">For nbteaa 🌱</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Kế hoạch riêng, khu vườn riêng. Lớn lên theo nhịp của bạn.
             </p>
@@ -287,7 +287,7 @@ export default function NbteaaPage() {
             }}
           >
             <Settings2 className="mr-1.5 h-4 w-4" />
-            Tùy chỉnh khu vườn
+            Customise garden
           </Button>
         </header>
         {deletedPlant && (
@@ -296,8 +296,7 @@ export default function NbteaaPage() {
             className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/60 bg-pastel-violet/30 px-4 py-3 text-sm"
           >
             <span>
-              Đã xóa “{deletedPlant.plant.name}”. Các kế hoạch của bạn vẫn được
-              giữ.
+              Deleted “{deletedPlant.plant.name}”. Your plans are still saved.
             </span>
             <Button
               size="sm"
@@ -313,13 +312,13 @@ export default function NbteaaPage() {
               }}
             >
               <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              Hoàn tác xóa cây
+              Undo plant deletion
             </Button>
           </div>
         )}
         <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(340px,1fr)]">
           <section
-            aria-label="Cây đang chăm"
+            aria-label="Current plant"
             className="overflow-hidden rounded-2xl border border-border/60 bg-card"
           >
             <div className="relative bg-gradient-to-b from-pastel-mint/35 via-pastel-mint/10 to-card px-4 pt-4">
@@ -336,7 +335,7 @@ export default function NbteaaPage() {
                       onClick={() => openPlant(activePlant)}
                     >
                       <Pencil className="h-3.5 w-3.5" />
-                      Sửa cây & ảnh
+                      Edit plant & photo
                     </button>
                     <button
                       type="button"
@@ -350,7 +349,7 @@ export default function NbteaaPage() {
                       }
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      Xóa cây
+                      Delete plant
                     </button>
                   </div>
                 )}
@@ -363,7 +362,7 @@ export default function NbteaaPage() {
                 label={
                   activePlant
                     ? `${activePlant.name}: ${stats?.stage}`
-                    : "Khu vườn với mầm cây nhỏ"
+                    : "Garden with a seedling"
                 }
               />
               <div className="pointer-events-none absolute bottom-2 right-4 flex items-center gap-1 text-[10px] text-muted-foreground/60">
@@ -380,8 +379,7 @@ export default function NbteaaPage() {
                         {activePlant.name}
                       </h2>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {GARDEN_PLANTS[activePlant.kind].label} · Mục tiêu do
-                        bạn chọn
+                        {GARDEN_PLANTS[activePlant.kind].label} · Custom goal
                       </p>
                     </div>
                     <span className="rounded-full bg-pastel-lemon px-2.5 py-1 text-xs font-medium text-pastel-lemon-fg">
@@ -390,13 +388,13 @@ export default function NbteaaPage() {
                   </div>
                   <div className="mt-4 flex justify-between text-xs">
                     <span className="text-muted-foreground">
-                      Tiến độ trưởng thành
+                      Growth progress
                     </span>
                     <span>{Math.floor(stats.progress * 100)}%</span>
                   </div>
                   <div
                     role="progressbar"
-                    aria-label="Tiến độ cây"
+                    aria-label="Plant growth"
                     aria-valuenow={Math.floor(stats.progress * 100)}
                     aria-valuemin={0}
                     aria-valuemax={100}
@@ -408,39 +406,39 @@ export default function NbteaaPage() {
                     />
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {stats.waterings}/{stats.targetWaterings} lượt tưới ·{" "}
-                    {stats.careDays}/{stats.targetDays} ngày chăm
+                    {stats.waterings}/{stats.targetWaterings} waterings ·{" "}
+                    {stats.careDays}/{stats.targetDays} days of care
                   </p>
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     <Metric
                       icon={Droplets}
-                      label="Độ ẩm"
+                      label="Moisture"
                       value={`${stats.moisture}%`}
                       color="bg-pastel-sky text-pastel-sky-fg"
                     />
                     <Metric
                       icon={Check}
-                      label="Tưới hôm nay"
+                      label="Waterings today"
                       value={`${stats.todayWater}/${cap}`}
                       color="bg-pastel-mint text-pastel-mint-fg"
                     />
                     <Metric
                       icon={Flame}
-                      label="Chuỗi chăm"
-                      value={`${stats.streak} ngày`}
+                      label="Care streak"
+                      value={`${stats.streak} days`}
                       color="bg-pastel-peach text-pastel-peach-fg"
                     />
                   </div>
                   <p className="mt-4 text-sm leading-6 text-muted-foreground">
                     {stats.ready
-                      ? "Cây đã lớn rồi! Đưa cây về vườn để gieo một mầm mới nhé."
+                      ? "Your plant is fully grown! Move it to the garden to plant a new seed."
                       : stats.todayWater >= cap
-                        ? "Hôm nay đủ nước rồi. Mình vẫn có thể hoàn thành những kế hoạch còn lại nhé."
+                        ? "All watered for today. You can still finish your remaining plans."
                         : stats.dryDays >= 2
-                          ? "Cây hơi khát một chút. Một việc nhỏ trong khu vườn là đủ để bắt đầu lại."
+                          ? "Your plant needs water. Complete a garden plan to get started again."
                           : stats.todayWater >= dailyGoal
                             ? "Chăm cây tốt lắm. Từng chút một cũng là tiến bộ!"
-                            : `Hoàn thành ${dailyGoal - stats.todayWater} kế hoạch nữa để đạt mục tiêu hôm nay.`}
+                            : `Complete ${dailyGoal - stats.todayWater} more to reach today’s goal.`}
                   </p>
                   {stats.ready && (
                     <Button
@@ -449,7 +447,7 @@ export default function NbteaaPage() {
                       onClick={() => void harvest()}
                     >
                       <Trophy className="mr-2 h-4 w-4" />
-                      Đưa cây về vườn
+                      Move to garden
                     </Button>
                   )}
                 </>
@@ -459,8 +457,7 @@ export default function NbteaaPage() {
                     Trồng một điều dễ thương nhé?
                   </h2>
                   <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-                    Chọn cây có sẵn hoặc tải ảnh cây bạn thích. Mỗi kế hoạch
-                    hoàn thành ở đây sẽ góp nước cho cây.
+                    Choose a plant or upload a photo. Each plan you complete here waters your plant.
                   </p>
                   <Button
                     className="mt-4"
@@ -468,28 +465,28 @@ export default function NbteaaPage() {
                     onClick={() => openPlant()}
                   >
                     <Sprout className="mr-2 h-4 w-4" />
-                    {harvests.length ? "Trồng cây mới" : "Trồng cây đầu tiên"}
+                    {harvests.length ? "Grow a new plant" : "Grow your first plant"}
                   </Button>
                 </div>
               )}
             </div>
           </section>
           <section
-            aria-label="Kế hoạch riêng của nbteaa"
+            aria-label="Personal plans for nbteaa"
             className="min-w-0 rounded-2xl border border-border/60 bg-card p-4 sm:p-5"
           >
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold">Kế hoạch của nbteaa</h2>
+                <h2 className="text-base font-semibold">Plans for nbteaa</h2>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Lập kế hoạch và chăm cây ngay tại đây.
+                  Plan your day and care for your plant here.
                 </p>
               </div>
               <Sticker name="workhard" size={48} tilt={-5} />
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <label className="min-w-0 flex-1 text-xs text-muted-foreground">
-                Ngày kế hoạch
+                Plan date
                 <Input
                   type="date"
                   className="mt-1"
@@ -510,7 +507,7 @@ export default function NbteaaPage() {
                 onClick={() => openPlan()}
               >
                 <Plus className="mr-1 h-4 w-4" />
-                Thêm kế hoạch
+                Add plan
               </Button>
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -529,7 +526,7 @@ export default function NbteaaPage() {
                     setShowTrash(false);
                   }}
                 >
-                  Tất cả ngày
+                  All dates
                 </button>
                 <button
                   type="button"
@@ -542,18 +539,18 @@ export default function NbteaaPage() {
                   )}
                   onClick={() => setShowTrash((v) => !v)}
                 >
-                  Đã ẩn ({garden.tasks.filter((t) => t.deletedAt).length})
+                  Hidden ({garden.tasks.filter((t) => t.deletedAt).length})
                 </button>
               </div>
               <span className="text-muted-foreground" role="status">
                 {garden.saving
-                  ? "Đang lưu…"
-                  : `${visibleTasks.filter((t) => t.completedAt).length}/${visibleTasks.length} việc đã xong`}
+                  ? "Saving…"
+                  : `${visibleTasks.filter((t) => t.completedAt).length}/${visibleTasks.length} tasks completed`}
               </span>
             </div>
             {garden.isPending ? (
               <p role="status" className="py-6 text-sm text-muted-foreground">
-                Đang tải kế hoạch riêng…
+                Loading personal plans…
               </p>
             ) : (
               <ul className="mt-2 max-h-[520px] space-y-2 overflow-y-auto">
@@ -565,7 +562,7 @@ export default function NbteaaPage() {
                     {!showTrash && (
                       <input
                         type="checkbox"
-                        aria-label={`Hoàn thành ${task.title}`}
+                        aria-label={`Complete ${task.title}`}
                         checked={!!task.completedAt}
                         disabled={busy}
                         onChange={(e) =>
@@ -592,7 +589,7 @@ export default function NbteaaPage() {
                       </button>
                       <p className="mt-1 text-xs text-muted-foreground">
                         {format(parseISO(task.scheduledDate), "d/M/yyyy")}
-                        {task.completedAt ? " · Đã hoàn thành" : ""}
+                        {task.completedAt ? " · Completed" : ""}
                       </p>
                       {task.notes && (
                         <p className="mt-1 whitespace-pre-wrap break-words text-xs text-muted-foreground">
@@ -604,7 +601,7 @@ export default function NbteaaPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Khôi phục ${task.title}`}
+                        aria-label={`Restore ${task.title}`}
                         disabled={busy}
                         onClick={() =>
                           void changeTask(task.id, { deletedAt: null })
@@ -616,7 +613,7 @@ export default function NbteaaPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Ẩn kế hoạch ${task.title}`}
+                        aria-label={`Hide plan ${task.title}`}
                         disabled={busy}
                         onClick={() =>
                           void changeTask(task.id, {
@@ -636,37 +633,33 @@ export default function NbteaaPage() {
                 <Sprout className="mx-auto h-7 w-7 text-pastel-mint-fg" />
                 <p className="mt-3 text-sm text-muted-foreground">
                   {showTrash
-                    ? "Chưa có kế hoạch nào bị ẩn."
-                    : "Thêm một kế hoạch nhỏ cho khu vườn nhé."}
+                    ? "No hidden plans."
+                    : "Add your first garden plan."}
                 </p>
               </div>
             )}
             <p className="mt-4 rounded-xl bg-pastel-violet/20 p-3 text-xs leading-5 text-muted-foreground">
-              Kế hoạch ở đây được lưu riêng trong “Dành cho nbteaa”. Bấm tên kế
-              hoạch để sửa nội dung, ghi chú hoặc ngày thực hiện.
+              These plans are saved separately in “For nbteaa”. Select a plan to edit its name, notes or date.
             </p>
           </section>
         </div>
         <p className="mt-5 rounded-2xl border border-border/60 bg-card p-4 text-xs leading-6 text-muted-foreground">
           <span className="font-medium text-foreground">
-            Một kế hoạch hoàn thành = 1 lượt tưới + {xpPerWater} XP.
+            Each completed plan earns 1 watering and {xpPerWater} XP.
           </span>{" "}
-          Tối đa {cap} lượt/ngày; đạt {dailyGoal} kế hoạch/ngày để giữ chuỗi
-          chăm cây. Chỉ tính kế hoạch trong module này từ lúc trồng cây. Bỏ đánh
-          dấu hoàn thành hoặc ẩn kế hoạch sẽ tính lại tiến độ. Bỏ lỡ ngày chăm
-          chỉ làm cây hơi khát, XP đã tích lũy vẫn được giữ.
+          Up to {cap} waterings per day. Complete {dailyGoal} {dailyGoal === 1 ? "plan" : "plans"} a day to keep your care streak. Only garden plans completed since planting count. Hiding or unchecking a plan recalculates progress. Miss a day and your plant loses moisture, but you keep your XP.
         </p>
-        <section aria-label="Vườn cây kỷ niệm" className="mt-5">
+        <section aria-label="Memory garden" className="mt-5">
           <h2 className="flex items-center gap-2 text-base font-semibold">
             <Sprout className="h-5 w-5 text-pastel-mint-fg" />
-            Vườn cây kỷ niệm{" "}
+            Memory garden{" "}
             <span className="text-xs font-normal text-muted-foreground">
-              {harvests.length} cây
+              {harvests.length} plants
             </span>
           </h2>
           {!harvests.length ? (
             <p className="mt-2 text-sm text-muted-foreground">
-              Những cây trưởng thành sẽ lưu lại ở đây.
+              Your fully grown plants will appear here.
             </p>
           ) : (
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -679,7 +672,7 @@ export default function NbteaaPage() {
                     imageId={p.imageId}
                     kind={p.kind}
                     progress={1}
-                    label={`${p.name} đã trưởng thành`}
+                    label={`${p.name} fully grown`}
                   />
                   <div className="px-3 pb-4">
                     <div className="flex items-start justify-between gap-2">
@@ -689,8 +682,8 @@ export default function NbteaaPage() {
                       <button
                         type="button"
                         disabled={busy}
-                        aria-label={`Xóa cây kỷ niệm ${p.name}`}
-                        title="Xóa cây kỷ niệm"
+                        aria-label={`Delete plant from memory garden ${p.name}`}
+                        title="Delete plant from memory garden"
                         className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         onClick={() =>
                           setDeletingPlant({ source: "harvest", plant: p })
@@ -700,10 +693,10 @@ export default function NbteaaPage() {
                       </button>
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {p.careDays} ngày chăm · {p.xp ?? p.waterings * 20} XP
+                      {p.careDays} days of care · {p.xp ?? p.waterings * 20} XP
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Về vườn {format(parseISO(p.harvestedAt), "d/M/yyyy")}
+                      Moved to garden {format(parseISO(p.harvestedAt), "d/M/yyyy")}
                     </p>
                   </div>
                 </article>
@@ -725,15 +718,15 @@ export default function NbteaaPage() {
               <DialogHeader>
                 <DialogTitle>
                   {plantMode === "edit"
-                    ? "Tùy chỉnh cây & ảnh"
-                    : "Trồng cây của mình 🌱"}
+                    ? "Edit plant & photo"
+                    : "Grow your own plant 🌱"}
                 </DialogTitle>
                 <DialogDescription>
-                  Đặt tên, chọn hình và điều chỉnh mốc trưởng thành theo ý bạn.
+                  Name your plant, choose an image and set its growth milestones.
                 </DialogDescription>
               </DialogHeader>
               <label className="block text-sm">
-                Tên cây
+                Plant name
                 <Input
                   value={plantName}
                   maxLength={100}
@@ -746,7 +739,7 @@ export default function NbteaaPage() {
               <div
                 className="grid grid-cols-2 gap-2 sm:grid-cols-4"
                 role="radiogroup"
-                aria-label="Loại cây"
+                aria-label="Plant type"
               >
                 {(Object.keys(GARDEN_PLANTS) as GardenPlantKind[]).map((k) => (
                   <button
@@ -787,18 +780,17 @@ export default function NbteaaPage() {
               </div>
               {kind === "custom" && (
                 <p className="rounded-xl bg-pastel-mint/20 p-3 text-xs leading-5 text-muted-foreground">
-                  Cây tự tạo dùng icon cây mini. Bạn tự đặt tên và mục tiêu bên
-                  dưới; thêm ảnh riêng nếu thích.
+                  Custom plants start with a seedling icon. Set a name and goal below, and add a photo if you like.
                 </p>
               )}
               <div className="rounded-xl border border-dashed border-border p-3">
                 <label className="block text-sm font-medium">
                   <span className="flex items-center gap-2">
                     <ImagePlus className="h-4 w-4" />
-                    Ảnh cây của bạn
+                    Your plant photo
                   </span>
                   <input
-                    aria-label="Tải ảnh cây"
+                    aria-label="Upload plant photo"
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     className="mt-2 block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-muted file:px-3 file:py-2 file:text-foreground"
@@ -811,15 +803,14 @@ export default function NbteaaPage() {
                   />
                 </label>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  PNG, JPG hoặc WebP, tối đa 10 MB. Ảnh được tối ưu trước khi
-                  lưu.
+                  PNG, JPG or WebP up to 10 MB. Images are optimised before saving.
                 </p>
                 {photoBusy && (
                   <p
                     role="status"
                     className="mt-2 text-xs text-muted-foreground"
                   >
-                    Đang xử lý ảnh…
+                    Processing image…
                   </p>
                 )}
                 {(imageDraft || imageId) && (
@@ -828,7 +819,7 @@ export default function NbteaaPage() {
                       imageId={imageId}
                       imageData={imageDraft}
                       kind={kind}
-                      label="Ảnh cây đang chọn"
+                      label="Selected plant photo"
                     />
                     <Button
                       type="button"
@@ -841,14 +832,14 @@ export default function NbteaaPage() {
                       }}
                     >
                       <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                      Gỡ ảnh · dùng cây minh họa
+                      Remove photo and use illustration
                     </Button>
                   </>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="text-sm">
-                  Số ngày chăm để lớn
+                  Days of care to maturity
                   <Input
                     type="number"
                     min={1}
@@ -861,7 +852,7 @@ export default function NbteaaPage() {
                   />
                 </label>
                 <label className="text-sm">
-                  Số lượt tưới để lớn
+                  Waterings to maturity
                   <Input
                     type="number"
                     min={1}
@@ -881,7 +872,7 @@ export default function NbteaaPage() {
                   disabled={busy}
                   onClick={() => setPlantMode(null)}
                 >
-                  Hủy
+                  Cancel
                 </Button>
                 <Button type="submit" disabled={busy || !plantName.trim()}>
                   {busy ? (
@@ -889,7 +880,7 @@ export default function NbteaaPage() {
                   ) : (
                     <Sprout className="mr-2 h-4 w-4" />
                   )}
-                  {plantMode === "edit" ? "Lưu cây" : "Gieo hạt"}
+                  {plantMode === "edit" ? "Save plant" : "Plant seed"}
                 </Button>
               </DialogFooter>
             </form>
@@ -920,14 +911,14 @@ export default function NbteaaPage() {
               }}
             >
               <DialogHeader>
-                <DialogTitle>Tùy chỉnh khu vườn</DialogTitle>
+                <DialogTitle>Customise garden</DialogTitle>
                 <DialogDescription>
-                  Chọn mục tiêu và phần thưởng vừa sức với mình.
+                  Set a daily goal and choose your rewards.
                 </DialogDescription>
               </DialogHeader>
               <div className="grid grid-cols-2 gap-3">
                 <label className="text-sm">
-                  Mục tiêu việc mỗi ngày
+                  Daily plan target
                   <Input
                     type="number"
                     min={1}
@@ -940,7 +931,7 @@ export default function NbteaaPage() {
                   />
                 </label>
                 <label className="text-sm">
-                  Lượt tưới tối đa mỗi ngày
+                  Maximum waterings per day
                   <Input
                     type="number"
                     min={1}
@@ -954,7 +945,7 @@ export default function NbteaaPage() {
                 </label>
               </div>
               <label className="block text-sm">
-                XP cho mỗi lượt tưới
+                XP per watering
                 <Input
                   type="number"
                   min={1}
@@ -968,12 +959,11 @@ export default function NbteaaPage() {
               </label>
               {draftCap < draftGoal && (
                 <p role="alert" className="text-xs text-destructive">
-                  Lượt tưới tối đa cần bằng hoặc lớn hơn mục tiêu mỗi ngày.
+                  The watering limit must be at least as high as the daily target.
                 </p>
               )}
               <p className="text-xs leading-5 text-muted-foreground">
-                Đổi mục tiêu sẽ tính lại cây đang chăm. Cây đã về vườn giữ
-                nguyên thành tích.
+                Changing the target recalculates progress for your current plant. Plants in your memory garden keep their records.
               </p>
               <DialogFooter>
                 <Button
@@ -982,10 +972,10 @@ export default function NbteaaPage() {
                   disabled={busy}
                   onClick={() => setSettingsOpen(false)}
                 >
-                  Hủy
+                  Cancel
                 </Button>
                 <Button type="submit" disabled={busy || draftCap < draftGoal}>
-                  Lưu tùy chỉnh
+                  Save settings
                 </Button>
               </DialogFooter>
             </form>
@@ -1004,14 +994,14 @@ export default function NbteaaPage() {
             >
               <DialogHeader>
                 <DialogTitle>
-                  {editingTask ? "Sửa kế hoạch riêng" : "Thêm kế hoạch riêng"}
+                  {editingTask ? "Edit personal plan" : "Add personal plan"}
                 </DialogTitle>
                 <DialogDescription>
-                  Kế hoạch được lưu trong module Dành cho nbteaa.
+                  This plan will be saved in “For nbteaa”.
                 </DialogDescription>
               </DialogHeader>
               <label className="block text-sm">
-                Mình muốn làm gì?
+                What would you like to do?
                 <Input
                   value={title}
                   maxLength={500}
@@ -1023,7 +1013,7 @@ export default function NbteaaPage() {
                 />
               </label>
               <label className="block text-sm">
-                Ngày thực hiện
+                Scheduled date
                 <Input
                   type="date"
                   value={draftDate}
@@ -1034,14 +1024,14 @@ export default function NbteaaPage() {
                 />
               </label>
               <label className="block text-sm">
-                Ghi chú
+                Notes
                 <textarea
                   className="mt-1 min-h-24 w-full rounded-lg border border-input bg-background p-3 text-sm"
                   maxLength={5000}
                   value={notes}
                   disabled={busy}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Thêm chi tiết theo cách của bạn…"
+                  placeholder="Add details…"
                 />
               </label>
               <DialogFooter>
@@ -1051,11 +1041,11 @@ export default function NbteaaPage() {
                   disabled={busy}
                   onClick={() => setPlanOpen(false)}
                 >
-                  Hủy
+                  Cancel
                 </Button>
                 <Button type="submit" disabled={busy || !title.trim()}>
                   {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {editingTask ? "Lưu kế hoạch" : "Thêm kế hoạch"}
+                  {editingTask ? "Save plan" : "Add plan"}
                 </Button>
               </DialogFooter>
             </form>
@@ -1070,13 +1060,11 @@ export default function NbteaaPage() {
           <DialogContent className="sm:max-w-md sm:rounded-2xl">
             <DialogHeader>
               <DialogTitle>
-                Xóa cây{" "}
-                {deletingPlant?.source === "harvest" ? "kỷ niệm" : "đang chăm"}?
+                Delete plant{" "}
+                {deletingPlant?.source === "harvest" ? "in memory garden" : "currently growing"}?
               </DialogTitle>
               <DialogDescription>
-                Bỏ “{deletingPlant?.plant.name}” khỏi khu vườn. Kế hoạch và các
-                cây khác vẫn được giữ. Bạn có thể hoàn tác ngay trên trang này
-                sau khi xóa.
+                Remove “{deletingPlant?.plant.name}” from the garden? Your plans and other plants will stay. You can undo this on the same page.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -1085,7 +1073,7 @@ export default function NbteaaPage() {
                 disabled={busy}
                 onClick={() => setDeletingPlant(null)}
               >
-                Hủy
+                Cancel
               </Button>
               <Button
                 variant="destructive"
@@ -1104,7 +1092,7 @@ export default function NbteaaPage() {
                   }
                 }}
               >
-                {busy ? "Đang xóa…" : "Xóa cây"}
+                {busy ? "Deleting…" : "Delete plant"}
               </Button>
             </DialogFooter>
           </DialogContent>

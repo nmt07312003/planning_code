@@ -29,20 +29,20 @@ import type {
 
 /** Rollover destination options */
 const ROLLOVER_DESTINATION_OPTIONS = [
-  { value: "next_day", label: "Ngày hôm sau" },
-  { value: "backlog", label: "Chưa lên lịch" },
+  { value: "next_day", label: "Next day" },
+  { value: "backlog", label: "Unscheduled" },
 ] as const;
 
 /** Rollover position options */
 const ROLLOVER_POSITION_OPTIONS = [
-  { value: "top", label: "Đầu" },
-  { value: "bottom", label: "Cuối" },
+  { value: "top", label: "Top" },
+  { value: "bottom", label: "Bottom" },
 ] as const;
 
 const HOME_TAB_OPTIONS: { value: HomeTabPreference; label: string }[] = [
-  { value: "board", label: "Bảng" },
-  { value: "tasks", label: "Công việc" },
-  { value: "calendar", label: "Lịch" },
+  { value: "board", label: "Board" },
+  { value: "tasks", label: "Tasks" },
+  { value: "calendar", label: "Calendar" },
 ];
 
 /**
@@ -58,7 +58,7 @@ export function TaskSettings() {
     try {
       await updatePreferences.mutateAsync({ rolloverDestination: value as RolloverDestination });
       const label = ROLLOVER_DESTINATION_OPTIONS.find((o) => o.value === value)?.label ?? value;
-      toast({ title: "Đã cập nhật nơi chuyển việc", description: `Việc chưa xong sẽ chuyển sang: ${label}` });
+      toast({ title: "Rollover destination updated", description: `Move incomplete tasks to: ${label}` });
     } catch {
       // Error toast is handled by the mutation's onError callback
     }
@@ -68,7 +68,7 @@ export function TaskSettings() {
     try {
       await updatePreferences.mutateAsync({ rolloverPosition: value as RolloverPosition });
       const label = ROLLOVER_POSITION_OPTIONS.find((o) => o.value === value)?.label ?? value;
-      toast({ title: "Đã cập nhật vị trí chuyển việc", description: `Việc được chuyển sẽ nằm ở ${label.toLowerCase()} danh sách` });
+      toast({ title: "Rollover position updated", description: `Rolled-over tasks will appear at the ${label.toLowerCase()} of the list` });
     } catch {
       // Error toast is handled by the mutation's onError callback
     }
@@ -89,8 +89,8 @@ export function TaskSettings() {
           (option) => option.value === nextHomeTab
         );
         toast({
-          title: "Đã cập nhật trang mặc định",
-          description: `Mở /app giờ sẽ vào ${
+          title: "Default page updated",
+          description: `Opening /app now takes you to ${
             selectedOption?.label ?? nextHomeTab
           }.`,
         });
@@ -104,14 +104,14 @@ export function TaskSettings() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Công việc</CardTitle>
-          <CardDescription>Cấu hình cách xử lý công việc</CardDescription>
+          <CardTitle>Tasks</CardTitle>
+          <CardDescription>Choose how tasks are handled</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="text-center py-4">
-            <p className="text-destructive text-[13px]">Không tải được cài đặt công việc</p>
+            <p className="text-destructive text-[13px]">Unable to load task settings</p>
             <p className="text-xs text-muted-foreground mt-1">
-              {error instanceof Error ? error.message : "Lỗi không xác định"}
+              {error instanceof Error ? error.message : "Unknown error"}
             </p>
           </div>
         </CardContent>
@@ -123,17 +123,17 @@ export function TaskSettings() {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle>Trang mặc định</CardTitle>
+          <CardTitle>Default page</CardTitle>
           <CardDescription>
-            Chọn trang mở mặc định khi vào /app
+            Choose the page that opens when you visit /app
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-medium">Trang chủ mặc định</p>
+              <p className="text-[13px] font-medium">Default home page</p>
               <p className="text-xs text-muted-foreground">
-                Tùy chọn này được đồng bộ giữa các thiết bị.
+                This preference syncs across your devices.
               </p>
             </div>
             <Select
@@ -158,18 +158,18 @@ export function TaskSettings() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Chuyển việc chưa xong</CardTitle>
+          <CardTitle>Task rollover</CardTitle>
           <CardDescription>
-            Chọn cách xử lý việc chưa xong vào cuối mỗi ngày
+            Choose what happens to incomplete tasks at the end of each day
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-medium">Chuyển sang đâu</p>
+                <p className="text-[13px] font-medium">Destination</p>
                 <p className="text-xs text-muted-foreground">
-                  Việc chưa xong sẽ đi đâu?
+                  Where should incomplete tasks go?
                 </p>
               </div>
               {isLoading ? (
@@ -196,9 +196,9 @@ export function TaskSettings() {
             <Separator />
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-medium">Vị trí</p>
+                <p className="text-[13px] font-medium">Position</p>
                 <p className="text-xs text-muted-foreground">
-                  Việc được chuyển nằm ở đâu trong danh sách?
+                  Where should rolled-over tasks appear in the list?
                 </p>
               </div>
               {isLoading ? (

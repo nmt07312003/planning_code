@@ -105,8 +105,8 @@ function TaskSourceChip({
       style={chipStyle}
       title={
         isOrphaned
-          ? `Đã bị xóa trong ${config.name} — vẫn mở`
-          : `Mở trong ${config.name}`
+          ? `Deleted in ${config.name} — still open`
+          : `Open in ${config.name}`
       }
     >
       {inner}
@@ -130,7 +130,7 @@ function TaskSourceChip({
         }}
         onPointerDown={(e) => e.stopPropagation()}
         disabled={refreshMutation.isPending}
-        title={`Lấy dữ liệu mới nhất từ ${config.name}`}
+        title={`Refresh from ${config.name}`}
         className="rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
       >
         {refreshMutation.isPending ? (

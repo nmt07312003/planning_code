@@ -34,9 +34,9 @@ import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 const labels: Record<ReviewKind, string> = {
-  task: "Công việc",
-  streak: "Giữ chuỗi",
-  roadmap: "Lộ trình",
+  task: "Tasks",
+  streak: "Streaks",
+  roadmap: "Roadmap",
 };
 const pretty = (date: string) => date.split("-").reverse().join("/");
 export default function ReviewPage() {
@@ -144,11 +144,11 @@ export default function ReviewPage() {
           }}
           className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
         >
-          Mở công việc <ArrowUpRight className="h-3 w-3" />
+          Open task <ArrowUpRight className="h-3 w-3" />
         </Link>
       ) : (
         <span className="text-xs text-muted-foreground">
-          Việc gốc không còn; nhật ký vẫn được giữ
+          The original task was deleted. Your review is still saved.
         </span>
       );
     }
@@ -158,7 +158,7 @@ export default function ReviewPage() {
           to="/app/streaks"
           className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
         >
-          Mở Giữ chuỗi <ArrowUpRight className="h-3 w-3" />
+          Open Streaks <ArrowUpRight className="h-3 w-3" />
         </Link>
       );
     return sources.ideas.some((idea) => idea.id === entry.sourceId) ? (
@@ -167,11 +167,11 @@ export default function ReviewPage() {
         search={{ board: entry.boardId, idea: entry.sourceId }}
         className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
       >
-        Mở bước lộ trình <ArrowUpRight className="h-3 w-3" />
+        Open roadmap step <ArrowUpRight className="h-3 w-3" />
       </Link>
     ) : (
       <span className="text-xs text-muted-foreground">
-        Bước gốc không còn; nhật ký vẫn được giữ
+        The original step was deleted. Your review is still saved.
       </span>
     );
   };
@@ -181,18 +181,17 @@ export default function ReviewPage() {
         <div className="flex items-start gap-3">
           <ClipboardPenLine className="mt-1 h-6 w-6 shrink-0 text-primary" />
           <div>
-            <h1 className="text-xl font-semibold">Nhìn lại & giải trình</h1>
+            <h1 className="text-xl font-semibold">Daily review</h1>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">
-              Ngày đã qua mà việc chưa xong, chuỗi chưa đạt hoặc bước lộ trình
-              bị trễ sẽ được gom tại đây. Ghi lý do và chọn cách làm tiếp.
+              Review unfinished tasks, missed streak targets and overdue roadmap steps after each day ends. Record what happened and choose your next step.
             </p>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2">
           {[
-            ["Cần giải trình", pending.length],
-            ["Đã giải trình", reviewed.length],
-            ["Tổng trong khoảng", active.length],
+            ["Needs review", pending.length],
+            ["Reviewed", reviewed.length],
+            ["Total for period", active.length],
           ].map(([label, value]) => (
             <div
               key={label}
@@ -207,9 +206,9 @@ export default function ReviewPage() {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <label className="flex max-w-full items-center gap-2 text-xs text-muted-foreground">
-            Ngày xem
+            View date
             <Input
-              aria-label="Ngày giải trình"
+              aria-label="Review date"
               type="date"
               value={search.date ?? ""}
               max={shiftDay(sources.today, -1)}
@@ -224,10 +223,10 @@ export default function ReviewPage() {
             variant="ghost"
             onClick={() => updateFilter({ date: undefined })}
           >
-            30 ngày gần nhất
+            Last 30 days
           </Button>
           <select
-            aria-label="Nguồn cần giải trình"
+            aria-label="Review source"
             value={search.kind ?? ""}
             onChange={(e) =>
               updateFilter({
@@ -236,27 +235,25 @@ export default function ReviewPage() {
             }
             className="h-9 max-w-full rounded-lg border border-border bg-card px-2 text-sm"
           >
-            <option value="">Tất cả nguồn</option>
-            <option value="task">Công việc</option>
-            <option value="streak">Giữ chuỗi</option>
-            <option value="roadmap">Lộ trình</option>
+            <option value="">All sources</option>
+            <option value="task">Tasks</option>
+            <option value="streak">Streaks</option>
+            <option value="roadmap">Roadmap</option>
           </select>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          {pretty(sources.from)} – {pretty(sources.to)} · Chốt sau 00:00 theo
-          múi giờ {sources.timeZone}. Lộ trình chỉ được tính khi bạn đặt ngày dự
-          kiến.
+          {pretty(sources.from)} – {pretty(sources.to)} · Days close at midnight in {sources.timeZone}. Only roadmap steps with a target date are included.
         </p>
         <div
           role="group"
-          aria-label="Trạng thái giải trình"
+          aria-label="Review status"
           className="mt-4 flex flex-wrap gap-1 rounded-xl bg-muted/60 p-1"
         >
           {[
-            ["pending", "Chưa giải trình"],
-            ["reviewed", "Đã giải trình"],
-            ["all", "Tất cả"],
-            ["deleted", "Đã xóa"],
+            ["pending", "Pending"],
+            ["reviewed", "Reviewed"],
+            ["all", "All"],
+            ["deleted", "Deleted"],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -283,7 +280,7 @@ export default function ReviewPage() {
             role="alert"
             className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm"
           >
-            Chưa tải đủ công việc/lộ trình. Nhật ký đã lưu vẫn được giữ.
+            Some tasks or roadmap steps could not be loaded. Your saved reviews are intact.
             <Button
               size="sm"
               variant="outline"
@@ -292,7 +289,7 @@ export default function ReviewPage() {
                 void sources.retry();
               }}
             >
-              Thử lại
+              Try again
             </Button>
           </div>
         )}
@@ -301,22 +298,20 @@ export default function ReviewPage() {
             role="status"
             className="py-8 text-center text-sm text-muted-foreground"
           >
-            Đang đối chiếu các ngày…
+            Checking past dates…
           </p>
         ) : days.length === 0 ? (
           <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border p-8 text-center">
             <Sticker name="notebook" size={56} />
             <h2 className="text-base font-semibold">
               {search.date && search.date >= sources.today
-                ? "Ngày này chưa kết thúc"
+                ? "This day hasn’t ended yet"
                 : status === "reviewed"
-                  ? "Chưa có giải trình đã lưu trong khoảng này"
-                  : "Không có mục cần giải trình trong khoảng này"}
+                  ? "No saved reviews for this period"
+                  : "Nothing to review for this period"}
             </h2>
             <p className="max-w-md text-sm text-muted-foreground">
-              Việc hôm nay và ngày tương lai chưa bị tính trễ. Khi cần, hãy chọn
-              một ngày đã qua hoặc đặt ngày dự kiến trong chi tiết bước Lộ
-              trình.
+              Today’s and future tasks are still on time. Choose a past date or set a target date for a roadmap step.
             </p>
           </div>
         ) : (
@@ -335,7 +330,7 @@ export default function ReviewPage() {
                     <h2 className="text-sm font-semibold">
                       {pretty(day)}{" "}
                       <span className="ml-1 font-normal text-muted-foreground">
-                        · {items.length} mục
+                        · {items.length} {items.length === 1 ? "item" : "items"}
                       </span>
                     </h2>
                     {unreviewed.length > 1 && (
@@ -345,8 +340,8 @@ export default function ReviewPage() {
                         disabled={isSaving}
                         onClick={() => open(unreviewed)}
                       >
-                        <ListChecks className="h-3.5 w-3.5" /> Giải trình{" "}
-                        {unreviewed.length} mục của ngày
+                        <ListChecks className="h-3.5 w-3.5" /> Review{" "}
+                        {unreviewed.length} items for this day
                       </Button>
                     )}
                   </div>
@@ -367,10 +362,10 @@ export default function ReviewPage() {
                                 }
                               >
                                 {entry.streakRestoredAt
-                                  ? "Đã khôi phục chuỗi"
+                                  ? "Streak restored"
                                   : isReviewed(entry)
-                                    ? "Đã giải trình"
-                                    : "Cần ghi lý do"}
+                                    ? "Reviewed"
+                                    : "Reason required"}
                               </span>
                             </div>
                             <h3 className="break-words text-sm font-semibold">
@@ -385,13 +380,13 @@ export default function ReviewPage() {
                               size="sm"
                               variant="outline"
                               disabled={isSaving}
-                              aria-label={`Khôi phục mục ${entry.title}`}
+                              aria-label={`Restore entry ${entry.title}`}
                               onClick={() => {
                                 void restoreEntry(entry).catch(() => {});
                               }}
                             >
                               <Undo2 className="h-3.5 w-3.5" />
-                              Khôi phục mục
+                              Restore entry
                             </Button>
                           ) : (
                             <>
@@ -408,14 +403,14 @@ export default function ReviewPage() {
                                 ) : (
                                   <ClipboardPenLine className="h-3.5 w-3.5" />
                                 )}
-                                {isReviewed(entry) ? "Sửa" : "Giải trình"}
+                                {isReviewed(entry) ? "Edit" : "Review"}
                               </Button>
                               <Button
                                 size="sm"
                                 variant="ghost"
                                 disabled={isSaving}
-                                aria-label={`Xóa mục giải trình ${entry.title} ngày ${pretty(entry.date)}`}
-                                title="Xóa mục giải trình"
+                                aria-label={`Delete review ${entry.title} on ${pretty(entry.date)}`}
+                                title="Delete review"
                                 className="text-muted-foreground hover:text-destructive"
                                 onClick={() => setDeleting(entry)}
                               >
@@ -427,12 +422,12 @@ export default function ReviewPage() {
                         {isReviewed(entry) && (
                           <div className="mt-3 space-y-2 rounded-xl bg-muted/50 p-3 text-sm">
                             <p className="whitespace-pre-wrap break-words">
-                              <strong>Lý do: </strong>
+                              <strong>Reason: </strong>
                               {entry.reason}
                             </p>
                             {entry.nextStep && (
                               <p className="whitespace-pre-wrap break-words">
-                                <strong>Làm tiếp: </strong>
+                                <strong>Next step: </strong>
                                 {entry.nextStep}
                               </p>
                             )}
@@ -448,9 +443,7 @@ export default function ReviewPage() {
           </div>
         )}
         <p className="mt-4 text-xs leading-5 text-muted-foreground">
-          Giải trình không tự đánh dấu công việc hoàn thành. Bạn có thể chọn
-          khôi phục chuỗi sau khi ghi lý do. Các mục đã ghi nhận được giữ khi
-          bạn chuyển ngày hay xóa việc gốc.
+          Reviews leave task completion unchanged. After recording a reason, you can restore a streak. Reviews stay in your history even if you reschedule or delete the original task.
         </p>
         <Dialog
           open={!!deleting}
@@ -460,11 +453,9 @@ export default function ReviewPage() {
         >
           <DialogContent className="sm:rounded-2xl">
             <DialogHeader>
-              <DialogTitle>Xóa mục giải trình “{deleting?.title}”?</DialogTitle>
+              <DialogTitle>Delete review for “{deleting?.title}”?</DialogTitle>
               <DialogDescription>
-                Mục này chuyển sang Đã xóa và không tự xuất hiện lại. Công việc,
-                kết quả hoàn thành và ngày khôi phục chuỗi vẫn được giữ. Bạn có
-                thể khôi phục mục bất cứ lúc nào.
+                This entry will stay in Deleted until you restore it. Tasks, completion records and restored streak days are kept.
               </DialogDescription>
             </DialogHeader>
             <div className="flex justify-end gap-2">
@@ -473,7 +464,7 @@ export default function ReviewPage() {
                 disabled={isSaving}
                 onClick={() => setDeleting(null)}
               >
-                Hủy
+                Cancel
               </Button>
               <Button
                 variant="destructive"
@@ -487,15 +478,15 @@ export default function ReviewPage() {
                     .then(() => {
                       setDeleting(null);
                       toast({
-                        title: "Đã xóa mục giải trình",
+                        title: "Review deleted",
                         action: (
                           <ToastAction
-                            altText="Hoàn tác xóa giải trình"
+                            altText="Undo review deletion"
                             onClick={() => {
                               void restoreEntry(item).catch(() => {});
                             }}
                           >
-                            Hoàn tác
+                            Undo
                           </ToastAction>
                         ),
                       });
@@ -503,7 +494,7 @@ export default function ReviewPage() {
                     .catch(() => {});
                 }}
               >
-                Xóa mục
+                Delete entry
               </Button>
             </div>
           </DialogContent>
@@ -518,13 +509,13 @@ export default function ReviewPage() {
             <DialogHeader>
               <DialogTitle>
                 {editing.length > 1
-                  ? `Giải trình ${editing.length} mục`
-                  : "Giải trình công việc"}
+                  ? `Review ${editing.length} items`
+                  : "Review task"}
               </DialogTitle>
               <DialogDescription>
                 {editing.length === 1
                   ? editing[0]?.title
-                  : `Áp dụng cùng lý do cho các mục đã chọn ngày ${editing[0] ? pretty(editing[0].date) : ""}.`}
+                  : `Use the same reason for the selected items on ${editing[0] ? pretty(editing[0].date) : ""}.`}
               </DialogDescription>
             </DialogHeader>
             <form
@@ -545,14 +536,14 @@ export default function ReviewPage() {
                   );
                   setEditing([]);
                   toast({
-                    title: "Đã lưu giải trình",
-                    description: "Lý do đã được ghi vào lịch sử của ngày này.",
+                    title: "Review saved",
+                    description: "Reason saved in this day’s history.",
                   });
                 } catch {}
               }}
             >
               <label className="block text-sm font-medium">
-                Vì sao chưa làm được?{" "}
+                What got in the way?{" "}
                 <span className="text-destructive">*</span>
                 <textarea
                   autoFocus
@@ -562,19 +553,19 @@ export default function ReviewPage() {
                   onChange={(e) => setReason(e.target.value)}
                   disabled={isSaving}
                   rows={4}
-                  placeholder="vd: Bị ốm, ước lượng chưa sát, có việc gia đình…"
+                  placeholder="e.g. Illness, an underestimated task or a family commitment"
                   className="mt-2 w-full resize-y rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-primary"
                 />
               </label>
               <label className="block text-sm font-medium">
-                Bạn muốn làm tiếp thế nào?
+                What’s your next step?
                 <textarea
                   maxLength={1000}
                   value={nextStep}
                   onChange={(e) => setNextStep(e.target.value)}
                   disabled={isSaving}
                   rows={3}
-                  placeholder="vd: Chia nhỏ việc và lên kế hoạch lại cho ngày mai"
+                  placeholder="e.g. Split the task into smaller steps and reschedule it for tomorrow"
                   className="mt-2 w-full resize-y rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-primary"
                 />
               </label>
@@ -588,10 +579,9 @@ export default function ReviewPage() {
                     className="mt-1 h-4 w-4 shrink-0 accent-primary"
                   />
                   <span>
-                    <strong>Khôi phục chuỗi cho ngày này</strong>
+                    <strong>Restore streak for this day</strong>
                     <span className="mt-1 block text-xs text-muted-foreground">
-                      Cần ghi lý do. Ngày khôi phục có dấu riêng; công việc
-                      không tự hoàn thành. Bỏ chọn khi sửa để gỡ ngày khôi phục.
+                      Enter a reason to restore the streak. Restored days have a separate marker. Tasks stay incomplete. Clear this option when editing to undo the restoration.
                     </span>
                   </span>
                 </label>
@@ -603,11 +593,11 @@ export default function ReviewPage() {
                   disabled={isSaving}
                   onClick={() => setEditing([])}
                 >
-                  Để sau
+                  Later
                 </Button>
                 <Button type="submit" disabled={!reason.trim() || isSaving}>
                   <CheckCircle2 className="h-4 w-4" />
-                  {isSaving ? "Đang lưu…" : "Lưu giải trình"}
+                  {isSaving ? "Saving…" : "Save review"}
                 </Button>
               </div>
             </form>

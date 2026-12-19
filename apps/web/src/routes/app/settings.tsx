@@ -54,16 +54,16 @@ type SettingsTab =
   | "mcp";
 
 const TABS: { id: SettingsTab; label: string; icon: React.ElementType }[] = [
-  { id: "profile", label: "Hồ sơ", icon: User },
-  { id: "security", label: "Bảo mật", icon: Lock },
-  { id: "appearance", label: "Giao diện", icon: Palette },
-  { id: "tasks", label: "Công việc", icon: ListTodo },
-  { id: "routines", label: "Thói quen", icon: Repeat },
-  { id: "calendars", label: "Lịch", icon: CalendarDays },
-  { id: "integrations", label: "Tích hợp", icon: Plug },
-  { id: "notifications", label: "Thông báo", icon: Bell },
-  { id: "desktop", label: "Ứng dụng máy tính", icon: Monitor },
-  { id: "api", label: "Khóa API", icon: Key },
+  { id: "profile", label: "Profile", icon: User },
+  { id: "security", label: "Security", icon: Lock },
+  { id: "appearance", label: "Appearance", icon: Palette },
+  { id: "tasks", label: "Tasks", icon: ListTodo },
+  { id: "routines", label: "Routines", icon: Repeat },
+  { id: "calendars", label: "Calendar", icon: CalendarDays },
+  { id: "integrations", label: "Integrations", icon: Plug },
+  { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "desktop", label: "Desktop app", icon: Monitor },
+  { id: "api", label: "API keys", icon: Key },
   { id: "mcp", label: "MCP", icon: Terminal },
 ];
 

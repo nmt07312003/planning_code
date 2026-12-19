@@ -50,7 +50,7 @@ export function ReviewDayLink({
       className="mt-2 flex items-center gap-1.5 rounded-lg bg-pastel-peach/40 px-2 py-2 text-xs font-medium text-pastel-peach-fg hover:bg-pastel-peach"
     >
       <ClipboardPenLine className="h-3.5 w-3.5 shrink-0" />
-      {pending ? `${pending} việc cần giải trình` : "Đã giải trình ngày này"}
+      {pending ? `${pending} ${pending === 1 ? "item" : "items"} to review` : "Day reviewed"}
     </Link>
   );
 }
@@ -65,7 +65,7 @@ export function RoadmapReviewBadge({ idea }: { idea: Idea }) {
   );
   return (
     <div className="mt-1 text-[11px] text-muted-foreground">
-      Dự kiến {date.split("-").reverse().join("/")}
+      Planned {date.split("-").reverse().join("/")}
       {missed && (
         <Link
           to="/app/review"
@@ -74,7 +74,7 @@ export function RoadmapReviewBadge({ idea }: { idea: Idea }) {
           onPointerDown={(e) => e.stopPropagation()}
           className="ml-2 font-medium text-primary hover:underline"
         >
-          {explained ? "Đã giải trình" : "Cần giải trình"}
+          {explained ? "Reviewed" : "Needs review"}
         </Link>
       )}
     </div>

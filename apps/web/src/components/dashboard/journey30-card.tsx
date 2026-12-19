@@ -74,7 +74,7 @@ export function Journey30Card() {
       const next = transform(getJourneys30(preferences));
       if (next.length > 30)
         throw new Error(
-          "Tối đa 30 hành trình. Bạn hãy xóa bớt trước khi tạo thêm nhé."
+          "You can have up to 30 journeys. Delete one before adding another."
         );
       const { journey30: _legacy, ...otherPreferences } = preferences;
       await updateUser({
@@ -98,17 +98,17 @@ export function Journey30Card() {
         })
       )
         throw new Error(
-          "Máy chủ chưa lưu đủ hành trình. Hãy cập nhật cả API rồi thử lại."
+          "The server didn’t save all your journeys. Update the API and try again."
         );
       return true;
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Chưa lưu được hành trình",
+        title: "Unable to save journey",
         description:
           error instanceof Error
             ? error.message
-            : "Bạn thử lại nhé. Dấu check cũ vẫn được giữ.",
+            : "Please try again. Your previous check-ins are safe.",
       });
       return false;
     } finally {
@@ -131,7 +131,7 @@ export function Journey30Card() {
   const start = async () => {
     const item: Journey30Entry = {
       id: crypto.randomUUID(),
-      title: title.trim() || "Hành trình của mình",
+      title: title.trim() || "My journey",
       startDate: createDate,
       checkedDates: [],
     };
@@ -139,9 +139,9 @@ export function Journey30Card() {
       setSelectedId(item.id);
       setCreating(false);
       toast({
-        title: "Đã tạo hành trình",
+        title: "Journey created",
         description:
-          "Hành trình đã hiện bên dưới. Bạn có thể check ngày đầu khi sẵn sàng.",
+          "Your journey is below. Check in for day one when you’re ready.",
       });
     }
   };
@@ -149,24 +149,23 @@ export function Journey30Card() {
   return (
     <section
       className="mt-6 min-w-0 rounded-2xl border border-border/60 bg-card bg-gradient-to-br from-pastel-violet/30 to-transparent p-5"
-      aria-label="Hành trình mỗi ngày"
+      aria-label="Daily journeys"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <CalendarCheck className="h-5 w-5 text-primary" />
-            Hành trình mỗi ngày
+            Daily journeys
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Một chút đều đặn mỗi ngày. Bạn tự check, độc lập với công việc và
-            Giữ chuỗi.
+            Check in manually each day. Journeys are tracked separately from tasks and streaks.
           </p>
         </div>
         <Sticker name="cap" size={42} tilt={8} />
       </div>
       <div
         className="mt-4 flex flex-wrap items-center gap-2"
-        aria-label="Chọn hành trình"
+        aria-label="Select journey"
       >
         {journeys.map((item) => (
           <button
@@ -196,12 +195,12 @@ export function Journey30Card() {
           }}
         >
           <Plus className="mr-1.5 h-4 w-4" />
-          Thêm hành trình
+          Add journey
         </Button>
       </div>
       {journeys.length >= 30 && (
         <p className="mt-2 text-xs text-muted-foreground">
-          Đã đủ 30 hành trình. Xóa bớt để thêm hành trình mới.
+          You’ve reached the limit of 30 journeys. Delete one to add another.
         </p>
       )}
       {journey ? (
@@ -218,7 +217,7 @@ export function Journey30Card() {
                 setEditDate(journey.startDate);
               }}
             >
-              Sửa hành trình
+              Edit journey
             </Button>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -227,18 +226,18 @@ export function Journey30Card() {
           </p>
           <div className="mt-3 flex flex-wrap items-baseline gap-2">
             <strong className="text-2xl text-primary">
-              {count}/{duration} ngày
+              {count}/{duration} days
             </strong>
             <span className="text-xs text-muted-foreground">
               {count === duration
-                ? "Đã đạt đủ mục tiêu. Gia hạn để tiếp tục hành trình nhé!"
+                ? "Goal reached! Extend this journey to keep going."
                 : "Mỗi dấu check là một lần bạn dành thời gian cho mình."}
             </span>
           </div>
           <div
             className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
             role="progressbar"
-            aria-label="Tiến độ hành trình"
+            aria-label="Journey progress"
             aria-valuemin={0}
             aria-valuemax={duration}
             aria-valuenow={count}
@@ -259,27 +258,27 @@ export function Journey30Card() {
               }}
             >
               <Plus className="mr-1.5 h-3.5 w-3.5" />
-              Gia hạn hành trình
+              Extend journey
             </Button>
             {pages > 1 && (
               <div className="flex items-center gap-2 text-xs">
                 <Button
                   size="sm"
                   variant="ghost"
-                  aria-label="30 ngày trước"
+                  aria-label="Previous 30 days"
                   disabled={visiblePage === 0}
                   onClick={() => setPage(visiblePage - 1)}
                 >
                   ‹
                 </Button>
                 <span>
-                  Ngày {visiblePage * 30 + 1}–
+                  Day {visiblePage * 30 + 1}–
                   {Math.min(duration, (visiblePage + 1) * 30)} / {duration}
                 </span>
                 <Button
                   size="sm"
                   variant="ghost"
-                  aria-label="30 ngày tiếp"
+                  aria-label="Next 30 days"
                   disabled={visiblePage >= pages - 1}
                   onClick={() => setPage(visiblePage + 1)}
                 >
@@ -295,8 +294,8 @@ export function Journey30Card() {
                 type="button"
                 disabled={day.future || saving}
                 aria-pressed={day.checked}
-                aria-label={`Ngày ${day.number}, ${prettyDate(day.date)}${day.today ? ", hôm nay" : ""}${day.checked ? ", đã check" : ""}`}
-                title={`${prettyDate(day.date)} · ${day.future ? "Chưa đến ngày" : day.checked ? "Bấm để bỏ check" : "Bấm để check"}`}
+                aria-label={`Day ${day.number}, ${prettyDate(day.date)}${day.today ? ", today" : ""}${day.checked ? ", checked in" : ""}`}
+                title={`${prettyDate(day.date)} · ${day.future ? "Upcoming" : day.checked ? "Undo check-in" : "Check in"}`}
                 onClick={() =>
                   void changeJourney((current) => ({
                     ...current,
@@ -325,19 +324,19 @@ export function Journey30Card() {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground" aria-live="polite">
               {saving
-                ? "Đang lưu…"
-                : "Viền sáng là hôm nay. Có thể check bù ngày đã qua hoặc bấm lại để bỏ check; ngày tương lai chưa mở."}
+                ? "Saving…"
+                : "Today is outlined. You can check in for a past day or select it again to undo. Future days are locked."}
             </p>
             <Button
               variant="ghost"
               size="sm"
               disabled={saving}
-              aria-label={`Xóa hành trình ${journey.title}`}
+              aria-label={`Delete journey ${journey.title}`}
               className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={async () => {
                 if (
                   window.confirm(
-                    `Xóa “${journey.title}” và dấu check của hành trình này? Các hành trình khác vẫn được giữ.`
+                    `Delete “${journey.title}” and its check-ins? Your other journeys will be kept.`
                   )
                 ) {
                   if (
@@ -350,7 +349,7 @@ export function Journey30Card() {
               }}
             >
               <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-              Xóa hành trình
+              Delete journey
             </Button>
             <Button
               variant="ghost"
@@ -359,7 +358,7 @@ export function Journey30Card() {
               onClick={() => {
                 if (
                   window.confirm(
-                    "Bắt đầu lại từ hôm nay? Tất cả dấu check của hành trình hiện tại sẽ được làm mới."
+                    "Restart today? This will clear all check-ins for the current journey."
                   )
                 ) {
                   void changeJourney((current) => ({
@@ -371,14 +370,13 @@ export function Journey30Card() {
               }}
             >
               <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              Bắt đầu lại
+              Restart
             </Button>
           </div>
         </>
       ) : (
         <div className="mt-5 rounded-xl border border-dashed border-primary/25 p-5 text-center text-sm text-muted-foreground">
-          Chưa có hành trình. Bấm “Thêm hành trình” để đặt tên và bắt đầu ngay
-          tại đây.
+          Select “Add journey” to name and start your first journey.
         </div>
       )}
       <Dialog
@@ -389,10 +387,9 @@ export function Journey30Card() {
       >
         <DialogContent className="sm:max-w-md sm:rounded-2xl">
           <DialogHeader>
-            <DialogTitle>Gia hạn “{journey?.title}”</DialogTitle>
+            <DialogTitle>Extend “{journey?.title}”</DialogTitle>
             <DialogDescription>
-              Ngày bắt đầu và toàn bộ dấu check cũ được giữ nguyên. Các ngày mới
-              nối sau ngày kết thúc hiện tại.
+              New days are added after the current end date. Your start date and check-ins stay the same.
             </DialogDescription>
           </DialogHeader>
           <form
@@ -409,17 +406,17 @@ export function Journey30Card() {
                 setExtending(false);
                 setPage(Math.floor(oldDuration / 30));
                 toast({
-                  title: "Đã gia hạn hành trình",
-                  description: "Dấu check và lịch sử cũ vẫn được giữ.",
+                  title: "Journey extended",
+                  description: "All previous check-ins and history have been kept.",
                 });
               }
             }}
           >
             <label className="block text-sm">
-              Số ngày thêm
+              Days to add
               <Input
                 type="number"
-                aria-label="Số ngày gia hạn hành trình"
+                aria-label="Number of days to add"
                 min={1}
                 max={Math.min(365, 3650 - duration)}
                 step={1}
@@ -440,13 +437,13 @@ export function Journey30Card() {
                   disabled={saving || duration + amount > 3650}
                   onClick={() => setExtraDays(amount)}
                 >
-                  +{amount} ngày
+                  +{amount} days
                 </Button>
               ))}
             </div>
             {Number.isInteger(extraDays) && extraDays > 0 && journey && (
               <p className="text-xs text-muted-foreground">
-                Tổng {duration + extraDays} ngày · Kết thúc{" "}
+                Total {duration + extraDays} days · Ends{" "}
                 {prettyDate(
                   shiftDay(journey.startDate, duration + extraDays - 1)
                 )}
@@ -459,7 +456,7 @@ export function Journey30Card() {
                 disabled={saving}
                 onClick={() => setExtending(false)}
               >
-                Hủy
+                Cancel
               </Button>
               <Button
                 type="submit"
@@ -471,7 +468,7 @@ export function Journey30Card() {
                   duration + extraDays > 3650
                 }
               >
-                Gia hạn
+                Extend
               </Button>
             </div>
           </form>
@@ -485,10 +482,9 @@ export function Journey30Card() {
       >
         <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Thêm hành trình 30 ngày</DialogTitle>
+            <DialogTitle>Add a 30-day journey</DialogTitle>
             <DialogDescription>
-              Tạo xong, hành trình sẽ xuất hiện ngay trong mục này. Bạn tự check
-              từng ngày.
+              Your new journey will appear here. Check in manually each day.
             </DialogDescription>
           </DialogHeader>
           <form
@@ -499,20 +495,20 @@ export function Journey30Card() {
             }}
           >
             <label className="block text-sm font-medium">
-              Tên hành trình
+              Journey name
               <Input
                 autoFocus
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={100}
                 required
-                placeholder="vd: 30 ngày đọc sách"
+                placeholder="e.g. 30 days of reading"
                 className="mt-2"
                 disabled={saving}
               />
             </label>
             <label className="block text-sm font-medium">
-              Ngày bắt đầu
+              Start date
               <Input
                 type="date"
                 value={createDate}
@@ -529,13 +525,13 @@ export function Journey30Card() {
                 onClick={() => setCreating(false)}
                 disabled={saving}
               >
-                Hủy
+                Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving || !title.trim() || !createDate}
               >
-                {saving ? "Đang lưu…" : "Tạo & bắt đầu"}
+                {saving ? "Saving…" : "Create and start"}
               </Button>
             </div>
           </form>
@@ -549,10 +545,9 @@ export function Journey30Card() {
       >
         <DialogContent className="sm:max-w-md sm:rounded-2xl">
           <DialogHeader>
-            <DialogTitle>Sửa hành trình</DialogTitle>
+            <DialogTitle>Edit journey</DialogTitle>
             <DialogDescription>
-              Đổi tên hoặc ngày bắt đầu. Dấu check còn nằm trong thời hạn sẽ
-              được giữ.
+              Change the name or start date. Check-ins within the new date range will be kept.
             </DialogDescription>
           </DialogHeader>
           <form
@@ -566,7 +561,7 @@ export function Journey30Card() {
               if (
                 removed &&
                 !window.confirm(
-                  `Đổi ngày bắt đầu sẽ bỏ ${removed} dấu check nằm ngoài khoảng ${journeyDuration(editing)} ngày mới. Tiếp tục?`
+                  `Changing the start date will remove ${removed} check-ins outside the new ${journeyDuration(editing)} day period. Continue?`
                 )
               )
                 return;
@@ -581,7 +576,7 @@ export function Journey30Card() {
             }}
           >
             <label className="block text-sm font-medium">
-              Tên hành trình
+              Journey name
               <Input
                 value={editTitle}
                 maxLength={100}
@@ -592,7 +587,7 @@ export function Journey30Card() {
               />
             </label>
             <label className="block text-sm font-medium">
-              Ngày bắt đầu
+              Start date
               <Input
                 type="date"
                 value={editDate}
@@ -609,13 +604,13 @@ export function Journey30Card() {
                 disabled={saving}
                 onClick={() => setEditing(null)}
               >
-                Hủy
+                Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving || !editTitle.trim() || !editDate}
               >
-                Lưu thay đổi
+                Save changes
               </Button>
             </div>
           </form>

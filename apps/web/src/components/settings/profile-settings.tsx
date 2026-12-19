@@ -72,7 +72,7 @@ export function ProfileSettings() {
     if (!validation.valid) {
       toast({
         variant: "destructive",
-        title: "Tệp không hợp lệ",
+        title: "Invalid file",
         description: validation.error,
       });
       // Reset the input
@@ -104,15 +104,15 @@ export function ProfileSettings() {
         timezoneManuallySet: dirtyFields.timezone === true,
       });
       toast({
-        title: "Đã cập nhật hồ sơ",
-        description: "Đã cập nhật hồ sơ của bạn.",
+        title: "Profile updated",
+        description: "Your profile has been updated.",
       });
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Cập nhật thất bại",
+        title: "Update failed",
         description:
-          error instanceof Error ? error.message : "Không cập nhật được hồ sơ",
+          error instanceof Error ? error.message : "Unable to update profile",
       });
     } finally {
       setIsLoading(false);
@@ -122,9 +122,9 @@ export function ProfileSettings() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Hồ sơ</CardTitle>
+        <CardTitle>Profile</CardTitle>
         <CardDescription>
-          Cập nhật thông tin cá nhân và tùy chọn
+          Update your details and preferences
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -138,7 +138,7 @@ export function ProfileSettings() {
               accept="image/*"
               onChange={handleFileChange}
               className="hidden"
-              aria-label="Tải ảnh đại diện"
+              aria-label="Upload profile photo"
             />
             
             {/* Clickable avatar with hover overlay */}
@@ -147,7 +147,7 @@ export function ProfileSettings() {
               onClick={handleAvatarClick}
               disabled={isUploadingAvatar}
               className="group relative rounded-full focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              aria-label="Đổi ảnh đại diện"
+              aria-label="Change profile photo"
             >
               <Avatar className="h-20 w-20">
                 <AvatarImage src={getAvatarUrl(user?.avatarUrl)} />
@@ -183,14 +183,14 @@ export function ProfileSettings() {
                 {isUploadingAvatar ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Đang tải lên...
+                    Uploading…
                   </>
                 ) : (
-                  "Đổi ảnh đại diện"
+                  "Change profile photo"
                 )}
               </Button>
               <p className="mt-1 text-xs text-muted-foreground">
-                JPG, PNG hoặc GIF. Tối đa 2MB.
+                JPG, PNG or GIF up to 2 MB.
               </p>
             </div>
           </div>
@@ -200,10 +200,10 @@ export function ProfileSettings() {
           {/* Form Fields */}
           <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="name">Tên hiển thị</Label>
+              <Label htmlFor="name">Display name</Label>
               <Input
                 id="name"
-                {...register("name", { required: "Cần nhập tên" })}
+                {...register("name", { required: "Name required" })}
                 disabled={isLoading}
               />
               {errors.name && (
@@ -221,12 +221,12 @@ export function ProfileSettings() {
                 className="bg-muted"
               />
               <p className="text-xs text-muted-foreground">
-                Không thể đổi email
+                Email address cannot be changed
               </p>
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="timezone">Múi giờ</Label>
+              <Label htmlFor="timezone">Time zone</Label>
               <Controller
                 name="timezone"
                 control={control}
@@ -245,7 +245,7 @@ export function ProfileSettings() {
           <div className="flex justify-end">
             <Button type="submit" disabled={isLoading || !isDirty}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Lưu thay đổi
+              Save changes
             </Button>
           </div>
         </form>

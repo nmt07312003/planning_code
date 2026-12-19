@@ -65,18 +65,18 @@ export function TaskReminderDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Nhắc việc</DialogTitle>
+          <DialogTitle>Task reminders</DialogTitle>
           <DialogDescription>
-            Chọn thời điểm nhắc bạn về công việc sắp tới.
+            Choose when to receive reminders about upcoming tasks.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label htmlFor="task-reminders-enabled">Bật nhắc việc</Label>
+              <Label htmlFor="task-reminders-enabled">Enable task reminders</Label>
               <p className="text-sm text-muted-foreground">
-                Nhận thông báo trước giờ làm việc đã xếp
+                Get a reminder before a scheduled task starts
               </p>
             </div>
             <Switch
@@ -89,14 +89,14 @@ export function TaskReminderDialog({
 
           {enabled && (
             <div className="space-y-2">
-              <Label htmlFor="reminder-timing">Thời điểm nhắc</Label>
+              <Label htmlFor="reminder-timing">Reminder time</Label>
               <Select
                 value={timing.toString()}
                 onValueChange={(value) => setTiming(parseInt(value, 10))}
                 disabled={isLoading || isSaving}
               >
                 <SelectTrigger id="reminder-timing">
-                  <SelectValue placeholder="Chọn thời điểm" />
+                  <SelectValue placeholder="Choose a time" />
                 </SelectTrigger>
                 <SelectContent>
                   {REMINDER_TIMING_OPTIONS.map((option) => (
@@ -107,7 +107,7 @@ export function TaskReminderDialog({
                 </SelectContent>
               </Select>
               <p className="text-sm text-muted-foreground">
-                Nhắc trước giờ làm việc bao lâu
+                How far in advance should we remind you?
               </p>
             </div>
           )}
@@ -119,11 +119,11 @@ export function TaskReminderDialog({
             onClick={() => onOpenChange(false)}
             disabled={isSaving}
           >
-            Hủy
+            Cancel
           </Button>
           <Button onClick={handleSave} disabled={isSaving || !hasChanges}>
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Lưu thay đổi
+            Save changes
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -101,7 +101,7 @@ function BoardRow({
                 onClick={(e) => e.stopPropagation()}
                 onPointerDown={(e) => e.stopPropagation()}
                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-background hover:text-foreground group-hover:opacity-100 data-[state=open]:opacity-100"
-                aria-label="Thao tác bảng"
+                aria-label="Board actions"
               >
                 <MoreHorizontal className="h-3.5 w-3.5" />
               </button>
@@ -113,14 +113,14 @@ function BoardRow({
             >
               <DropdownMenuItem onClick={() => onEdit(board)}>
                 <Pencil className="mr-2 h-4 w-4" />
-                Sửa
+                Edit
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="text-destructive focus:text-destructive focus:bg-destructive/10"
                 onClick={() => onDelete(board)}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                Xóa
+                Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -186,7 +186,7 @@ export function BoardRailContent({
   };
 
   const handleDelete = (board: IdeaBoard) => {
-    if (window.confirm(`Xóa “${board.name}” và mọi ý tưởng trong đó?`)) {
+    if (window.confirm(`Delete “${board.name}” and all its ideas?`)) {
       deleteBoard.mutate(board.id);
     }
   };
@@ -211,12 +211,12 @@ export function BoardRailContent({
             onBlur={() => {
               if (!query) onCloseSearch?.();
             }}
-            placeholder="Tìm bảng…"
+            placeholder="Search boards…"
             className="min-w-0 flex-1 bg-transparent text-[13px] outline-hidden placeholder:text-muted-foreground"
           />
           <button
             onClick={onCloseSearch}
-            aria-label="Xóa tìm kiếm bảng"
+            aria-label="Clear board search"
             className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" />
@@ -258,7 +258,7 @@ export function BoardRailContent({
 
         {visibleBoards.length === 0 && (
           <p className="px-2 py-3 text-[13px] text-muted-foreground">
-            Không có bảng nào khớp “{query.trim()}”.
+            No boards match “{query.trim()}”.
           </p>
         )}
       </div>
@@ -271,7 +271,7 @@ export function BoardRailContent({
             className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <Plus className="h-[15px] w-[15px]" />
-            Bảng mới
+            New board
           </button>
         </div>
       )}

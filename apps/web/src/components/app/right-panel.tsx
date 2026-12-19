@@ -114,12 +114,12 @@ export function RightPanel({
 
         {/* Rail */}
         <nav
-          aria-label="Bảng bên phải"
+          aria-label="Right panel"
           className="flex h-full w-12 flex-col items-center gap-1 border-l border-border/40 py-2"
         >
           <RailButton
             label={
-              state.open ? "Thu gọn bảng bên phải" : "Mở rộng bảng bên phải"
+              state.open ? "Collapse right panel" : "Expand right panel"
             }
             shortcut=">"
             onClick={toggle}
@@ -132,7 +132,7 @@ export function RightPanel({
           </RailButton>
           {calendar !== undefined && (
             <RailButton
-              label="Lịch"
+              label="Calendar"
               active={state.open && state.tab === "calendar"}
               onClick={() => selectTab("calendar")}
             >
@@ -140,7 +140,7 @@ export function RightPanel({
             </RailButton>
           )}
           <RailButton
-            label="Chưa lên lịch"
+            label="Unscheduled"
             active={state.open && state.tab === "backlog"}
             onClick={() => selectTab("backlog")}
             badge={backlogCount}
@@ -148,7 +148,7 @@ export function RightPanel({
             <Inbox className="h-4 w-4" />
           </RailButton>
           <RailButton
-            label="Lộ trình"
+            label="Roadmap"
             active={state.open && state.tab === "ideas"}
             onClick={() => selectTab("ideas")}
           >
@@ -160,13 +160,13 @@ export function RightPanel({
               <Link
                 to="/app/settings"
                 search={{ tab: "calendars" } as never}
-                aria-label="Kết nối lịch"
+                aria-label="Connect calendar"
                 className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <Plus className="h-4 w-4" />
               </Link>
             </TooltipTrigger>
-            <TooltipContent side="left">Kết nối lịch</TooltipContent>
+            <TooltipContent side="left">Connect calendar</TooltipContent>
           </Tooltip>
         </nav>
       </div>

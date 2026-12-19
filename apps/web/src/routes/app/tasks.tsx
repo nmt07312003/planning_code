@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Search, Plus, AlertCircle } from "lucide-react";
 import { format, isToday, isTomorrow, parseISO } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import type { Task } from "@open-sunsama/types";
 import { useInfiniteSearchTasks } from "@/hooks/useInfiniteSearchTasks";
 import { useCompleteTask, useReorderTasks } from "@/hooks/useTasks";
@@ -90,7 +90,7 @@ function groupTasksByDate(tasks: Task[]): TaskGroups {
 
 function formatFutureDate(dateStr: string): string {
   const date = parseISO(dateStr);
-  return format(date, "EEE, d/M", { locale: vi });
+  return format(date, "EEE, d/M", { locale: enGB });
 }
 
 export default function TasksListPage() {
@@ -353,8 +353,8 @@ function TasksListPageDesktop() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm trong mọi công việc…"
-              aria-label="Tìm trong mọi công việc"
+              placeholder="Search all tasks…"
+              aria-label="Search all tasks"
               maxLength={200}
               className="w-full h-7 pl-8 pr-3 rounded-md bg-surface text-xs outline-hidden focus:ring-1 focus:ring-primary"
             />
@@ -388,7 +388,7 @@ function TasksListPageDesktop() {
           {/* New Task */}
           <Button onClick={() => setIsAddModalOpen(true)} size="sm" variant="ghost" className="h-7 gap-1 text-xs px-2.5">
             <Plus className="h-3.5 w-3.5" />
-            Mới
+            New
           </Button>
         </div>
 
@@ -397,15 +397,15 @@ function TasksListPageDesktop() {
           {isError ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <AlertCircle className="h-8 w-8 text-destructive/70 mb-3" />
-              <p className="text-sm font-medium text-destructive">Không tải được công việc</p>
+              <p className="text-sm font-medium text-destructive">Unable to load tasks</p>
               <p className="text-xs text-muted-foreground mt-1">
-                {error instanceof Error ? error.message : "Vui lòng thử lại"}
+                {error instanceof Error ? error.message : "Please try again"}
               </p>
               <button
                 onClick={() => refetch()}
                 className="text-xs text-muted-foreground hover:text-foreground mt-4 underline"
               >
-                Thử lại
+                Try again
               </button>
             </div>
           ) : isLoading ? (
@@ -426,12 +426,12 @@ function TasksListPageDesktop() {
           ) : totalTasks === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Search className="h-8 w-8 text-muted-foreground/50 mb-3" />
-              <p className="text-sm text-muted-foreground">Không tìm thấy công việc</p>
+              <p className="text-sm text-muted-foreground">Task not found</p>
             </div>
           ) : (
             <div className="max-w-4xl mx-auto">
               {[...new Set(groupedTasks.overdue.map((t) => t.scheduledDate!))].sort().map((date) => (
-                <TaskGroup key={date} label={`${formatFutureDate(date)}${statusFilter === "active" ? " · Quá hạn" : ""}`}
+                <TaskGroup key={date} label={`${formatFutureDate(date)}${statusFilter === "active" ? " · Overdue" : ""}`}
                   tasks={groupedTasks.overdue.filter((t) => t.scheduledDate === date)}
                   isOverdue={statusFilter === "active"} dateKey={date}
                   onSelectTask={setSelectedTask} onCompleteTask={handleComplete} />
@@ -440,7 +440,7 @@ function TasksListPageDesktop() {
               {/* Today */}
               {groupedTasks.today.length > 0 && (
                 <TaskGroup
-                  label="Hôm nay"
+                  label="Today"
                   tasks={groupedTasks.today}
                   dateKey={todayStr}
                   onSelectTask={setSelectedTask}
@@ -451,7 +451,7 @@ function TasksListPageDesktop() {
               {/* Tomorrow */}
               {groupedTasks.tomorrow.length > 0 && (
                 <TaskGroup
-                  label="Ngày mai"
+                  label="Tomorrow"
                   tasks={groupedTasks.tomorrow}
                   dateKey={tomorrowStr}
                   onSelectTask={setSelectedTask}
@@ -474,7 +474,7 @@ function TasksListPageDesktop() {
               {/* No Date (Backlog) */}
               {groupedTasks.noDate.length > 0 && (
                 <TaskGroup
-                  label="Chưa lên lịch"
+                  label="Unscheduled"
                   tasks={groupedTasks.noDate}
                   dateKey="backlog"
                   defaultExpanded={groupedTasks.noDate.length <= 10}
@@ -487,7 +487,7 @@ function TasksListPageDesktop() {
           {hasNextPage && (
             <div className="flex justify-center py-5">
               <Button variant="ghost" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
-                {isFetchingNextPage ? "Đang tải…" : "Tải thêm công việc"}
+                {isFetchingNextPage ? "Loading…" : "Load more tasks"}
               </Button>
             </div>
           )}

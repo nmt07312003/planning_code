@@ -156,54 +156,54 @@ export function MobileMoreMenu({ onLogout }: MobileMoreMenuProps) {
   const menuSections: MenuSection[] = React.useMemo(
     () => [
       {
-        title: "Công việc",
+        title: "Tasks",
         items: [
           {
             id: "search",
             icon: Search,
-            label: "Tìm công việc, ý tưởng, sự kiện",
+            label: "Find tasks, ideas and events",
             onClick: openSearch,
           },
           {
             id: "focus",
             icon: Timer,
-            label: "Tập trung theo ngày",
+            label: "Daily focus",
             href: "/app/focus",
           },
           {
             id: "analytics",
             icon: BarChart3,
-            label: "Thống kê & hành trình",
+            label: "Statistics & journeys",
             href: "/app/analytics",
           },
           {
             id: "activities",
             icon: Library,
-            label: "Thư viện hoạt động",
+            label: "Task library",
             href: "/app/activities",
           },
           {
             id: "review",
             icon: ClipboardPenLine,
-            label: "Nhìn lại & giải trình",
+            label: "Daily review",
             href: "/app/review",
           },
           {
             id: "streaks",
             icon: Flame,
-            label: "Giữ chuỗi",
+            label: "Streaks",
             href: "/app/streaks",
           },
           {
             id: "nbteaa",
             icon: Sprout,
-            label: "Dành cho nbteaa",
+            label: "For nbteaa",
             href: "/app/nbteaa",
           },
           {
             id: "backlog",
             icon: Inbox,
-            label: "Chưa lên lịch",
+            label: "Unscheduled",
             href: "/app/tasks?backlog=1",
           },
           ...(showInstall
@@ -211,7 +211,7 @@ export function MobileMoreMenu({ onLogout }: MobileMoreMenuProps) {
                 {
                   id: "install",
                   icon: Smartphone,
-                  label: "Thêm vào màn hình chính",
+                  label: "Add to Home Screen",
                   onClick: () => setInstallOpen(true),
                 },
               ]
@@ -219,48 +219,48 @@ export function MobileMoreMenu({ onLogout }: MobileMoreMenuProps) {
         ],
       },
       {
-        title: "Cài đặt",
+        title: "Settings",
         items: [
           {
             id: "profile",
             icon: User,
-            label: "Hồ sơ",
+            label: "Profile",
             href: "/app/settings?tab=profile",
           },
           {
             id: "security",
             icon: Lock,
-            label: "Bảo mật",
+            label: "Security",
             href: "/app/settings?tab=security",
           },
           {
             id: "appearance",
             icon: Palette,
-            label: "Giao diện",
+            label: "Appearance",
             href: "/app/settings?tab=appearance",
           },
           {
             id: "tasks",
             icon: ListTodo,
-            label: "Mặc định công việc",
+            label: "Task defaults",
             href: "/app/settings?tab=tasks",
           },
           {
             id: "routines",
             icon: Repeat,
-            label: "Thói quen",
+            label: "Routines",
             href: "/app/settings?tab=routines",
           },
           {
             id: "calendars",
             icon: CalendarDays,
-            label: "Lịch",
+            label: "Calendar",
             href: "/app/settings?tab=calendars",
           },
           {
             id: "notifications",
             icon: Bell,
-            label: "Thông báo",
+            label: "Notifications",
             href: "/app/settings?tab=notifications",
           },
           {
@@ -268,7 +268,7 @@ export function MobileMoreMenu({ onLogout }: MobileMoreMenuProps) {
             // falls back to the Profile tab.
             id: "api",
             icon: Key,
-            label: "Khóa API",
+            label: "API keys",
             href: "/app/settings?tab=api",
           },
           {
@@ -280,12 +280,12 @@ export function MobileMoreMenu({ onLogout }: MobileMoreMenuProps) {
         ],
       },
       {
-        title: "Tài khoản",
+        title: "Account",
         items: [
           {
             id: "logout",
             icon: LogOut,
-            label: "Đăng xuất",
+            label: "Sign out",
             onClick: handleLogout,
             destructive: true,
           },
@@ -302,7 +302,7 @@ export function MobileMoreMenu({ onLogout }: MobileMoreMenuProps) {
     <div className="flex h-full flex-col overflow-hidden bg-background">
       {/* Header */}
       <div className="shrink-0 px-4 py-4 border-b border-border/40">
-        <h1 className="text-xl font-semibold">Thêm</h1>
+        <h1 className="text-xl font-semibold">More</h1>
       </div>
 
       {/* Scrollable content */}

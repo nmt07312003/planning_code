@@ -18,7 +18,7 @@ async function request(path: string, options: RequestInit = {}) {
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new Error(
-      body.error?.message || "Không truy cập được tệp. Bạn thử lại nhé."
+      body.error?.message || "Unable to access the file. Try again."
     );
   }
   return response;
@@ -27,7 +27,7 @@ async function request(path: string, options: RequestInit = {}) {
 export async function uploadRoadmapFile(file: File): Promise<RoadmapFile> {
   file = await optimizeUploadImage(file);
   if (!file.size || file.size > 10 * 1024 * 1024)
-    throw new Error("Chọn tệp không rỗng, tối đa 10 MB.");
+    throw new Error("Select a non-empty file up to 10 MB.");
   const form = new FormData();
   form.append("file", file);
   return (await (await request("", { method: "POST", body: form })).json())

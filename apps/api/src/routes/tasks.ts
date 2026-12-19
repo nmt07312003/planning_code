@@ -59,7 +59,7 @@ export function assertLibraryActivity(
     preferences as { activityLibrary?: Array<{ id: string }> } | null
   )?.activityLibrary;
   if (!library?.some((activity) => activity.id === activityId)) {
-    throw new ValidationError("Hoạt động không thuộc thư viện của bạn.");
+    throw new ValidationError("This activity is missing from your library.");
   }
 }
 tasksRouter.use("*", auth);

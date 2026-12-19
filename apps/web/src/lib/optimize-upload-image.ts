@@ -6,7 +6,7 @@ export async function optimizeUploadImage(file: File): Promise<File> {
   )
     return file;
   if (file.size > 25 * 1024 * 1024)
-    throw new Error("Chọn ảnh dưới 25 MB để tối ưu trước khi tải lên.");
+    throw new Error("Choose an image under 25 MB to optimise before uploading.");
   const bitmap = await createImageBitmap(file);
   try {
     const ratio = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));

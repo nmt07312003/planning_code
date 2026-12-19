@@ -101,34 +101,34 @@ export function resolveUploadUrl(
  * Standard time presets for task estimation dropdowns (string values)
  */
 export const TIME_PRESETS = [
-  { label: "5 phút", value: "5" },
-  { label: "10 phút", value: "10" },
-  { label: "15 phút", value: "15" },
-  { label: "30 phút", value: "30" },
-  { label: "45 phút", value: "45" },
-  { label: "1 giờ", value: "60" },
-  { label: "1,5 giờ", value: "90" },
-  { label: "2 giờ", value: "120" },
-  { label: "4 giờ", value: "240" },
-  { label: "6 giờ", value: "360" },
-  { label: "8 giờ", value: "480" },
+  { label: "5 min", value: "5" },
+  { label: "10 min", value: "10" },
+  { label: "15 min", value: "15" },
+  { label: "30 min", value: "30" },
+  { label: "45 min", value: "45" },
+  { label: "1 hour", value: "60" },
+  { label: "1.5 hours", value: "90" },
+  { label: "2 hours", value: "120" },
+  { label: "4 hours", value: "240" },
+  { label: "6 hours", value: "360" },
+  { label: "8 hours", value: "480" },
 ] as const;
 
 /**
  * Standard time presets for task estimation (numeric values)
  */
 export const TIME_PRESETS_NUMERIC = [
-  { label: "5 phút", value: 5 },
-  { label: "10 phút", value: 10 },
-  { label: "15 phút", value: 15 },
-  { label: "30 phút", value: 30 },
-  { label: "45 phút", value: 45 },
-  { label: "1 giờ", value: 60 },
-  { label: "1,5 giờ", value: 90 },
-  { label: "2 giờ", value: 120 },
-  { label: "4 giờ", value: 240 },
-  { label: "6 giờ", value: 360 },
-  { label: "8 giờ", value: 480 },
+  { label: "5 min", value: 5 },
+  { label: "10 min", value: 10 },
+  { label: "15 min", value: 15 },
+  { label: "30 min", value: 30 },
+  { label: "45 min", value: 45 },
+  { label: "1 hour", value: 60 },
+  { label: "1.5 hours", value: 90 },
+  { label: "2 hours", value: 120 },
+  { label: "4 hours", value: 240 },
+  { label: "6 hours", value: 360 },
+  { label: "8 hours", value: 480 },
 ] as const;
 
 /**
@@ -141,7 +141,7 @@ export function formatTimeDisplay(mins: string | number | null | undefined): str
   if (num < 60) return `${num} min`;
   const hours = Math.floor(num / 60);
   const remaining = num % 60;
-  if (remaining === 0) return hours === 1 ? "1 giờ" : `${hours} hours`;
+  if (remaining === 0) return hours === 1 ? "1 hour" : `${hours} hours`;
   return `${hours}h ${remaining}m`;
 }
 

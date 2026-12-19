@@ -47,7 +47,7 @@ export function validateRoadmapFile(
   size: number
 ) {
   if (!Number.isInteger(size) || size < 1 || size > MAX_ATTACHMENT_SIZE)
-    throw new ValidationError("Chọn tệp không rỗng, tối đa 10 MB.");
+    throw new ValidationError("Select a non-empty file up to 10 MB.");
   const name = filename
     .split(/[\\/]/)
     .pop()!
@@ -64,7 +64,7 @@ export function validateRoadmapFile(
     ![...ALLOWED_ATTACHMENT_TYPES, ...EXTRA_TYPES].includes(mime)
   )
     throw new ValidationError(
-      "Chọn ảnh, PDF, tài liệu Office, văn bản, video hoặc ZIP."
+      "Select an image, PDF, Office document, text file, video or ZIP archive."
     );
   return { filename: name, contentType: mime, size };
 }
@@ -116,7 +116,7 @@ export class RoadmapFileStore {
       return { metadata, bytes };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT")
-        throw new NotFoundError("Tệp lộ trình", id);
+        throw new NotFoundError("Roadmap file", id);
       throw error;
     }
   }

@@ -19,7 +19,7 @@ export function deleteGardenPlant(
 ) {
   if (target.source === "active") {
     if (garden.activePlant?.id !== target.plant.id)
-      throw new Error("Cây đang chăm vừa thay đổi. Bạn kiểm tra lại nhé.");
+      throw new Error("The current plant has changed. Check it and try again.");
     return {
       garden: { ...garden, activePlant: null },
       deleted: {
@@ -29,7 +29,7 @@ export function deleteGardenPlant(
     };
   }
   const plant = garden.harvests.find((item) => item.id === target.plant.id);
-  if (!plant) throw new Error("Cây này không còn trong vườn kỷ niệm.");
+  if (!plant) throw new Error("This plant is no longer in your memory garden.");
   return {
     garden: {
       ...garden,
@@ -46,14 +46,14 @@ export function restoreGardenPlant(
   if (deleted.source === "active") {
     if (garden.activePlant)
       throw new Error(
-        "Đang có cây khác được chăm. Xóa cây mới trước nếu bạn muốn khôi phục cây cũ."
+        "You’re growing another plant. Remove it before restoring your previous plant."
       );
     return { ...garden, activePlant: deleted.plant };
   }
   if (garden.harvests.some((item) => item.id === deleted.plant.id))
     return garden;
   if (garden.harvests.length >= 100)
-    throw new Error("Vườn kỷ niệm đã đủ 100 cây.");
+    throw new Error("Your memory garden has reached its limit of 100 plants.");
   return { ...garden, harvests: [...garden.harvests, deleted.plant] };
 }
 export const GARDEN_PLANTS: Record<
@@ -67,14 +67,14 @@ export const GARDEN_PLANTS: Record<
   }
 > = {
   flower: {
-    label: "Hoa nhỏ",
+    label: "Little flower",
     emoji: "🌼",
     days: 7,
     waterings: 15,
     hint: "Một mục tiêu ngắn, một chút dịu dàng.",
   },
   fruit: {
-    label: "Cây táo",
+    label: "Apple tree",
     emoji: "🍎",
     days: 14,
     waterings: 35,
@@ -88,11 +88,11 @@ export const GARDEN_PLANTS: Record<
     hint: "Chậm một chút, vững vàng hơn.",
   },
   custom: {
-    label: "Tự tạo",
+    label: "Custom",
     emoji: "🌱",
     days: 7,
     waterings: 15,
-    hint: "Một icon cây mini, còn lại do bạn chọn.",
+    hint: "Start with a seedling icon and choose your own goals.",
   },
 };
 export const DEFAULT_GARDEN: PersonalGarden = {
@@ -119,7 +119,7 @@ export function upsertGardenTask(
   const tasks = garden.tasks ?? [],
     existing = tasks.find((t) => t.id === input.id);
   if (!existing && tasks.length >= 5000)
-    throw new Error("Khu vườn đã có 5.000 kế hoạch.");
+    throw new Error("Your garden has reached its limit of 5,000 plans.");
   const next: GardenTask = {
     ...existing,
     ...input,
@@ -191,14 +191,14 @@ export function gardenStats(
         : Math.max(10, (dates.length ? 85 : 70) - dryDays * 25);
   const stage =
     progress >= 1
-      ? "Sẵn sàng về vườn"
+      ? "Ready for the garden"
       : progress >= 0.8
-        ? "Đơm hoa, kết quả"
+        ? "In bloom"
         : progress >= 0.5
-          ? "Lớn lên từng ngày"
+          ? "Growing"
           : progress >= 0.25
-            ? "Cây con chăm chỉ"
-            : "Hạt mầm nhỏ";
+            ? "Young plant"
+            : "Seedling";
   return {
     today,
     todayWater,

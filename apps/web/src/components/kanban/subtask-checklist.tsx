@@ -107,7 +107,7 @@ export function SubtaskChecklist({
       {showHeader && total > 0 && (
         <div className="mb-1.5 flex items-center gap-2.5">
           <span className="text-xs font-medium text-muted-foreground">
-            Việc con
+            Subtask
           </span>
           <div
             className="h-1 w-16 overflow-hidden rounded-full bg-muted"
@@ -115,7 +115,7 @@ export function SubtaskChecklist({
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={done}
-            aria-label="Việc con đã xong"
+            aria-label="Completed subtasks"
           >
             <div
               className={cn(
@@ -142,7 +142,7 @@ export function SubtaskChecklist({
             items={subtasks.map((s) => s.id)}
             strategy={verticalListSortingStrategy}
           >
-            <ul role="list" aria-label="Việc con" className="space-y-px">
+            <ul role="list" aria-label="Subtask" className="space-y-px">
               {subtasks.map((subtask) => (
                 <SortableSubtaskItem
                   key={subtask.id}

@@ -9,7 +9,7 @@ import {
   startOfDay,
   startOfWeek,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { ChevronDown, CornerUpLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -55,10 +55,10 @@ export function MobileDateHeader({
           <button
             type="button"
             className="flex min-w-0 items-center gap-1 rounded-lg px-1.5 py-1 text-left active:bg-muted"
-            aria-label={`Chọn ngày. Đang xem ${format(selectedDate, "EEEE, d MMMM", { locale: vi })}`}
+            aria-label={`Choose a date. Viewing ${format(selectedDate, "EEEE, d MMMM", { locale: enGB })}`}
           >
             <span className="truncate text-lg font-semibold tracking-tight">
-              {format(selectedDate, "MMMM", { locale: vi })}
+              {format(selectedDate, "MMMM", { locale: enGB })}
             </span>
             {!isSameYear(selectedDate, new Date()) && (
               <span className="text-lg font-semibold tracking-tight text-muted-foreground">
@@ -76,7 +76,7 @@ export function MobileDateHeader({
             className="ml-0.5 flex h-7 shrink-0 animate-[today-pill-in_220ms_cubic-bezier(0.34,1.56,0.64,1)] items-center gap-1 rounded-full bg-primary/10 px-2.5 text-[13px] font-semibold text-primary active:scale-95"
           >
             <CornerUpLeft className="h-3.5 w-3.5" strokeWidth={2.5} />
-            Hôm nay
+            Today
           </button>
         )}
 
@@ -177,7 +177,7 @@ function DayPill({
       onClick={onSelect}
       tabIndex={tabbable ? 0 : -1}
       aria-pressed={selected}
-      aria-label={`${format(day, "EEEE, d MMMM", { locale: vi })}${total ? `, ${open}/${total} việc chưa xong` : ""}`}
+      aria-label={`${format(day, "EEEE, d MMMM", { locale: enGB })}${total ? `, ${open}/${total} incomplete tasks` : ""}`}
       data-date={dateString}
       className="group flex flex-col items-center gap-1 pt-0.5"
     >
@@ -187,7 +187,7 @@ function DayPill({
           selected ? "text-foreground" : today ? "text-primary" : "text-muted-foreground/70"
         )}
       >
-        {format(day, "EEEEE", { locale: vi })}
+        {format(day, "EEEEE", { locale: enGB })}
       </span>
       <span
         className={cn(

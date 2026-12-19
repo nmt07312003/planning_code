@@ -6,7 +6,7 @@ import { assertLibraryActivity } from "../routes/tasks";
 describe("activity streak persistence", () => {
   it("rejects an activity outside the authenticated owner's library", () => {
     expect(() => assertLibraryActivity({ activityLibrary: [{ id: "mine" }] }, "mine")).not.toThrow();
-    expect(() => assertLibraryActivity({ activityLibrary: [{ id: "mine" }] }, "another-users-activity")).toThrow("Hoạt động không thuộc thư viện của bạn");
+    expect(() => assertLibraryActivity({ activityLibrary: [{ id: "mine" }] }, "another-users-activity")).toThrow("This activity is missing from your library");
     expect(() => assertLibraryActivity(null, "mine")).toThrow();
   });
   const preferences = {

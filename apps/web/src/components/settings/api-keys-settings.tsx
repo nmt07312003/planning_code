@@ -62,9 +62,9 @@ export function ApiKeysSettings() {
     <Card>
       <CardHeader className="flex flex-col gap-3 space-y-0 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle>Khóa API</CardTitle>
+          <CardTitle>API keys</CardTitle>
           <CardDescription>
-            Quản lý khóa API cho tích hợp và ứng dụng bên ngoài
+            Manage API keys for integrations and external apps
           </CardDescription>
         </div>
         <Button
@@ -72,7 +72,7 @@ export function ApiKeysSettings() {
           onClick={() => setCreateDialogOpen(true)}
         >
           <Plus className="mr-2 h-4 w-4" />
-          Tạo khóa mới
+          New key
         </Button>
       </CardHeader>
 
@@ -82,9 +82,9 @@ export function ApiKeysSettings() {
           <div className="flex items-start gap-3">
             <Key className="mt-0.5 h-5 w-5 text-muted-foreground" />
             <div className="space-y-1">
-              <p className="text-sm font-medium">Bảo mật khóa API</p>
+              <p className="text-sm font-medium">API key security</p>
               <p className="text-xs text-muted-foreground">
-                Khóa API cho phép truy cập dữ liệu Life Planner của bạn. Hãy giữ kín và đừng chia sẻ công khai. Khóa chỉ hiện một lần khi tạo — hãy lưu lại cẩn thận. Khóa đã thu hồi không thể khôi phục.
+                API keys grant access to your Life Planner data. Keep them private. Copy each key when you create it, as it’s only shown once. Revoked keys cannot be restored.
               </p>
             </div>
           </div>
@@ -103,7 +103,7 @@ export function ApiKeysSettings() {
             <div className="flex items-center gap-2">
               <AlertCircle className="h-5 w-5 text-destructive" />
               <p className="text-sm text-destructive">
-                Không tải được khóa API: {error instanceof Error ? error.message : "Lỗi không xác định"}
+                Unable to load API keys: {error instanceof Error ? error.message : "Unknown error"}
               </p>
             </div>
           </div>
@@ -113,16 +113,16 @@ export function ApiKeysSettings() {
         {!isLoading && !isError && apiKeys?.length === 0 && (
           <div className="rounded-lg border border-dashed p-8 text-center">
             <Key className="mx-auto h-10 w-10 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-medium">Chưa có khóa API</h3>
+            <h3 className="mt-4 text-lg font-medium">No API keys yet</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Bạn chưa tạo khóa API nào. Tạo một khóa để kết nối với ứng dụng bên ngoài.
+              Create an API key to connect an external app.
             </p>
             <Button
               className="mt-4"
               onClick={() => setCreateDialogOpen(true)}
             >
               <Plus className="mr-2 h-4 w-4" />
-              Tạo khóa đầu tiên
+              Create your first key
             </Button>
           </div>
         )}

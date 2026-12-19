@@ -132,16 +132,16 @@ export function useTaskAttachments(taskId: string) {
       );
 
       toast({
-        title: "Đã tải tệp lên",
-        description: `Đã tải lên "${newAttachment.filename}".`,
+        title: "File uploaded",
+        description: `Uploaded "${newAttachment.filename}".`,
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Tải lên thất bại",
+        title: "Upload failed",
         description:
-          error instanceof Error ? error.message : "Không tải được tệp lên",
+          error instanceof Error ? error.message : "Unable to upload file",
       });
     },
   });
@@ -181,16 +181,16 @@ export function useTaskAttachments(taskId: string) {
       );
 
       toast({
-        title: "Đã xóa tệp",
-        description: "Đã xóa tệp đính kèm.",
+        title: "File deleted",
+        description: "Attachment deleted.",
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Xóa thất bại",
+        title: "Deletion failed",
         description:
-          error instanceof Error ? error.message : "Không xóa được tệp",
+          error instanceof Error ? error.message : "Unable to delete file",
       });
     },
   });

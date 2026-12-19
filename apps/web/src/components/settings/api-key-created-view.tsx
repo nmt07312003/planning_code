@@ -33,15 +33,15 @@ export function ApiKeyCreatedView({
       await navigator.clipboard.writeText(createdKey.key);
       setCopied(true);
       toast({
-        title: "Đã sao chép!",
-        description: "Đã sao chép khóa API",
+        title: "Copied!",
+        description: "API key copied",
       });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast({
         variant: "destructive",
-        title: "Sao chép thất bại",
-        description: "Không thể sao chép",
+        title: "Copy failed",
+        description: "Unable to copy",
       });
     }
   };
@@ -55,7 +55,7 @@ export function ApiKeyCreatedView({
               <Key className="h-5 w-5 text-green-500" />
             </div>
             <div>
-              <DialogTitle>Đã tạo khóa API</DialogTitle>
+              <DialogTitle>API key created</DialogTitle>
               <DialogDescription>
                 {createdKey.apiKey.name}
               </DialogDescription>
@@ -69,17 +69,17 @@ export function ApiKeyCreatedView({
               <AlertTriangle className="mt-0.5 h-4 w-4 text-yellow-500" />
               <div>
                 <p className="text-sm font-medium text-yellow-500">
-                  Hãy sao chép khóa API ngay
+                  Copy your API key now
                 </p>
                 <p className="text-xs text-yellow-500/80">
-                  Đây là lần duy nhất bạn thấy khóa này. Hãy lưu lại cẩn thận — sau này không xem lại được.
+                  This is the only time the full key will be shown. Store it somewhere safe.
                 </p>
               </div>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Khóa API của bạn</Label>
+            <Label>Your API key</Label>
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Input
@@ -103,14 +103,14 @@ export function ApiKeyCreatedView({
                 ) : (
                   <Copy className="h-4 w-4" />
                 )}
-                <span className="sr-only">Sao chép</span>
+                <span className="sr-only">Copy</span>
               </Button>
             </div>
           </div>
         </div>
 
         <DialogFooter>
-          <Button onClick={onClose}>Xong</Button>
+          <Button onClick={onClose}>Done</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

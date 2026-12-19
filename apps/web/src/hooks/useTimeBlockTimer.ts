@@ -31,15 +31,15 @@ export function useStartTimeBlock() {
       queryClient.invalidateQueries({ queryKey: timeBlockKeys.lists() });
 
       toast({
-        title: "Đã bắt đầu khung giờ",
-        description: "Đang hẹn giờ.",
+        title: "Time block started",
+        description: "Timer running.",
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Bắt đầu khung giờ thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to start time block",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -71,15 +71,15 @@ export function useStopTimeBlock() {
       queryClient.invalidateQueries({ queryKey: timeBlockKeys.lists() });
 
       toast({
-        title: "Đã dừng khung giờ",
-        description: "Đã dừng hẹn giờ.",
+        title: "Time block stopped",
+        description: "Timer stopped.",
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Dừng khung giờ thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to stop time block",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -136,8 +136,8 @@ export function useCascadeResizeTimeBlock() {
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Đổi thời lượng khung giờ thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to resize time block",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });

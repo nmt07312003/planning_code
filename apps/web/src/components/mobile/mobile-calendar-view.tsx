@@ -12,7 +12,7 @@ import {
   subDays,
   startOfWeek,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import {
   Menu,
   Plus,
@@ -91,9 +91,9 @@ interface MobileCalendarViewProps {
 type CalendarDayCount = 1 | 3 | 7;
 const DAY_COUNT_KEY = "open-sunsama-mobile-calendar-days";
 const DAY_COUNT_OPTIONS: { value: CalendarDayCount; label: string }[] = [
-  { value: 1, label: "Ngày" },
-  { value: 3, label: "3 ngày" },
-  { value: 7, label: "Tuần" },
+  { value: 1, label: "Day" },
+  { value: 3, label: "3 days" },
+  { value: 7, label: "Week" },
 ];
 
 function generateHours(): number[] {
@@ -405,7 +405,7 @@ export function MobileCalendarView({
                   "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
                   "hover:bg-accent active:bg-accent/80 transition-colors"
                 )}
-                aria-label="Mở công việc chưa xếp giờ"
+                aria-label="Open tasks without a time"
               >
                 <Menu className="h-5 w-5" />
               </button>
@@ -428,16 +428,16 @@ export function MobileCalendarView({
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-lg font-semibold leading-tight">
               {dayCount === 1
-                ? format(selectedDate, "EEEE", { locale: vi })
-                : `${format(visibleDays[0]!, "d/M", { locale: vi })} – ${format(
+                ? format(selectedDate, "EEEE", { locale: enGB })
+                : `${format(visibleDays[0]!, "d/M", { locale: enGB })} – ${format(
                     visibleDays[visibleDays.length - 1]!,
                     "d/M",
-                    { locale: vi }
+                    { locale: enGB }
                   )}`}
             </h1>
             <p className="text-xs leading-tight text-muted-foreground">
               {dayCount === 1
-                ? format(selectedDate, "d MMMM, yyyy", { locale: vi })
+                ? format(selectedDate, "d MMMM, yyyy", { locale: enGB })
                 : format(visibleDays[0]!, "yyyy")}
             </p>
           </div>
@@ -447,7 +447,7 @@ export function MobileCalendarView({
               variant="ghost"
               size="icon"
               onClick={goToPrevDay}
-              aria-label="Ngày trước"
+              aria-label="Previous day"
               className="h-9 w-9"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -457,13 +457,13 @@ export function MobileCalendarView({
               onClick={goToToday}
               className="h-9 px-3 text-xs"
             >
-              Hôm nay
+              Today
             </Button>
             <Button
               variant="ghost"
               size="icon"
               onClick={goToNextDay}
-              aria-label={dayCount === 1 ? "Ngày sau" : "Khoảng sau"}
+              aria-label={dayCount === 1 ? "Next day" : "Next period"}
               className="h-9 w-9"
             >
               <ChevronRight className="h-4 w-4" />
@@ -615,7 +615,7 @@ export function MobileCalendarView({
                 {isLoading && (
                   <div className="absolute inset-0 flex items-center justify-center bg-background/50">
                     <div className="animate-pulse text-sm text-muted-foreground">
-                      Đang tải...
+                      Loading…
                     </div>
                   </div>
                 )}
@@ -765,7 +765,7 @@ export function MobileCalendarView({
             "hover:bg-primary/90 active:scale-95 transition-all",
             "lg:hidden"
           )}
-          aria-label="Thêm sự kiện"
+          aria-label="Add event"
         >
           <Plus className="h-6 w-6" />
         </button>

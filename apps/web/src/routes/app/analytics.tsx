@@ -7,7 +7,7 @@ import {
   startOfWeek,
   parseISO,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import type { TaskPriority } from "@open-sunsama/types";
 import { Link, useSearch, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
@@ -32,10 +32,10 @@ import { Sticker } from "@/components/stickers";
 import { Journey30Card } from "@/components/dashboard/journey30-card";
 
 const PRIORITIES: { id: TaskPriority; label: string; color: string }[] = [
-  { id: "P0", label: "P0 · Khẩn cấp", color: "bg-red-400" },
-  { id: "P1", label: "P1 · Cao", color: "bg-amber-400" },
-  { id: "P2", label: "P2 · Trung bình", color: "bg-indigo-400" },
-  { id: "P3", label: "P3 · Thấp", color: "bg-slate-400" },
+  { id: "P0", label: "P0 · Urgent", color: "bg-red-400" },
+  { id: "P1", label: "P1 · High", color: "bg-amber-400" },
+  { id: "P2", label: "P2 · Normal", color: "bg-indigo-400" },
+  { id: "P3", label: "P3 · Low", color: "bg-slate-400" },
 ];
 
 export default function AnalyticsPage() {
@@ -113,27 +113,27 @@ export default function AnalyticsPage() {
 
   const cards = [
     {
-      label: "Tỷ lệ hoàn thành",
+      label: "Completion rate",
       value: `${completion}%`,
-      hint: `${done.length}/${tasks.length} công việc`,
+      hint: `${done.length}/${tasks.length} tasks`,
       icon: CheckCircle2,
       badge: "bg-pastel-violet text-pastel-violet-fg",
       tint: "from-pastel-violet/50",
     },
     {
-      label: "Thời gian tập trung",
+      label: "Focus time",
       value: sessionsQuery.isError
-        ? "Chưa tải được"
+        ? "Unavailable"
         : focusDuration(trackedSeconds),
-      hint: "Bấm để xem từng việc và từng phiên",
+      hint: "View tasks and focus sessions",
       icon: Timer,
       badge: "bg-pastel-mint text-pastel-mint-fg",
       tint: "from-pastel-mint/50",
     },
     {
-      label: "Ngày có kế hoạch",
-      value: `${plannedDays} ngày`,
-      hint: `trong khoảng ${format(from, "d/M")} – ${format(to, "d/M")}`,
+      label: "Days with scheduled tasks",
+      value: `${plannedDays} ${plannedDays === 1 ? "day" : "days"}`,
+      hint: `${format(from, "d/M")} – ${format(to, "d/M")}`,
       icon: CalendarCheck,
       badge: "bg-pastel-peach text-pastel-peach-fg",
       tint: "from-pastel-peach/50",
@@ -144,36 +144,36 @@ export default function AnalyticsPage() {
     <div className="h-full overflow-y-auto">
       <div className="mx-auto w-full max-w-[1280px] px-4 py-5 sm:px-6">
         <h1 className="flex items-center gap-2 text-[28px] font-bold tracking-tight">
-          Thống kê
+          Statistics
           <Sticker name="cap" size={38} tilt={-10} />
         </h1>
         <p className="mt-0.5 text-[13px] text-muted-foreground">
-          Kế hoạch trong khoảng bạn chọn · hành trình tự check được lưu bên dưới
+          Review your scheduled tasks and check in on your journeys below.
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <select
-            aria-label="Khoảng thống kê"
+            aria-label="Date range"
             value={period}
             onChange={(e) =>
               changePeriod(date, e.target.value as "past" | "week" | "next")
             }
             className="min-h-9 rounded-lg border border-border bg-card px-2 text-sm"
           >
-            <option value="past">14 ngày qua</option>
-            <option value="week">Một tuần</option>
-            <option value="next">7 ngày từ ngày chọn</option>
+            <option value="past">Last 14 days</option>
+            <option value="week">Week</option>
+            <option value="next">7 days from selected date</option>
           </select>
           <button
             type="button"
-            aria-label="Khoảng trước"
+            aria-label="Previous period"
             onClick={() => changePeriod(shiftDay(date, -DAYS))}
             className="rounded-lg border border-border p-2 hover:bg-accent"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
           <input
-            aria-label="Ngày mốc thống kê"
+            aria-label="Reference date"
             type="date"
             value={date}
             onChange={(e) => e.target.value && changePeriod(e.target.value)}
@@ -181,7 +181,7 @@ export default function AnalyticsPage() {
           />
           <button
             type="button"
-            aria-label="Khoảng sau"
+            aria-label="Next period"
             onClick={() => changePeriod(shiftDay(date, DAYS))}
             className="rounded-lg border border-border p-2 hover:bg-accent"
           >
@@ -192,7 +192,7 @@ export default function AnalyticsPage() {
             onClick={() => changePeriod(todayKey)}
             className="rounded-lg px-2 py-2 text-xs hover:bg-accent"
           >
-            Hôm nay
+            Today
           </button>
           <span className="text-xs text-muted-foreground">
             {format(from, "d/M/yyyy")} – {format(to, "d/M/yyyy")}
@@ -200,20 +200,20 @@ export default function AnalyticsPage() {
         </div>
         {isError && (
           <p role="alert" className="mt-3 text-sm text-destructive">
-            Chưa tải được công việc. Số liệu không thể cập nhật khi mất kết nối.
+            Unable to load tasks. Reconnect to refresh your statistics.
           </p>
         )}
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {cards.map((c) => (
             <Link
               to={
-                c.label === "Thời gian tập trung" ? "/app/focus" : "/app/board"
+                c.label === "Focus time" ? "/app/focus" : "/app/board"
               }
               search={{ date: focusDate }}
               title={
-                c.label === "Thời gian tập trung"
-                  ? "Xem lịch sử tập trung theo ngày"
-                  : "Xem công việc"
+                c.label === "Focus time"
+                  ? "View focus history by day"
+                  : "View tasks"
               }
               key={c.label}
               className={cn(
@@ -234,7 +234,7 @@ export default function AnalyticsPage() {
                   {c.label}
                 </div>
                 <div className="mt-0.5 text-[28px] font-bold leading-tight">
-                  {isLoading && c.label !== "Thời gian tập trung"
+                  {isLoading && c.label !== "Focus time"
                     ? "…"
                     : c.value}
                 </div>
@@ -248,20 +248,20 @@ export default function AnalyticsPage() {
 
         <div className="mt-6 rounded-xl border border-border/60 bg-card p-5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h2 className="text-[15px] font-semibold">Công việc mỗi ngày</h2>
+            <h2 className="text-[15px] font-semibold">Tasks by day</h2>
             <span className="ml-auto flex items-center gap-1.5 text-[12px] text-muted-foreground">
-              <span className="h-2.5 w-2.5 rounded-sm bg-primary" /> Xong
+              <span className="h-2.5 w-2.5 rounded-sm bg-primary" /> Done
             </span>
             <span className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
               <span className="h-2.5 w-2.5 rounded-sm bg-muted-foreground/30" />{" "}
-              Dự kiến
+              Planned
             </span>
           </div>
           {!isLoading && !isError && tasks.length === 0 ? (
             <div className="flex min-h-40 flex-col items-center justify-center gap-3 text-center">
               <Sticker name="notebook" size={44} />
               <p className="text-sm text-muted-foreground">
-                Chưa có công việc được lên kế hoạch từ {format(from, "d/M")} đến{" "}
+                No tasks scheduled from {format(from, "d/M")} to{" "}
                 {format(to, "d/M")}.
               </p>
               <button
@@ -269,10 +269,10 @@ export default function AnalyticsPage() {
                 onClick={() => changePeriod(todayKey, "next")}
                 className="inline-flex items-center gap-1 text-sm font-medium text-primary"
               >
-                Xem 7 ngày tới <ArrowUpRight className="h-4 w-4" />
+                View next 7 days <ArrowUpRight className="h-4 w-4" />
               </button>
               <p className="text-xs text-muted-foreground">
-                Mẫu trong Thư viện chỉ được tính khi bạn thêm vào một ngày.
+                Templates count only when you add them to a day.
               </p>
             </div>
           ) : (
@@ -281,7 +281,7 @@ export default function AnalyticsPage() {
                 <Link
                   to="/app/focus"
                   search={{ date: format(p.d, "yyyy-MM-dd") }}
-                  aria-label={`Xem ngày ${format(p.d, "d/M")}: xong ${p.done}/${p.total} việc`}
+                  aria-label={`View day ${format(p.d, "d/M")}: completed ${p.done}/${p.total} tasks`}
                   key={p.d.toISOString()}
                   className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
                 >
@@ -292,7 +292,7 @@ export default function AnalyticsPage() {
                         height: `${(p.total / maxTotal) * 100}%`,
                         minHeight: p.total ? 6 : 2,
                       }}
-                      title={`${format(p.d, "EEE d/M", { locale: vi })}: xong ${p.done}/${p.total}`}
+                      title={`${format(p.d, "EEE d/M", { locale: enGB })}: completed ${p.done}/${p.total}`}
                     >
                       <div
                         className="absolute inset-x-0 bottom-0 bg-primary"
@@ -308,19 +308,19 @@ export default function AnalyticsPage() {
                       isSameDay(p.d, today) && "font-semibold text-primary"
                     )}
                   >
-                    {format(p.d, "EEEEE", { locale: vi })}
+                    {format(p.d, "EEE", { locale: enGB })}
                   </span>
                 </Link>
               ))}
             </div>
           )}
           {isLoading && (
-            <p className="mt-2 text-[12px] text-muted-foreground">Đang tải…</p>
+            <p className="mt-2 text-[12px] text-muted-foreground">Loading…</p>
           )}
         </div>
 
         <div className="mt-4 rounded-xl border border-border/60 bg-card p-5">
-          <h2 className="text-[15px] font-semibold">Theo mức ưu tiên</h2>
+          <h2 className="text-[15px] font-semibold">By priority</h2>
           <div className="mt-4 space-y-3">
             {PRIORITIES.map((p) => {
               const list = tasks.filter((t) => t.priority === p.id);

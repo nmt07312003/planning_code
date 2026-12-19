@@ -16,9 +16,9 @@ export function PendingDeletionNotice() {
           className="flex items-center justify-between gap-3 text-xs"
         >
           <span className="min-w-0 truncate">
-            {item.phase === "waiting" ? "Đã ẩn trên các màn" : "Đang xóa"}{" "}
+            {item.phase === "waiting" ? "Hidden from all views" : "Deleting"}{" "}
             <strong>“{item.title}”</strong>
-            {item.phase === "waiting" && " · Xóa sau 8 giây"}
+            {item.phase === "waiting" && " · Deletes in 8 seconds"}
           </span>
           <button
             type="button"
@@ -26,7 +26,7 @@ export function PendingDeletionNotice() {
             onClick={() => undo(item.key)}
             className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
           >
-            <Undo2 className="h-3.5 w-3.5" /> Hoàn tác
+            <Undo2 className="h-3.5 w-3.5" /> Undo
           </button>
         </div>
       ))}

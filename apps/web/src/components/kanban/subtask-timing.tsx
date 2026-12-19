@@ -45,7 +45,7 @@ function TimeField({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`Thời gian ${label.toLowerCase()} cho ${subtaskTitle}: ${value ? formatDuration(value) : "chưa có"}`}
+          aria-label={`Time ${label.toLowerCase()} cho ${subtaskTitle}: ${value ? formatDuration(value) : "not set"}`}
           className={cn(
             "w-14 rounded px-1 text-right text-sm tabular-nums transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
             value ? "text-muted-foreground" : "text-muted-foreground/40"
@@ -69,7 +69,7 @@ function TimeField({
   );
 }
 
-type TimeFieldLabel = "Thực tế" | "Dự kiến";
+type TimeFieldLabel = "Actual" | "Planned";
 
 function MobileSubtaskOptions({
   subtask,
@@ -84,7 +84,7 @@ function MobileSubtaskOptions({
 }) {
   const [open, setOpen] = React.useState(false);
   const [field, setField] = React.useState<TimeFieldLabel | null>(null);
-  const values = { "Thực tế": subtask.actualMins, "Dự kiến": subtask.estimatedMins };
+  const values = { "Actual": subtask.actualMins, "Planned": subtask.estimatedMins };
   return (
     <Popover
       open={open}
@@ -96,10 +96,10 @@ function MobileSubtaskOptions({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`Thêm tùy chọn cho ${subtask.title}`}
+          aria-label={`More options for ${subtask.title}`}
           aria-description={
             subtask.estimatedMins
-              ? `Thời gian dự kiến: ${formatDuration(subtask.estimatedMins)}`
+              ? `Estimated time: ${formatDuration(subtask.estimatedMins)}`
               : undefined
           }
           className="flex h-11 min-w-12 items-center justify-end gap-1 rounded-md pr-0.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
@@ -115,7 +115,7 @@ function MobileSubtaskOptions({
       <PopoverContent
         align="end"
         className="w-auto p-0 [&_button:focus-visible]:ring-1 [&_button:focus-visible]:ring-ring"
-        aria-label="Tùy chọn việc con"
+        aria-label="Subtask options"
       >
         {field ? (
           <DurationPicker
@@ -129,8 +129,8 @@ function MobileSubtaskOptions({
           />
         ) : (
           <div className="w-52 p-1">
-            {(["Thực tế", "Dự kiến"] as const).map((label) => {
-              const ticking = label === "Thực tế" && !!subtask.timerStartedAt;
+            {(["Actual", "Planned"] as const).map((label) => {
+              const ticking = label === "Actual" && !!subtask.timerStartedAt;
               return (
                 <button
                   type="button"
@@ -145,7 +145,7 @@ function MobileSubtaskOptions({
                       ? formatClock(seconds)
                       : values[label]
                         ? formatDuration(values[label])
-                        : "Đặt"}
+                        : "Set"}
                   </span>
                   <ChevronRight
                     className={cn(
@@ -159,14 +159,14 @@ function MobileSubtaskOptions({
             <div className="my-1 border-t" />
             <button
               type="button"
-              aria-label={`Xóa việc con: ${subtask.title}`}
+              aria-label={`Delete subtask: ${subtask.title}`}
               onClick={() => {
                 setOpen(false);
                 onDelete();
               }}
               className="flex min-h-11 w-full items-center gap-2 rounded-md px-2.5 text-sm text-destructive hover:bg-destructive/10 dark:text-red-400"
             >
-              <Trash2 className="size-3.5" /> Xóa việc con
+              <Trash2 className="size-3.5" /> Delete subtask
             </button>
           </div>
         )}
@@ -194,7 +194,7 @@ export function SubtaskTiming({
     estimatedMins?: number | null;
   }) => update.mutate({ taskId: subtask.taskId, subtaskId: subtask.id, data });
   const timerProps = {
-    "aria-label": `${running ? "Dừng" : "Bắt đầu"} hẹn giờ việc con: ${subtask.title}`,
+    "aria-label": `${running ? "Stop" : "Start"} subtask timer: ${subtask.title}`,
     disabled: subtask.completed && !running,
     onClick: (event: React.MouseEvent) => {
       if (isSingleClick(event)) void toggle(subtask.taskId, subtask.id);
@@ -225,7 +225,7 @@ export function SubtaskTiming({
           onDelete={onMobileDelete}
           onSave={(field, value) =>
             save(
-              field === "Thực tế"
+              field === "Actual"
                 ? { actualMins: value }
                 : { estimatedMins: value }
             )
@@ -244,14 +244,14 @@ export function SubtaskTiming({
       ) : (
         <TimeField
           value={subtask.actualMins}
-          label="Thực tế"
+          label="Actual"
           subtaskTitle={subtask.title}
           onChange={(mins) => save({ actualMins: mins })}
         />
       )}
       <TimeField
         value={subtask.estimatedMins}
-        label="Dự kiến"
+        label="Planned"
         subtaskTitle={subtask.title}
         onChange={(mins) => save({ estimatedMins: mins })}
       />
@@ -268,7 +268,7 @@ export function SubtaskTiming({
         )}
       >
         <TimerIcon className="size-3.5" />
-        {running ? "Dừng" : "Bắt đầu"}
+        {running ? "Stop" : "Start"}
       </button>
     </div>
   );

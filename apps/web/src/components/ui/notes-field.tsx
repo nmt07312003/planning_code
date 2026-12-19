@@ -22,7 +22,7 @@ export function NotesField({
   onChange,
   onBlur,
   onUploadingChange,
-  placeholder = "Thêm ghi chú...",
+  placeholder = "Add notes…",
   minHeight = "60px",
 }: NotesFieldProps) {
   const [uploading, setUploading] = React.useState(false);
@@ -70,7 +70,7 @@ export function NotesField({
           }}
           className="mt-2 rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary disabled:opacity-50"
         >
-          {uploading ? "Đang tải tệp…" : "Xong ghi chú"}
+          {uploading ? "Uploading files…" : "Done editing notes"}
         </button>
       </div>
     );

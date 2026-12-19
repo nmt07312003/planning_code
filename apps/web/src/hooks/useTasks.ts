@@ -330,9 +330,9 @@ export function useCreateTask() {
       }
       toast({
         variant: "destructive",
-        title: "Tạo công việc thất bại",
+        title: "Unable to create task",
         description:
-          error instanceof Error ? error.message : "Lỗi không xác định",
+          error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSuccess: (newTask, input, context) => {
@@ -367,7 +367,7 @@ export function useCreateTask() {
       try {
         const holder = { id: newTask.id };
         record({
-          label: "Tạo công việc",
+          label: "Create task",
           undo: async () => {
             await getApi().tasks.delete(holder.id);
             invalidateTaskCaches(queryClient);
@@ -383,8 +383,8 @@ export function useCreateTask() {
       }
 
       toast({
-        title: "Đã tạo công việc",
-        description: `Đã tạo "${newTask.title}".`,
+        title: "Task created",
+        description: `Created "${newTask.title}".`,
       });
     },
     onSettled: async () => {
@@ -489,9 +489,9 @@ export function useUpdateTask() {
       });
       toast({
         variant: "destructive",
-        title: "Cập nhật công việc thất bại",
+        title: "Unable to update task",
         description:
-          error instanceof Error ? error.message : "Lỗi không xác định",
+          error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSuccess: (updatedTask, variables, context) => {
@@ -536,10 +536,10 @@ export function useUpdateTask() {
           const id = variables.id;
           const label =
             changedKeys.length === 1 && changedKeys[0] === "scheduledDate"
-              ? "Chuyển công việc"
+              ? "Move task"
               : changedKeys.length === 1 && changedKeys[0] === "priority"
-                ? "Đổi ưu tiên"
-                : "Sửa công việc";
+                ? "Change priority"
+                : "Edit task";
           record({
             label,
             undo: async () => {
@@ -663,17 +663,17 @@ export function useBatchDeleteTasks() {
       });
       toast({
         variant: "destructive",
-        title: "Xóa công việc thất bại",
+        title: "Unable to delete task",
         description:
-          error instanceof Error ? error.message : "Lỗi không xác định",
+          error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSuccess: (ids) => {
       // Calendar time blocks may reference deleted tasks.
       queryClient.invalidateQueries({ queryKey: timeBlockKeys.lists() });
       toast({
-        title: `Đã xóa ${ids.length} công việc`,
-        description: "Đã xóa vĩnh viễn.",
+        title: `Deleted ${ids.length} tasks`,
+        description: "Permanently deleted.",
       });
     },
   });
@@ -787,9 +787,9 @@ export function useCompleteTask() {
       });
       toast({
         variant: "destructive",
-        title: "Cập nhật công việc thất bại",
+        title: "Unable to update task",
         description:
-          error instanceof Error ? error.message : "Lỗi không xác định",
+          error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSuccess: (updatedTask, variables) => {
@@ -800,7 +800,7 @@ export function useCompleteTask() {
       try {
         const { id, completed } = variables;
         record({
-          label: completed ? "Hoàn thành công việc" : "Bỏ hoàn thành công việc",
+          label: completed ? "Complete task" : "Mark task incomplete",
           undo: async () => {
             const api = getApi();
             const task = completed
@@ -902,9 +902,9 @@ export function useMoveTask() {
       });
       toast({
         variant: "destructive",
-        title: "Chuyển công việc thất bại",
+        title: "Unable to move task",
         description:
-          _error instanceof Error ? _error.message : "Lỗi không xác định",
+          _error instanceof Error ? _error.message : "Unknown error",
       });
     },
     onSuccess: (movedTask, variables, context) => {
@@ -928,7 +928,7 @@ export function useMoveTask() {
         const prevDate = context?.previousScheduledDate ?? null;
         if (prevDate !== targetDate) {
           record({
-            label: "Chuyển công việc",
+            label: "Move task",
             undo: async () => {
               await getApi().tasks.update(id, { scheduledDate: prevDate });
               invalidateTaskCaches(queryClient);
@@ -1149,9 +1149,9 @@ export function useReorderTasks() {
       });
       toast({
         variant: "destructive",
-        title: "Sắp xếp công việc thất bại",
+        title: "Unable to reorder tasks",
         description:
-          error instanceof Error ? error.message : "Lỗi không xác định",
+          error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSuccess: (serverTasks, variables, context) => {
@@ -1196,7 +1196,7 @@ export function useReorderTasks() {
         if (buckets.length > 0) {
           record({
             label:
-              buckets.length > 1 ? "Chuyển công việc" : "Sắp xếp công việc",
+              buckets.length > 1 ? "Move task" : "Reorder tasks",
             undo: async () => {
               for (const [bucket, order] of buckets) {
                 await getApi().tasks.reorder({ date: bucket, taskIds: order });

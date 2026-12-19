@@ -30,7 +30,7 @@ export const SubtaskAddRow = React.forwardRef<
   HTMLInputElement,
   SubtaskAddRowProps
 >(function SubtaskAddRow(
-  { onAdd, placeholder = "Thêm việc con", autoFocus, className },
+  { onAdd, placeholder = "Add subtask", autoFocus, className },
   ref
 ) {
   const [draft, setDraft] = React.useState("");
@@ -77,7 +77,7 @@ export const SubtaskAddRow = React.forwardRef<
         type="text"
         value={draft}
         autoFocus={autoFocus}
-        aria-label="Thêm việc con"
+        aria-label="Add subtask"
         placeholder={placeholder}
         // Lets the task modal keep Escape for clearing the draft instead of closing.
         data-escape-local={draft ? "true" : undefined}

@@ -53,7 +53,7 @@ export function BoardRail({
       {collapsed ? (
         <button
           onClick={toggle}
-          title="Mở rộng danh sách bảng"
+          title="Expand board list"
           className="mb-1.5 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           <ChevronRight className="h-3.5 w-3.5" />
@@ -61,13 +61,13 @@ export function BoardRail({
       ) : (
         <div className="mb-2 flex items-center justify-between px-1">
           <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Bảng
+            Board
           </span>
           <div className="flex items-center gap-0.5">
             <button
               onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
-              title="Tìm bảng"
-              aria-label="Tìm bảng"
+              title="Find a board"
+              aria-label="Find a board"
               className={cn(
                 "flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground",
                 searchOpen && "bg-muted text-foreground"
@@ -77,14 +77,14 @@ export function BoardRail({
             </button>
             <button
               onClick={onNewBoard}
-              title="Bảng mới"
+              title="New board"
               className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={toggle}
-              title="Thu gọn danh sách bảng"
+              title="Collapse board list"
               className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="h-3.5 w-3.5" />

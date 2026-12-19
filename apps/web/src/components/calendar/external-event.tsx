@@ -6,7 +6,7 @@ import {
   endOfDay,
   isSameDay,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import type { CalendarEvent } from "@open-sunsama/types";
 import { cn } from "@/lib/utils";
 import { declinedEventClass } from "@/lib/declined-event";
@@ -180,7 +180,7 @@ export function ExternalEvent({
     onResizeStart?.(e, "bottom");
   };
 
-  const calendarName = event.calendar?.name || "Lịch bên ngoài";
+  const calendarName = event.calendar?.name || "External calendar";
 
   return (
     <Tooltip delayDuration={300}>
@@ -230,7 +230,7 @@ export function ExternalEvent({
             onTouchEnd={onTouchEnd}
             role="button"
             tabIndex={0}
-            aria-label={`Sự kiện: ${event.title} từ ${format(startTime, timePattern())} đến ${format(endTime, timePattern())}`}
+            aria-label={`Event: ${event.title} from ${format(startTime, timePattern())} to ${format(endTime, timePattern())}`}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.stopPropagation();
@@ -243,7 +243,7 @@ export function ExternalEvent({
             {onResizeStart && !continuesFromPriorDay && (
               <div
                 data-resize="top"
-                title="Kéo để đổi giờ bắt đầu"
+                title="Drag to change the start time"
                 onMouseDown={handleTopResize}
                 className="absolute top-0 left-0 right-0 z-20 h-2 cursor-ns-resize hover:bg-foreground/10 rounded-t-md"
               />
@@ -252,7 +252,7 @@ export function ExternalEvent({
             {onResizeStart && !continuesToNextDay && (
               <div
                 data-resize="bottom"
-                title="Kéo để đổi giờ kết thúc"
+                title="Drag to change the end time"
                 onMouseDown={handleBottomResize}
                 className="absolute bottom-0 left-0 right-0 z-20 h-2 cursor-ns-resize hover:bg-foreground/10 rounded-b-md"
               />
@@ -301,18 +301,18 @@ export function ExternalEvent({
           <div className="space-y-1">
             <p className="font-medium">{event.title}</p>
             <p className="text-xs text-muted-foreground">
-              {format(startTime, `d/M, ${timePattern()}`, { locale: vi })} -{" "}
+              {format(startTime, `d/M, ${timePattern()}`, { locale: enGB })} -{" "}
               {isSameDay(startTime, endTime)
                 ? format(endTime, timePattern())
-                : format(endTime, `d/M, ${timePattern()}`, { locale: vi })}
+                : format(endTime, `d/M, ${timePattern()}`, { locale: enGB })}
             </p>
             {(continuesFromPriorDay || continuesToNextDay) && (
               <p className="text-xs text-muted-foreground/80 italic">
                 {continuesFromPriorDay && continuesToNextDay
-                  ? "Kéo dài qua nhiều ngày"
+                  ? "Spans multiple days"
                   : continuesFromPriorDay
-                    ? "Tiếp nối từ trước"
-                    : "Tiếp tục ngày mai"}
+                    ? "Continued from a previous day"
+                    : "Continues tomorrow"}
               </p>
             )}
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -329,7 +329,7 @@ export function ExternalEvent({
               <p className="text-xs text-muted-foreground">📍 {event.location}</p>
             )}
             {event.htmlLink && (
-              <p className="text-xs text-primary">Bấm để mở trong lịch</p>
+              <p className="text-xs text-primary">Open in calendar</p>
             )}
           </div>
         </TooltipContent>
@@ -352,7 +352,7 @@ export function AllDayEvent({
   className,
 }: AllDayEventProps) {
   const color = getEventColor(event);
-  const calendarName = event.calendar?.name || "Lịch bên ngoài";
+  const calendarName = event.calendar?.name || "External calendar";
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -391,7 +391,7 @@ export function AllDayEvent({
         <TooltipContent side="bottom">
           <div className="space-y-1">
             <p className="font-medium">{event.title}</p>
-            <p className="text-xs text-muted-foreground">Sự kiện cả ngày</p>
+            <p className="text-xs text-muted-foreground">All-day events</p>
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <div 
                 className="h-2 w-2 rounded-full" 

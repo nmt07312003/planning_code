@@ -18,7 +18,7 @@ export function extendJourney30(
     durationDays > 3650
   )
     throw new Error(
-      "Chọn từ 1 đến 365 ngày thêm; mỗi hành trình tối đa 3650 ngày."
+      "Add 1 to 365 days at a time, up to 3,650 days per journey."
     );
   return { ...journey, durationDays };
 }

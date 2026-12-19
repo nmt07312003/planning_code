@@ -15,7 +15,7 @@ export const gardenTaskSchema = z.object({
   title: z.string().trim().min(1).max(500),
   scheduledDate: dateSchema.refine(
     (value) => isValid(parseISO(value)),
-    "Chọn một ngày hợp lệ."
+    "Choose a valid date."
   ),
   notes: z.string().max(5000).optional(),
   createdAt: z.iso.datetime(),
@@ -42,6 +42,6 @@ export const personalGardenSchema = z
     tasks: z.array(gardenTaskSchema).max(5000).optional(),
   })
   .refine((g) => (g.dailyCap ?? 3) >= g.dailyGoal, {
-    message: "Số lượt tưới tối đa phải lớn hơn hoặc bằng mục tiêu mỗi ngày.",
+    message: "The watering limit must be at least as high as the daily target.",
     path: ["dailyCap"],
   });

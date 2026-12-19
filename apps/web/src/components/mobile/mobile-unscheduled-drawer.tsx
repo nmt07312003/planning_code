@@ -66,7 +66,7 @@ export function UnscheduledTasksDrawer({
       <SheetHeader className="border-b p-4 shrink-0">
         <div className="flex items-center justify-between">
           <div>
-            <SheetTitle className="text-lg">Công việc chưa xếp giờ</SheetTitle>
+            <SheetTitle className="text-lg">Tasks without a time</SheetTitle>
             <p className="text-sm text-muted-foreground">
               {tasks.length} task{tasks.length !== 1 ? "s" : ""}
             </p>
@@ -78,7 +78,7 @@ export function UnscheduledTasksDrawer({
             onClick={() => setIsAddingTask(true)}
           >
             <Plus className="h-5 w-5" />
-            <span className="sr-only">Thêm công việc</span>
+            <span className="sr-only">Add task</span>
           </Button>
         </div>
       </SheetHeader>
@@ -91,7 +91,7 @@ export function UnscheduledTasksDrawer({
             value={newTaskTitle}
             onChange={(e) => setNewTaskTitle(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Bạn cần làm gì?"
+            placeholder="What needs doing?"
             className="mb-3 h-12 text-base"
           />
           <div className="flex gap-2">
@@ -100,7 +100,7 @@ export function UnscheduledTasksDrawer({
               className="h-11 flex-1"
               disabled={!newTaskTitle.trim() || createTask.isPending}
             >
-              {createTask.isPending ? "Đang thêm..." : "Thêm công việc"}
+              {createTask.isPending ? "Adding…" : "Add task"}
             </Button>
             <Button
               type="button"
@@ -111,7 +111,7 @@ export function UnscheduledTasksDrawer({
                 setIsAddingTask(false);
               }}
             >
-              Hủy
+              Cancel
             </Button>
           </div>
         </form>
@@ -131,9 +131,9 @@ export function UnscheduledTasksDrawer({
               <div className="mb-4 rounded-full bg-muted p-4">
                 <Check className="h-8 w-8 text-muted-foreground" />
               </div>
-              <p className="text-base font-medium">Đã xếp hết!</p>
+              <p className="text-base font-medium">All scheduled!</p>
               <p className="text-sm text-muted-foreground mt-1">
-                Hôm nay không có công việc chưa xếp giờ
+                All tasks for today have a time
               </p>
             </div>
           ) : (
@@ -157,7 +157,7 @@ export function UnscheduledTasksDrawer({
       {!isLoading && tasks.length > 0 && (
         <div className="border-t p-3 shrink-0">
           <p className="text-xs text-center text-muted-foreground">
-            Chạm vào công việc để xem chi tiết
+            Tap a task for details
           </p>
         </div>
       )}

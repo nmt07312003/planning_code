@@ -19,16 +19,16 @@ export function UnscheduledWeekRow({
   if (!tasks.length) return null;
   return (
     <div
-      aria-label="Công việc chưa xếp giờ trong tuần"
+      aria-label="Tasks without a time this week"
       style={{
         gridTemplateColumns,
       }}
       className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-y border-border/60 bg-primary/[0.025]"
     >
       <div className="sticky left-0 z-10 bg-card px-1 py-3 text-center text-[10px] font-medium leading-tight text-muted-foreground">
-        Chưa
+        No time
         <br />
-        xếp giờ
+        set
       </div>
       {days.map((day) => {
         const key = format(day, "yyyy-MM-dd");
@@ -58,8 +58,8 @@ export function UnscheduledWeekRow({
                 <button
                   type="button"
                   onClick={() => onOpenTask(task)}
-                  title={`${task.title} · Chưa xếp giờ, kéo vào lịch để xếp`}
-                  aria-label={`Công việc chưa xếp giờ: ${task.title}`}
+                  title={`${task.title} · No time set. Drag onto the calendar to schedule`}
+                  aria-label={`Tasks without a time: ${task.title}`}
                   className="min-h-7 min-w-0 flex-1 truncate px-1.5 text-left"
                 >
                   {task.title}
@@ -67,8 +67,8 @@ export function UnscheduledWeekRow({
                 <button
                   type="button"
                   draggable={false}
-                  aria-label={`Xóa công việc: ${task.title}`}
-                  title="Xóa công việc trên các màn"
+                  aria-label={`Delete task: ${task.title}`}
+                  title="Delete task from all views"
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={(event) => {
                     event.stopPropagation();

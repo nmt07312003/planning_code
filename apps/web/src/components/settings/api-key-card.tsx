@@ -1,5 +1,5 @@
 import { format, formatDistanceToNow } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { Key, MoreVertical, Trash2 } from "lucide-react";
 import {
   Card,
@@ -28,12 +28,12 @@ export function ApiKeyCard({ apiKey, onRevoke }: ApiKeyCardProps) {
   const isActive = !isExpired;
 
   const formatLastUsed = (date: Date | null) => {
-    if (!date) return "Chưa dùng";
-    return `Dùng lần cuối ${formatDistanceToNow(new Date(date), { addSuffix: true, locale: vi })}`;
+    if (!date) return "Never used";
+    return `Last used ${formatDistanceToNow(new Date(date), { addSuffix: true, locale: enGB })}`;
   };
 
   const formatCreatedDate = (date: Date) => {
-    return format(new Date(date), "d/M/yyyy", { locale: vi });
+    return format(new Date(date), "d/M/yyyy", { locale: enGB });
   };
 
   return (
@@ -47,9 +47,9 @@ export function ApiKeyCard({ apiKey, onRevoke }: ApiKeyCardProps) {
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-medium">{apiKey.name}</span>
               {isActive ? (
-                <Badge variant="success">Đang hoạt động</Badge>
+                <Badge variant="success">Active</Badge>
               ) : (
-                <Badge variant="warning">Đã hết hạn</Badge>
+                <Badge variant="warning">Expired</Badge>
               )}
             </div>
             {/* Stack the prefix above the dates so they don't cram onto one
@@ -59,7 +59,7 @@ export function ApiKeyCard({ apiKey, onRevoke }: ApiKeyCardProps) {
                 {apiKey.keyPrefix}...
               </code>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span>Tạo ngày {formatCreatedDate(apiKey.createdAt)}</span>
+                <span>Created {formatCreatedDate(apiKey.createdAt)}</span>
                 <span className="text-muted-foreground/40">·</span>
                 <span>{formatLastUsed(apiKey.lastUsedAt)}</span>
               </div>
@@ -82,7 +82,7 @@ export function ApiKeyCard({ apiKey, onRevoke }: ApiKeyCardProps) {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon">
                   <MoreVertical className="h-4 w-4" />
-                  <span className="sr-only">Thêm tùy chọn</span>
+                  <span className="sr-only">More options</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -91,7 +91,7 @@ export function ApiKeyCard({ apiKey, onRevoke }: ApiKeyCardProps) {
                   onClick={() => onRevoke(apiKey)}
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
-                  Thu hồi khóa
+                  Revoke key
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

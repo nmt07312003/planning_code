@@ -39,7 +39,7 @@ export function IconPicker({
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Tìm trong ${IDEA_ICON_NAMES.length} biểu tượng…`}
+          placeholder={`Search ${IDEA_ICON_NAMES.length} icons…`}
           className="h-8 pl-8 text-sm"
         />
       </div>
@@ -67,7 +67,7 @@ export function IconPicker({
         })}
         {names.length === 0 && (
           <p className="col-span-8 py-4 text-center text-xs text-muted-foreground">
-            Không có biểu tượng nào khớp “{query}”
+            No icons match “{query}”
           </p>
         )}
       </div>

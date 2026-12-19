@@ -12,7 +12,7 @@ import {
   startOfWeek,
   endOfWeek,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { useDroppable } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -252,7 +252,7 @@ export function DayColumn({
 
   // Get formatted date like "January 29"
   const getFormattedDate = () => {
-    return format(date, "d MMMM", { locale: vi });
+    return format(date, "d MMMM", { locale: enGB });
   };
 
   const accent = PLANNER_COLORS[(date.getDay() + 6) % 7]!;
@@ -294,12 +294,12 @@ export function DayColumn({
             <div className="flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground">
               {/* The Today view names the weekday; the toolbar says Today. */}
               {wide
-                ? format(date, "EEEE", { locale: vi })
+                ? format(date, "EEEE", { locale: enGB })
                 : today
-                  ? "Hôm nay"
+                  ? "Today"
                   : isTomorrow(date)
-                    ? "Ngày mai"
-                    : format(date, "EEEE", { locale: vi })}
+                    ? "Tomorrow"
+                    : format(date, "EEEE", { locale: enGB })}
               {pendingTasks.length > 0 && (
                 <span
                   className={cn(
@@ -308,7 +308,7 @@ export function DayColumn({
                       ? "bg-primary/15 text-primary"
                       : "bg-muted text-muted-foreground"
                   )}
-                  aria-label={`${pendingTasks.length} việc chưa xong`}
+                  aria-label={`${pendingTasks.length} incomplete tasks`}
                 >
                   {pendingTasks.length}
                 </span>
@@ -323,7 +323,7 @@ export function DayColumn({
         {/* Reserved on every day so the add bars line up across columns */}
         <div
           className="mx-1 mt-2.5 h-1.5 overflow-hidden rounded-full"
-          aria-label={`${completedTasks.length}/${totalTasks} việc đã xong`}
+          aria-label={`${completedTasks.length}/${totalTasks} ${totalTasks === 1 ? "task" : "tasks"} completed`}
         >
           {
             <div className="h-full w-full bg-primary/10">
@@ -347,8 +347,8 @@ export function DayColumn({
           <ActivityPicker date={dateString} align="end">
             <button
               type="button"
-              title="Từ thư viện"
-              aria-label="Thêm từ thư viện hoạt động"
+              title="From library"
+              aria-label="Add from task library"
               className="mr-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground"
             >
               <Library className="h-3.5 w-3.5" />
@@ -357,7 +357,7 @@ export function DayColumn({
         </div>
         <p className="mt-2 px-1 text-xs text-muted-foreground">
           {totalTasks
-            ? `${completedTasks.length}/${totalTasks} việc đã xong`
+            ? `${completedTasks.length}/${totalTasks} ${totalTasks === 1 ? "task" : "tasks"} completed`
             : "Một ngày mới, thong thả thôi"}
         </p>
       </div>
@@ -369,7 +369,7 @@ export function DayColumn({
       <div
         ref={dayScrollRef}
         role="region"
-        aria-label={`Công việc ngày ${format(date, "d/M/yyyy")}`}
+        aria-label={`Tasks for ${format(date, "d/M/yyyy")}`}
         tabIndex={0}
         className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain rounded-b-2xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
       >
@@ -377,12 +377,12 @@ export function DayColumn({
         <div className={cn("p-2 space-y-2", fill && "pb-24")}>
           {isError ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
-              <p className="text-xs text-destructive">Không tải được</p>
+              <p className="text-xs text-destructive">Unable to load</p>
               <button
                 onClick={() => refetch()}
                 className="text-xs text-muted-foreground hover:text-foreground mt-2 underline"
               >
-                Thử lại
+                Try again
               </button>
             </div>
           ) : isLoading ? (
@@ -426,7 +426,7 @@ export function DayColumn({
                   <div className="flex flex-col items-center gap-1 py-6 text-center text-[12px] text-muted-foreground/80">
                     <Sticker name="mug" size={34} tilt={-6} />
                     {searchQuery.trim()
-                      ? "Không có việc khớp tìm kiếm trong ngày này"
+                      ? "No matching tasks for this day"
                       : "Ngày trống, thư giãn chút nhé"}
                   </div>
                 )}
@@ -435,7 +435,7 @@ export function DayColumn({
               {completedTasks.length > 0 && (
                 <div className="mt-5">
                   <p className="text-xs font-medium text-muted-foreground mb-2 px-1">
-                    Đã xong ({completedTasks.length})
+                    Done ({completedTasks.length})
                   </p>
                   <div className="space-y-2">
                     {completedTasks.map((task) => (

@@ -64,7 +64,7 @@ export function ImportTaskDialog({
     setError(null);
 
     if (!reference.trim()) {
-      setError("Dán liên kết hoặc mã công việc");
+      setError("Paste a task link or ID");
       return;
     }
 
@@ -84,10 +84,9 @@ export function ImportTaskDialog({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Nhập công việc</DialogTitle>
+            <DialogTitle>Import task</DialogTitle>
             <DialogDescription>
-              Dán liên kết hoặc mã từ nguồn đã kết nối. Công việc sẽ vào mục
-              Chưa lên lịch — không ghi ngược lại nguồn.
+              Paste a link or ID from a connected service. The task will appear in Unscheduled. Changes won’t sync back to the original service.
             </DialogDescription>
           </DialogHeader>
 
@@ -96,17 +95,16 @@ export function ImportTaskDialog({
               <div className="flex items-start gap-3 rounded-md border border-dashed p-4">
                 <Plug className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                 <div className="space-y-1 text-sm">
-                  <p className="font-medium">Chưa kết nối nguồn nào</p>
+                  <p className="font-medium">No connected services</p>
                   <p className="text-muted-foreground">
-                    Kết nối trong Cài đặt → Tích hợp, rồi quay lại và
-                    dán liên kết.
+                    Connect a service under Settings → Integrations, then come back and paste the link.
                   </p>
                 </div>
               </div>
             ) : (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="import-reference">Liên kết hoặc mã công việc</Label>
+                  <Label htmlFor="import-reference">Task link or ID</Label>
                   <Input
                     id="import-reference"
                     autoFocus
@@ -119,7 +117,7 @@ export function ImportTaskDialog({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span>Đã kết nối:</span>
+                  <span>Connected:</span>
                   {accounts.map((account) => {
                     const config = getIntegrationProviderConfig(
                       account.provider
@@ -153,7 +151,7 @@ export function ImportTaskDialog({
               onClick={() => handleOpenChange(false)}
               disabled={importMutation.isPending}
             >
-              Hủy
+              Cancel
             </Button>
             <Button
               type="submit"
@@ -162,7 +160,7 @@ export function ImportTaskDialog({
               {importMutation.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Nhập
+              Import
             </Button>
           </DialogFooter>
         </form>

@@ -101,7 +101,7 @@ export function SortableSubtaskItem({
       ref={setActivatorNodeRef}
       {...attributes}
       {...listeners}
-      aria-label={`Sắp xếp lại việc con: ${subtask.title}`}
+      aria-label={`Reorder subtask: ${subtask.title}`}
       data-escape-local={isDragging || undefined}
       className={cn(
         "absolute -left-4 top-1.5 hidden h-5 w-4 items-center justify-center rounded sm:flex",
@@ -158,7 +158,7 @@ export function SortableSubtaskItem({
           onBlur={handleSave}
           onKeyDown={handleKeyDown}
           data-escape-local="true"
-          aria-label={`Sửa việc con: ${subtask.title}`}
+          aria-label={`Edit subtask: ${subtask.title}`}
           className={cn(
             "min-w-0 flex-1 border-none bg-transparent p-0 outline-hidden focus:ring-0",
             size.text,
@@ -168,7 +168,7 @@ export function SortableSubtaskItem({
       ) : (
         <button
           type="button"
-          aria-label={`Sửa việc con: ${subtask.title}`}
+          aria-label={`Edit subtask: ${subtask.title}`}
           ref={(button) => {
             if (button && returnFocus.current) {
               returnFocus.current = false;
@@ -202,7 +202,7 @@ export function SortableSubtaskItem({
       {!compactTiming && (
         <button
           type="button"
-          aria-label={`Xóa việc con: ${subtask.title}`}
+          aria-label={`Delete subtask: ${subtask.title}`}
           onClick={onDelete}
           className={cn(
             "-my-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground/60",

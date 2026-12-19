@@ -122,15 +122,14 @@ export default function IdeasPage() {
             <LayoutGrid className="h-6 w-6" />
           </div>
           <h2 className="text-base font-semibold">
-            Các bảng ý tưởng của bạn nằm ở đây
+            Your idea boards
           </h2>
           <p className="max-w-xs text-sm text-muted-foreground">
-            Tạo mỗi bảng cho một loại ý tưởng — khởi nghiệp, phim, dự án để
-            dành.
+            Create a board for each topic, such as business ideas, films or future projects.
           </p>
           <Button onClick={() => setNewBoardOpen(true)}>
             <Plus className="mr-1.5 h-4 w-4" />
-            Tạo bảng đầu tiên
+            Create your first board
           </Button>
         </div>
         <BoardDialog
@@ -165,7 +164,7 @@ export default function IdeasPage() {
             <SheetTrigger asChild>
               <button
                 className="-ml-1.5 flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-muted active:bg-muted lg:hidden"
-                aria-label="Đổi bảng"
+                aria-label="Switch boards"
               >
                 {activeBoard ? (
                   <BoardIcon
@@ -177,14 +176,14 @@ export default function IdeasPage() {
                   <Lightbulb className="h-5 w-5" />
                 )}
                 <span className="min-w-0 truncate text-base font-semibold tracking-tight">
-                  {activeBoard?.name ?? "Bảng"}
+                  {activeBoard?.name ?? "Board"}
                 </span>
                 <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
               </button>
             </SheetTrigger>
             <SheetContent side="left" className="flex w-72 flex-col p-3">
               <SheetHeader className="mb-3 flex-row items-center justify-between space-y-0">
-                <SheetTitle className="text-left">Bảng</SheetTitle>
+                <SheetTitle className="text-left">Board</SheetTitle>
                 <button
                   onClick={() => {
                     if (boardSearchOpen) {
@@ -194,7 +193,7 @@ export default function IdeasPage() {
                       setBoardSearchOpen(true);
                     }
                   }}
-                  aria-label="Tìm bảng"
+                  aria-label="Find a board"
                   className={cn(
                     "mr-6 flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground",
                     boardSearchOpen && "bg-muted text-foreground"
@@ -243,7 +242,7 @@ export default function IdeasPage() {
             <ViewSearch
               value={cardQuery}
               onChange={setCardQuery}
-              placeholder="Tìm ý tưởng…"
+              placeholder="Search ideas…"
             />
           </div>
         </div>

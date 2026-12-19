@@ -192,7 +192,7 @@ export function KanbanBoard({
           >
             <div
               className="grid h-full min-h-0 min-w-[1260px] grid-cols-7 grid-rows-[minmax(0,1fr)] gap-2"
-              aria-label="Công việc trong tuần"
+              aria-label="Tasks this week"
             >
               {dates.map((date) => (
                 <DayColumn

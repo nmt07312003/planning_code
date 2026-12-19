@@ -79,7 +79,7 @@ function TrayTask({
       <GripVertical className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
       <button
         type="button"
-        aria-label="Đánh dấu hoàn thành"
+        aria-label="Mark as complete"
         onClick={() => complete.mutate({ id: task.id, completed: true })}
         className="h-4 w-4 shrink-0 rounded-full border border-muted-foreground/50 transition-colors hover:border-primary hover:bg-primary/20"
       />
@@ -111,7 +111,7 @@ function TrayActivity({
   return (
     <div
       draggable
-      title={`${activity.title} · kéo vào lịch để thêm vào ngày đó`}
+      title={`${activity.title} · Drag onto the calendar to schedule`}
       onDragStart={(e) => {
         setSchedulePayload({
           kind: "activity",
@@ -142,8 +142,8 @@ function TrayActivity({
       </div>
       <button
         type="button"
-        aria-label={`Chọn ngày cho ${activity.title}`}
-        title="Chọn ngày để thêm việc"
+        aria-label={`Choose dates for ${activity.title}`}
+        title="Choose dates to add tasks"
         onClick={onSchedule}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pastel-violet text-pastel-violet-fg hover:bg-accent"
       >
@@ -193,21 +193,21 @@ export function TaskTray({
   return (
     <div
       className="overview-task-tray flex h-full min-h-0 flex-col rounded-xl border border-border/60 bg-card p-3"
-      aria-label="Thư viện kéo thả"
+      aria-label="Drag-and-drop library"
     >
-      <h2 className="text-sm font-semibold">Góc công việc</h2>
+      <h2 className="text-sm font-semibold">Task tray</h2>
       <p className="mt-1 text-xs text-muted-foreground">
-        Kéo việc vào lịch hoặc chọn ngày từ thư viện.
+        Drag a task onto the calendar or pick a date from the library.
       </p>
       <div
         role="group"
-        aria-label="Danh sách công việc"
+        aria-label="Task list"
         className="mt-2 grid shrink-0 grid-cols-2 gap-1 rounded-lg bg-muted p-1"
       >
         {(
           [
-            ["library", "Thư viện"],
-            ["tasks", "Việc cần xếp"],
+            ["library", "Library"],
+            ["tasks", "To schedule"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -239,14 +239,14 @@ export function TaskTray({
             >
               <input
                 value={value}
-                aria-label="Tên việc và thời lượng"
+                aria-label="Task name and duration"
                 onChange={(e) => setValue(e.target.value)}
-                placeholder="Việc mới, vd: Đọc sách 30m"
+                placeholder="e.g. Read 30m"
                 className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-background/60 px-3 text-[13px] outline-none placeholder:text-muted-foreground/70 focus:border-primary"
               />
               <button
                 type="submit"
-                aria-label="Thêm công việc"
+                aria-label="Add task"
                 disabled={!parsed.title || createTask.isPending}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
               >
@@ -255,14 +255,14 @@ export function TaskTray({
             </form>
             {parsed.mins !== null && parsed.title && (
               <p className="mt-1 text-[11px] text-muted-foreground">
-                Ước lượng: {formatMinutes(parsed.mins)}
+                Estimate: {formatMinutes(parsed.mins)}
               </p>
             )}
 
-            <Section title="Chưa lên lịch" count={openBacklog.length}>
+            <Section title="Unscheduled" count={openBacklog.length}>
               {openBacklog.length === 0 ? (
                 <Empty sticker="pencil">
-                  Chưa có công việc nào. Thêm ở ô phía trên.
+                  No tasks yet. Add one above.
                 </Empty>
               ) : (
                 openBacklog.map((t) => (
@@ -272,12 +272,12 @@ export function TaskTray({
             </Section>
 
             <Section
-              title="Tuần này, chưa xếp giờ"
+              title="No time set this week"
               count={weekUnblocked.length}
             >
               {weekUnblocked.length === 0 ? (
                 <Empty sticker="star">
-                  Mọi công việc tuần này đều đã có khung giờ.
+                  All tasks for this week have a time block.
                 </Empty>
               ) : (
                 weekUnblocked.map((t) => (
@@ -294,33 +294,33 @@ export function TaskTray({
               to="/app/activities"
               className="mt-3 inline-flex min-h-9 items-center justify-center gap-1 rounded-lg border border-border text-sm font-medium text-primary hover:bg-accent"
             >
-              <Plus className="h-4 w-4" /> Tạo mẫu việc
+              <Plus className="h-4 w-4" /> New template
             </Link>
             {activities.length > 0 && (
               <label className="mt-3 flex items-center gap-2 rounded-lg border border-border px-2 focus-within:border-primary">
                 <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <input
-                  aria-label="Tìm trong góc thư viện"
-                  placeholder="Tìm việc…"
+                  aria-label="Search task library"
+                  placeholder="Find a task…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none"
                 />
               </label>
             )}
-            <Section title="Việc dùng lại" count={visibleActivities.length}>
+            <Section title="Reusable tasks" count={visibleActivities.length}>
               {activities.length === 0 ? (
                 <Empty sticker="book">
-                  Chưa có hoạt động nào.{" "}
+                  No activities yet.{" "}
                   <Link
                     to="/app/activities"
                     className="text-primary hover:underline"
                   >
-                    Tạo trong Thư viện
+                    Create in library
                   </Link>
                 </Empty>
               ) : visibleActivities.length === 0 ? (
-                <Empty>Không có việc khớp từ khóa.</Empty>
+                <Empty>No tasks match your search.</Empty>
               ) : (
                 visibleActivities.map((a) => (
                   <TrayActivity
@@ -338,7 +338,7 @@ export function TaskTray({
         <React.Suspense
           fallback={
             <p role="status" className="mt-2 text-sm text-muted-foreground">
-              Đang mở lịch…
+              Opening calendar…
             </p>
           }
         >

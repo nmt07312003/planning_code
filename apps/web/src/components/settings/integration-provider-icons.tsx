@@ -30,7 +30,7 @@ export const INTEGRATION_PROVIDER_CONFIG: Record<string, IntegrationProviderConf
     name: "Todoist",
     icon: TodoistIcon,
     chipColor: "#E44332",
-    blurb: "Nhập từng công việc vào mục Chưa lên lịch. Không ghi ngược lại Todoist.",
+    blurb: "Import individual tasks into Unscheduled. Changes are never sent back to Todoist.",
   },
 };
 

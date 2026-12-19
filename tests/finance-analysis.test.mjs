@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { budgetCatalog, budgetProgress, financialInsights, monthlyTrend, spendingCalendar, validDate, weekBounds, weeklyReport } from '../apps/finance/public/finance-analysis.mjs';
+import { expenseLabel, budgetCatalog, budgetProgress, financialInsights, monthlyTrend, spendingCalendar, validDate, weekBounds, weeklyReport } from '../apps/finance/public/finance-analysis.mjs';
 const data = {
   templates: [{ id: 'shop', name: 'Mua sắm', scope: 'ca-nhan', icon: '👕' }],
   personal: [
@@ -73,7 +73,7 @@ test('current-month comparison is aligned to elapsed days and never calls surplu
   assert.equal(compare.change, 120); assert.equal(compare.comparison.to, '2026-11-11');
   assert.equal(facts.find(f => f.remaining !== undefined).remaining, 900);
   assert.equal(facts.find(f => f.budget).budget.remaining, -100);
-  assert.ok(facts.some(f => f.title.includes('chưa điền')));
+  assert.ok(facts.some(f => f.title.includes('missing amount')));
 });
 test('weekend share uses only actual recorded expenses in the selected week', () => {
   const fact = financialInsights(data, '2026-12-06', '2026-12-11').find(f => f.share !== undefined);
@@ -82,6 +82,18 @@ test('weekend share uses only actual recorded expenses in the selected week', ()
 test('missing baselines and zero income never manufacture percentages', () => {
   const facts = financialInsights({}, '2026-12-11', '2026-12-11');
   assert.ok(!facts.some(f => f.change !== undefined || f.remaining !== undefined));
-  assert.ok(facts.some(f => f.title.includes('Chưa đủ')));
+  assert.ok(facts.some(f => f.title.includes('Insufficient data')));
   assert.equal(financialInsights(data, '2027-01-01', '2026-12-11').length, 1);
+});
+
+test('English labels keep old budget keys, transaction names and custom notes intact', () => {
+  const ledger = structuredClone(data);
+  const snapshot = structuredClone(ledger);
+  const item = budgetCatalog(ledger).find(c => c.key === 'ca-nhan:t:shop');
+  assert.equal(item.name, 'Personal · Shopping');
+  assert.equal(expenseLabel(ledger.personal[0]), 'Shopping');
+  assert.equal(expenseLabel({ name: 'Ăn sáng' }), 'Ăn sáng');
+  assert.equal(expenseLabel({ name: 'Bữa cơm lớp', activityId: 'custom' }), 'Bữa cơm lớp');
+  assert.equal(budgetProgress(ledger, '2026-12', '2026-12-11').find(b => b.categoryKey === item.key).spent, 600);
+  assert.deepEqual(ledger, snapshot);
 });

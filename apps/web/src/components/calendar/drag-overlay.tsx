@@ -170,7 +170,7 @@ function BlockDragPreview({ block, dropPreview, dragType }: BlockDragPreviewProp
           className="text-xs mt-1 opacity-80"
           style={{ color: block.color ? "white" : "var(--muted-foreground)" }}
         >
-          {isResizing ? "Đang đổi thời lượng..." : "Đang di chuyển..."}
+          {isResizing ? "Resizing…" : "Moving…"}
         </p>
       </div>
 
@@ -237,7 +237,7 @@ function EventDragPreview({
           <p className="text-sm font-medium truncate">{event.title}</p>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
-          {isResizing ? "Đang đổi thời lượng sự kiện…" : "Đang di chuyển sự kiện…"}
+          {isResizing ? "Resizing event…" : "Moving event…"}
         </p>
       </div>
 

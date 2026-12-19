@@ -42,19 +42,19 @@ export function ParallelBlocks({
         <button
           type="button"
           className="mx-auto flex h-7 max-w-full items-center gap-1 rounded-full bg-primary/10 px-2 text-xs font-medium text-primary hover:bg-primary/20"
-          aria-label={`${parallel.length} việc song song ngày ${format(day, "d/M")}`}
+          aria-label={`${parallel.length} overlapping tasks on ${format(day, "d/M")}`}
         >
           <Layers3 className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{parallel.length} việc song song</span>
+          <span className="truncate">{parallel.length} overlapping tasks</span>
         </button>
       </PopoverTrigger>
       <PopoverContent
         align="center"
         className="w-80 max-w-[calc(100vw-24px)] p-3"
       >
-        <h3 className="font-semibold">Việc song song · {format(day, "d/M")}</h3>
+        <h3 className="font-semibold">Overlapping tasks · {format(day, "d/M")}</h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Cùng khung giờ vẫn được nhé. Chọn một việc để xem đầy đủ.
+          Tasks can share a time slot. Select a task for details.
         </p>
         <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
           {parallel.map((block) => {
@@ -97,7 +97,7 @@ export function ParallelBlocks({
                 )}
                 <button
                   type="button"
-                  aria-label={`Xóa ${block.title}`}
+                  aria-label={`Delete ${block.title}`}
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => onDelete(block)}
                 >
@@ -112,7 +112,7 @@ export function ParallelBlocks({
           to="/app/calendar"
           search={{ date: format(day, "yyyy-MM-dd") }}
         >
-          Mở lịch ngày này
+          Open this day in Calendar
         </Link>
       </PopoverContent>
     </Popover>

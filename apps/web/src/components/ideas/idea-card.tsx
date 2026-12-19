@@ -117,20 +117,20 @@ function IdeaMenuItems({
     <>
       <C.Item onSelect={handlers.onAddToToday}>
         <LayoutGrid className="mr-2 h-4 w-4" />
-        Thêm vào Hôm nay
+        Add to Today
       </C.Item>
       <C.Item onSelect={handlers.onSendToBacklog}>
         <Inbox className="mr-2 h-4 w-4" />
-        Chuyển về Chưa lên lịch
+        Move to Unscheduled
       </C.Item>
       <C.Sub>
         <C.SubTrigger>
           <Calendar className="mr-2 h-4 w-4" />
-          Lên lịch
+          Schedule
         </C.SubTrigger>
         <C.SubContent>
-          <C.Item onSelect={handlers.onScheduleTomorrow}>Ngày mai</C.Item>
-          <C.Item onSelect={handlers.onScheduleNextWeek}>Tuần sau</C.Item>
+          <C.Item onSelect={handlers.onScheduleTomorrow}>Tomorrow</C.Item>
+          <C.Item onSelect={handlers.onScheduleNextWeek}>Next week</C.Item>
         </C.SubContent>
       </C.Sub>
 
@@ -138,13 +138,13 @@ function IdeaMenuItems({
 
       <C.Item onSelect={handlers.onEdit}>
         <Pencil className="mr-2 h-4 w-4" />
-        Sửa
+        Edit
       </C.Item>
       {otherColumns.length > 0 && (
         <C.Sub>
           <C.SubTrigger>
             <Columns3 className="mr-2 h-4 w-4" />
-            Chuyển sang cột
+            Move to column
           </C.SubTrigger>
           <C.SubContent>
             {otherColumns.map((col) => (
@@ -166,7 +166,7 @@ function IdeaMenuItems({
         className="text-destructive focus:text-destructive focus:bg-destructive/10"
       >
         <Trash2 className="mr-2 h-4 w-4" />
-        Xóa
+        Delete
       </C.Item>
     </>
   );
@@ -318,11 +318,11 @@ export function IdeaCard({
           type="button"
           role="checkbox"
           aria-checked={isCompleted}
-          aria-label={`${isCompleted ? "Đánh dấu chưa xong" : "Hoàn thành"}: ${idea.title}`}
+          aria-label={`${isCompleted ? "Mark as incomplete" : "Complete"}: ${idea.title}`}
           title={
             isCompleted
-              ? "Đã hoàn thành · Bấm để mở lại"
-              : "Đánh dấu hoàn thành"
+              ? "Completed · Select to reopen"
+              : "Mark as complete"
           }
           disabled={overlay || updateIdea.isPending}
           onClick={toggleComplete}
@@ -372,7 +372,7 @@ export function IdeaCard({
             <PopoverTrigger asChild>
               <button
                 type="button"
-                aria-label="Thời gian ước lượng"
+                aria-label="Time estimate"
                 onClick={(e) => e.stopPropagation()}
                 className={cn(
                   "shrink-0 rounded bg-muted/50 px-1.5 py-0.5",
@@ -402,7 +402,7 @@ export function IdeaCard({
           <PopoverTrigger asChild>
             <button
               type="button"
-              aria-label="Ưu tiên"
+              aria-label="Priority"
               onClick={(e) => e.stopPropagation()}
               className={cn(
                 "shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold transition-all duration-150",
@@ -434,7 +434,7 @@ export function IdeaCard({
             className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 hover:underline dark:text-emerald-400"
           >
             <Check className="h-3 w-3" strokeWidth={2.5} />
-            Mở công việc
+            Open task
           </Link>
         )}
       </div>
@@ -456,7 +456,7 @@ export function IdeaCard({
             <DropdownMenuTrigger asChild>
               <button
                 className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-                aria-label="Thao tác ý tưởng"
+                aria-label="Idea actions"
               >
                 <MoreHorizontal className="h-3.5 w-3.5" />
               </button>

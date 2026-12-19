@@ -25,14 +25,14 @@ export function DescriptionField({
   return (
     <div className="space-y-1.5">
       <Label className="text-xs font-medium text-muted-foreground">
-        Ghi chú
+        Notes
       </Label>
       {isEditing ? (
         <div onBlur={onBlur}>
           <RichTextEditor
             value={description}
             onChange={onChange}
-            placeholder="Ghi chú..."
+            placeholder="Notes…"
             minHeight="100px"
           />
         </div>
@@ -48,7 +48,7 @@ export function DescriptionField({
           {description ? (
             <HtmlContent html={description} />
           ) : (
-            <span className="text-sm">Ghi chú...</span>
+            <span className="text-sm">Notes…</span>
           )}
         </div>
       )}

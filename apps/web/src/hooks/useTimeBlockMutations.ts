@@ -35,16 +35,16 @@ export function useCreateTimeBlock() {
       );
 
       toast({
-        title: "Đã tạo khung giờ",
-        description: `Đã xếp "${newTimeBlock.title}".`,
+        title: "Time block created",
+        description: `Scheduled "${newTimeBlock.title}".`,
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Tạo khung giờ thất bại",
+        title: "Unable to create time block",
         description:
-          error instanceof Error ? error.message : "Lỗi không xác định",
+          error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -80,9 +80,9 @@ export function useUpdateTimeBlock() {
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Cập nhật khung giờ thất bại",
+        title: "Unable to update time block",
         description:
-          error instanceof Error ? error.message : "Lỗi không xác định",
+          error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -128,16 +128,16 @@ export function useQuickSchedule() {
       );
 
       toast({
-        title: "Đã xếp lịch công việc",
-        description: `Đã thêm "${newTimeBlock.title}" vào lịch.`,
+        title: "Task scheduled",
+        description: `Added "${newTimeBlock.title}" on the calendar.`,
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Xếp lịch công việc thất bại",
+        title: "Unable to schedule task",
         description:
-          error instanceof Error ? error.message : "Lỗi không xác định",
+          error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -164,16 +164,16 @@ export function useAutoSchedule() {
       );
 
       toast({
-        title: "Đã xếp lịch công việc",
-        description: `Đã thêm "${newTimeBlock.title}" vào lịch.`,
+        title: "Task scheduled",
+        description: `Added "${newTimeBlock.title}" on the calendar.`,
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Xếp lịch công việc thất bại",
+        title: "Unable to schedule task",
         description:
-          error instanceof Error ? error.message : "Lỗi không xác định",
+          error instanceof Error ? error.message : "Unknown error",
       });
     },
   });

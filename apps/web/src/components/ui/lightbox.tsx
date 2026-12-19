@@ -314,7 +314,7 @@ export function Lightbox({ items, initialIndex = 0, open, onClose }: LightboxPro
             autoPlay
             className="max-h-full max-w-full"
           >
-            Trình duyệt không hỗ trợ phát video.
+            This browser doesn’t support video playback.
           </video>
         )}
 
@@ -336,7 +336,7 @@ export function Lightbox({ items, initialIndex = 0, open, onClose }: LightboxPro
             <div className="space-y-1">
               <p className="text-base font-medium">{currentItem.filename}</p>
               <p className="text-sm text-white/50">
-                Không xem trước được loại tệp này.
+                Preview unavailable for this file type.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -346,7 +346,7 @@ export function Lightbox({ items, initialIndex = 0, open, onClose }: LightboxPro
                 className="gap-2"
               >
                 <Download className="h-4 w-4" />
-                Tải về
+                Download
               </Button>
               <Button
                 variant="outline"
@@ -354,7 +354,7 @@ export function Lightbox({ items, initialIndex = 0, open, onClose }: LightboxPro
                 className="gap-2 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
               >
                 <ExternalLink className="h-4 w-4" />
-                Mở trong tab mới
+                Open in new tab
               </Button>
             </div>
           </div>

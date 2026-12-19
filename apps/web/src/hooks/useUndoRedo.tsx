@@ -52,7 +52,7 @@ export function UndoRedoProvider({ children }: { children: React.ReactNode }) {
       const entry = from.current.pop();
       if (!entry) {
         toast({
-          title: kind === "undo" ? "Không có gì để hoàn tác" : "Không có gì để làm lại",
+          title: kind === "undo" ? "Nothing to undo" : "Nothing to redo",
         });
         return;
       }
@@ -61,7 +61,7 @@ export function UndoRedoProvider({ children }: { children: React.ReactNode }) {
         await (kind === "undo" ? entry.undo() : entry.redo());
         to.current.push(entry);
         toast({
-          title: kind === "undo" ? "Đã hoàn tác" : "Đã làm lại",
+          title: kind === "undo" ? "Undone" : "Redone",
           description: entry.label,
         });
       } catch (err) {
@@ -69,8 +69,8 @@ export function UndoRedoProvider({ children }: { children: React.ReactNode }) {
         from.current.push(entry);
         toast({
           variant: "destructive",
-          title: kind === "undo" ? "Không hoàn tác được" : "Không làm lại được",
-          description: err instanceof Error ? err.message : "Lỗi không xác định",
+          title: kind === "undo" ? "Unable to undo" : "Unable to redo",
+          description: err instanceof Error ? err.message : "Unknown error",
         });
       } finally {
         busy.current = false;

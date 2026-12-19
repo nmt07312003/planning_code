@@ -41,7 +41,7 @@ export default function WelcomePage() {
       className={`welcome-page welcome-theme-${theme} ${effects ? "welcome-motion-enabled" : "welcome-still"}`}
     >
       <Helmet>
-        <title>Không gian của bạn · Life Planner</title>
+        <title>Your workspace · Life Planner</title>
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
       <div className="welcome-background" aria-hidden="true">
@@ -114,32 +114,32 @@ export default function WelcomePage() {
         <Link
           to="/"
           className="welcome-brand"
-          aria-label="Life Planner — trang chọn chức năng"
+          aria-label="Life Planner home"
         >
           <StickerArt name="bunny" size={36} tilt={-4} />
           <span>
-            Life Planner<small>Lịch · Thu chi · Đầu tư</small>
+            Life Planner<small>Planner · Finance · Investments</small>
           </span>
         </Link>
         <div className="welcome-controls">
           <div
             className="welcome-themes"
             role="group"
-            aria-label="Nền trang đầu"
+            aria-label="Home screen theme"
           >
             <button
               type="button"
               aria-pressed={theme === "light"}
               onClick={() => changeTheme("light")}
             >
-              <Sun size={14} /> Sáng
+              <Sun size={14} /> Light
             </button>
             <button
               type="button"
               aria-pressed={theme === "dark"}
               onClick={() => changeTheme("dark")}
             >
-              <Moon size={14} /> Tối
+              <Moon size={14} /> Dark
             </button>
           </div>
           <button
@@ -147,10 +147,10 @@ export default function WelcomePage() {
             type="button"
             aria-pressed={effects}
             onClick={toggleEffects}
-            title="Bật hoặc tắt hiệu ứng chuyển động"
+            title="Toggle animations"
           >
             <Sparkles size={15} />
-            <span>Hiệu ứng {effects ? "bật" : "tắt"}</span>
+            <span>Motion {effects ? "on" : "off"}</span>
           </button>
         </div>
       </header>
@@ -171,34 +171,33 @@ export default function WelcomePage() {
           </span>
         </div>
         <div className="welcome-eyebrow">
-          <span /> KHÔNG GIAN CÁ NHÂN
+          <span /> YOUR WORKSPACE
         </div>
         <h1 id="welcome-title">
-          Hôm nay,
+          What’s on
           <br />
-          <em>bạn muốn làm gì?</em>
+          <em>your mind today?</em>
         </h1>
         <p className="welcome-intro">
-          Chọn lịch để sắp xếp công việc, thu chi để quản lý tài chính, hoặc
-          đầu tư để theo dõi thị trường chứng khoán.
+          Plan your week, manage your money or follow the stock market.
         </p>
-        <div className="welcome-choices" aria-label="Chọn chức năng">
+        <div className="welcome-choices" aria-label="Choose a workspace">
           <Link className="welcome-choice welcome-calendar" to="/app/dashboard">
             <div className="welcome-choice-top">
               <span className="welcome-choice-icon">
                 <StickerArt name="notebook" size={42} tilt={-7} />
               </span>
               <span className="welcome-choice-kicker">
-                KẾ HOẠCH & TẬP TRUNG
+                PLANNING & FOCUS
               </span>
               <ArrowUpRight className="welcome-choice-arrow" size={23} />
             </div>
             <div className="welcome-choice-title">
-              Lịch <span>01</span>
+              Planner <span>01</span>
             </div>
-            <p>Sắp xếp công việc và theo dõi tiến độ.</p>
+            <p>Schedule tasks and track your progress.</p>
             <span className="welcome-choice-cta">
-              Mở lịch <span>→</span>
+              Open Planner <span>→</span>
             </span>
             <span className="welcome-card-doodle" aria-hidden="true">
               <WelcomeChecklist />
@@ -209,15 +208,15 @@ export default function WelcomePage() {
               <span className="welcome-choice-icon">
                 <WelcomePig size={43} />
               </span>
-              <span className="welcome-choice-kicker">TÀI CHÍNH CÁ NHÂN</span>
+              <span className="welcome-choice-kicker">PERSONAL FINANCE</span>
               <ArrowUpRight className="welcome-choice-arrow" size={23} />
             </div>
             <div className="welcome-choice-title">
-              Thu chi <span>02</span>
+              Finance <span>02</span>
             </div>
-            <p>Ghi thu nhập, chi tiêu và theo dõi ngân sách.</p>
+            <p>Record income and expenses and track your budgets.</p>
             <span className="welcome-choice-cta">
-              Mở thu chi <span>→</span>
+              Open Finance <span>→</span>
             </span>
             <span className="welcome-card-doodle" aria-hidden="true">
               <WelcomeSavings />
@@ -229,16 +228,16 @@ export default function WelcomePage() {
                 <WelcomeChart size={43} />
               </span>
               <span className="welcome-choice-kicker">
-                CHỨNG KHOÁN & DÒNG TIỀN
+                STOCKS & MONEY FLOW
               </span>
               <ArrowUpRight className="welcome-choice-arrow" size={23} />
             </div>
             <div className="welcome-choice-title">
-              Đầu tư <span>03</span>
+              Investments <span>03</span>
             </div>
-            <p>Phân tích cổ phiếu, dòng tiền, cảnh báo và giao dịch giả lập.</p>
+            <p>Analyse stocks, track money flow, set alerts and practise trading.</p>
             <span className="welcome-choice-cta">
-              Mở đầu tư <span>→</span>
+              Open Investments <span>→</span>
             </span>
             <span className="welcome-card-doodle" aria-hidden="true">
               <WelcomeTrend />
@@ -253,7 +252,7 @@ export default function WelcomePage() {
             <StickerArt name="bunny" size={25} tilt={4} />
           </span>
           <span>
-            Life Planner<small>Lịch · Thu chi · Đầu tư</small>
+            Life Planner<small>Planner · Finance · Investments</small>
           </span>
         </div>
       </footer>

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { Loader2, Search } from "lucide-react";
 import type { LibraryActivity } from "@open-sunsama/types";
 import {
@@ -76,7 +76,7 @@ export function ActivityPicker({
   );
   const allVisible =
     filtered.length > 0 && filtered.every((a) => selected.has(a.id));
-  const dayLabel = format(parseISO(date), "EEEE, d/M", { locale: vi });
+  const dayLabel = format(parseISO(date), "EEEE, d/M", { locale: enGB });
 
   React.useEffect(() => {
     setSelected(new Set());
@@ -118,7 +118,7 @@ export function ActivityPicker({
         <div className="flex items-center gap-3 border-b border-border/60 px-4 py-3">
           <Sticker name="book" size={36} tilt={-6} />
           <div>
-            <div className="text-sm font-semibold">Chọn việc cho ngày</div>
+            <div className="text-sm font-semibold">Choose tasks for</div>
             <div className="text-sm capitalize text-muted-foreground">
               {dayLabel}
             </div>
@@ -126,13 +126,13 @@ export function ActivityPicker({
         </div>
         {list.length === 0 ? (
           <div className="px-4 py-5 text-center text-sm text-muted-foreground">
-            Lưu các việc hay làm vào thư viện trước nhé.
+            Save your regular tasks in the library first.
             <Link
               to="/app/activities"
               onClick={() => setOpen(false)}
               className="mt-3 inline-flex rounded-lg bg-primary px-3 py-2 font-medium text-primary-foreground"
             >
-              Tạo việc trong thư viện
+              Create a library task
             </Link>
           </div>
         ) : (
@@ -144,14 +144,14 @@ export function ActivityPicker({
                 value={query}
                 disabled={busy}
                 onChange={(e) => setQuery(e.target.value)}
-                aria-label="Tìm việc trong thư viện"
-                placeholder="Tìm việc, có dấu hoặc không dấu…"
+                aria-label="Search the task library"
+                placeholder="Search with or without accents…"
                 className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
               />
             </div>
             <div className="flex items-center justify-between px-4 py-2 text-sm">
               <span className="text-muted-foreground">
-                {filtered.length} việc
+                {filtered.length} tasks
               </span>
               <button
                 type="button"
@@ -169,17 +169,17 @@ export function ActivityPicker({
                 }
                 className="rounded px-1 py-1 font-medium text-primary disabled:opacity-40"
               >
-                {allVisible ? "Bỏ chọn kết quả" : "Chọn tất cả kết quả"}
+                {allVisible ? "Clear selection" : "Select all results"}
               </button>
             </div>
             <fieldset
               disabled={busy}
-              aria-label="Các việc trong thư viện"
+              aria-label="Library tasks"
               className="max-h-[min(320px,40dvh)] overflow-y-auto px-2 pb-2"
             >
               {filtered.length === 0 ? (
                 <p className="px-2 py-4 text-center text-sm text-muted-foreground">
-                  Không tìm thấy việc. Thử từ khóa khác nhé.
+                  No tasks found. Try another search.
                 </p>
               ) : (
                 filtered.map((a) => (
@@ -212,8 +212,8 @@ export function ActivityPicker({
             <div className="space-y-2 border-t border-border/60 p-3">
               <div aria-live="polite" className="text-sm text-muted-foreground">
                 {chosen.length
-                  ? `${chosen.length} việc đã chọn · dự kiến ${formatActivityMinutes(totalMins)}`
-                  : "Chọn các việc bạn muốn làm trong ngày."}
+                  ? `${chosen.length} ${chosen.length === 1 ? "task" : "tasks"} selected · Estimated ${formatActivityMinutes(totalMins)}`
+                  : "Choose the tasks you want to do that day."}
               </div>
               <button
                 type="button"
@@ -223,10 +223,10 @@ export function ActivityPicker({
               >
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />}
                 {busy
-                  ? "Đang thêm…"
+                  ? "Adding…"
                   : chosen.length
-                    ? `Thêm ${chosen.length} việc vào ngày`
-                    : "Chọn việc để thêm"}
+                    ? `Add ${chosen.length} ${chosen.length === 1 ? "task" : "tasks"}`
+                    : "Select tasks to add"}
               </button>
               <Link
                 to="/app/activities"
@@ -236,7 +236,7 @@ export function ActivityPicker({
                 }}
                 className="block rounded py-1 text-center text-sm text-primary"
               >
-                Quản lý thư viện
+                Manage library
               </Link>
             </div>
           </>

@@ -86,7 +86,7 @@ export function AttachmentPreview({
             text:
               text +
               (blob.size > 512_000
-                ? "\n… Xem phần còn lại trong bản tải xuống."
+                ? "\n… Download the file to see the rest."
                 : ""),
           });
       } else {
@@ -100,7 +100,7 @@ export function AttachmentPreview({
     };
     void load().catch((e) => {
       if (active && e.name !== "AbortError")
-        setError("Chưa mở được tệp. Bạn có thể thử lại hoặc tải về.");
+        setError("Unable to open this file. Try again or download it.");
     });
     return () => {
       active = false;
@@ -120,8 +120,7 @@ export function AttachmentPreview({
               {file.filename}
             </DialogTitle>
             <p className="mt-1 text-xs text-muted-foreground">
-              {file.size ? formatFileSize(file.size) + " · " : ""}Xem tài liệu
-              đính kèm
+              {file.size ? formatFileSize(file.size) + " · " : ""}Preview attachment
             </p>
           </div>
           {kind === "image" && resource && (
@@ -129,7 +128,7 @@ export function AttachmentPreview({
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Thu nhỏ ảnh"
+                aria-label="Zoom out"
                 disabled={zoom <= 0.5}
                 onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
               >
@@ -141,7 +140,7 @@ export function AttachmentPreview({
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Phóng to ảnh"
+                aria-label="Zoom in"
                 disabled={zoom >= 3}
                 onClick={() => setZoom((z) => Math.min(3, z + 0.25))}
               >
@@ -154,12 +153,12 @@ export function AttachmentPreview({
             variant="outline"
             onClick={() =>
               void downloadAttachment(file).catch(() =>
-                toast({ variant: "destructive", title: "Chưa tải được tệp" })
+                toast({ variant: "destructive", title: "Unable to load file" })
               )
             }
           >
             <Download className="mr-1.5 h-4 w-4" />
-            Tải xuống
+            Download
           </Button>
         </div>
         <div className="min-h-0 flex-1 overflow-auto bg-muted/25 p-3">
@@ -167,11 +166,10 @@ export function AttachmentPreview({
             <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
               <FileText className="h-14 w-14 text-primary" />
               <h3 className="font-semibold">
-                Tài liệu này mở bằng ứng dụng trên máy
+                Open this file in a desktop app
               </h3>
               <p className="max-w-md text-sm text-muted-foreground">
-                Word, Excel, PowerPoint và ZIP được giữ nguyên để bạn dùng làm
-                tài liệu tham khảo. Bấm Tải xuống rồi mở bằng ứng dụng phù hợp.
+                Download the original Word, Excel, PowerPoint or ZIP file and open it in a compatible app.
               </p>
             </div>
           ) : error ? (
@@ -185,7 +183,7 @@ export function AttachmentPreview({
                 onClick={() => setAttempt((n) => n + 1)}
               >
                 <RotateCw className="mr-2 h-4 w-4" />
-                Thử lại
+                Try again
               </Button>
             </div>
           ) : !resource ? (
@@ -194,7 +192,7 @@ export function AttachmentPreview({
               className="flex h-full items-center justify-center gap-2"
             >
               <Loader2 className="h-5 w-5 animate-spin" />
-              Đang mở tài liệu…
+              Opening file…
             </div>
           ) : kind === "image" ? (
             <div className="flex min-h-full items-start justify-center">
@@ -209,7 +207,7 @@ export function AttachmentPreview({
                 }}
                 onError={() =>
                   setError(
-                    "Không đọc được ảnh này. Hãy thử tải bản gốc về máy."
+                    "Unable to display this image. Try downloading the original."
                   )
                 }
               />
@@ -218,7 +216,7 @@ export function AttachmentPreview({
             <Suspense
               fallback={
                 <p role="status" className="p-4 text-sm">
-                  Đang mở bộ đọc PDF…
+                  Opening PDF viewer…
                 </p>
               }
             >
@@ -231,7 +229,7 @@ export function AttachmentPreview({
               className="h-full w-full"
               onError={() =>
                 setError(
-                  "Trình duyệt chưa đọc được video này. Bạn có thể tải về để mở."
+                  "Your browser can’t play this video. Download it to play it locally."
                 )
               }
             />
@@ -264,7 +262,7 @@ export function AttachmentCard({
     >
       <button
         type="button"
-        aria-label={`Xem ${file.filename}`}
+        aria-label={`Preview ${file.filename}`}
         onClick={() => setOpen(true)}
         className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left hover:bg-primary/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
       >
@@ -288,12 +286,12 @@ export function AttachmentCard({
             {file.size ? `${formatFileSize(file.size)} · ` : ""}
             {attachmentPreviewKind(file.contentType, file.filename) ===
             "download"
-              ? "Tài liệu tham khảo"
-              : "Xem ngay trong web"}
+              ? "Reference files"
+              : "Preview in browser"}
           </span>
           <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary">
             <Eye className="h-3.5 w-3.5" />
-            Mở tài liệu
+            Open file
           </span>
         </span>
       </button>

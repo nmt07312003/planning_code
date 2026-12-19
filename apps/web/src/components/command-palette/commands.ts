@@ -44,7 +44,7 @@ export const COMMANDS: Command[] = [
   // Actions (most useful first)
   {
     id: "add-task",
-    title: "Thêm công việc",
+    title: "Add task",
     shortcut: "A",
     category: "actions",
     keywords: ["add", "create", "new", "task"],
@@ -57,7 +57,7 @@ export const COMMANDS: Command[] = [
   },
   {
     id: "shortcuts",
-    title: "Phím tắt",
+    title: "Keyboard shortcuts",
     shortcut: "?",
     category: "actions",
     keywords: ["shortcuts", "keyboard", "help", "keys", "hotkeys"],
@@ -71,7 +71,7 @@ export const COMMANDS: Command[] = [
 
   {
     id: "import-task",
-    title: "Nhập công việc từ liên kết",
+    title: "Import task from link",
     category: "actions",
     keywords: ["import", "link", "paste", "todoist", "integration", "source"],
     icon: "Download",
@@ -85,7 +85,7 @@ export const COMMANDS: Command[] = [
   // Navigation
   {
     id: "tasks",
-    title: "Công việc",
+    title: "Tasks",
     category: "navigation",
     keywords: ["tasks", "board", "kanban", "home", "today"],
     icon: "CheckSquare",
@@ -97,7 +97,7 @@ export const COMMANDS: Command[] = [
   },
   {
     id: "calendar",
-    title: "Lịch",
+    title: "Calendar",
     category: "navigation",
     keywords: ["calendar", "timeline", "schedule", "time", "blocks"],
     icon: "Calendar",
@@ -109,7 +109,7 @@ export const COMMANDS: Command[] = [
   },
   {
     id: "tasks-list",
-    title: "Tất cả công việc",
+    title: "All tasks",
     category: "navigation",
     keywords: ["all", "tasks", "list", "view", "manage"],
     icon: "List",
@@ -121,7 +121,7 @@ export const COMMANDS: Command[] = [
   },
   {
     id: "settings",
-    title: "Cài đặt",
+    title: "Settings",
     category: "navigation",
     keywords: ["settings", "preferences", "config", "account"],
     icon: "Settings",
@@ -135,7 +135,7 @@ export const COMMANDS: Command[] = [
   // Theme (lower priority, revealed by search)
   {
     id: "theme-light",
-    title: "Giao diện sáng",
+    title: "Light theme",
     category: "settings",
     keywords: ["theme", "light", "mode", "appearance", "bright"],
     icon: "Sun",
@@ -147,7 +147,7 @@ export const COMMANDS: Command[] = [
   },
   {
     id: "theme-dark",
-    title: "Giao diện tối",
+    title: "Dark theme",
     category: "settings",
     keywords: ["theme", "dark", "mode", "appearance", "night"],
     icon: "Moon",
@@ -159,7 +159,7 @@ export const COMMANDS: Command[] = [
   },
   {
     id: "theme-system",
-    title: "Giao diện theo hệ thống",
+    title: "System theme",
     category: "settings",
     keywords: ["theme", "system", "auto", "mode"],
     icon: "Monitor",

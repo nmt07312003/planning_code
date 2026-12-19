@@ -59,7 +59,7 @@ export function SubtaskList({
   return (
     <div className={className}>
       {subtasks.length > 0 && (
-        <ul role="list" aria-label="Việc con" className="space-y-px">
+        <ul role="list" aria-label="Subtask" className="space-y-px">
           {subtasks.map((subtask) => (
             <SubtaskItem
               key={subtask.id}
@@ -120,7 +120,7 @@ function SubtaskItem({ subtask, onToggle, onDelete }: SubtaskItemProps) {
       </span>
       <button
         type="button"
-        aria-label={`Xóa việc con: ${subtask.title}`}
+        aria-label={`Delete subtask: ${subtask.title}`}
         onClick={onDelete}
         className={cn(
           "-my-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground/60",

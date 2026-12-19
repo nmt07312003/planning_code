@@ -12,7 +12,7 @@ export function PasskeySettings() {
   const [name, setName] = React.useState("");
   const [supported] = React.useState(supportsPasskeys);
   const keys = useQuery({ queryKey: ["auth", "passkeys"], queryFn: () => getApi().auth.listPasskeys() });
-  const reportError = (error: unknown) => toast({ variant: "destructive", title: "Yêu cầu passkey thất bại", description: passkeyError(error) });
+  const reportError = (error: unknown) => toast({ variant: "destructive", title: "Passkey request failed", description: passkeyError(error) });
   const add = useMutation({
     mutationFn: async () => {
       const { options, challengeId } = await getApi().auth.passkeyRegistrationOptions();
@@ -22,7 +22,7 @@ export function PasskeySettings() {
     onSuccess: () => {
       setName("");
       void queryClient.invalidateQueries({ queryKey: ["auth", "passkeys"] });
-      toast({ title: "Đã thêm passkey", description: "Giờ bạn có thể đăng nhập bằng passkey này." });
+      toast({ title: "Passkey added", description: "You can now sign in with this passkey." });
     },
     onError: reportError,
   });
@@ -30,7 +30,7 @@ export function PasskeySettings() {
     mutationFn: (id: string) => getApi().auth.deletePasskey(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["auth", "passkeys"] });
-      toast({ title: "Đã xóa passkey" });
+      toast({ title: "Passkey deleted" });
     },
     onError: reportError,
   });
@@ -40,12 +40,12 @@ export function PasskeySettings() {
     <Card>
       <CardHeader>
         <CardTitle>Passkeys</CardTitle>
-        <CardDescription>Đăng nhập bằng vân tay, khuôn mặt, khóa bảo mật hoặc trình quản lý mật khẩu như 1Password.</CardDescription>
+        <CardDescription>Sign in with your fingerprint, face, security key or a password manager such as 1Password.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {keys.isPending ? <p className="text-sm text-muted-foreground">Đang tải passkey…</p> : keys.isError ? (
-          <div role="alert" className="text-sm text-destructive">Không tải được passkey. <Button variant="ghost" size="sm" onClick={() => void keys.refetch()}>Thử lại</Button></div>
-        ) : keys.data.length === 0 ? <p className="text-sm text-muted-foreground">Chưa có passkey nào. Bạn vẫn đăng nhập được bằng mật khẩu.</p> : (
+        {keys.isPending ? <p className="text-sm text-muted-foreground">Loading passkeys…</p> : keys.isError ? (
+          <div role="alert" className="text-sm text-destructive">Unable to load passkeys. <Button variant="ghost" size="sm" onClick={() => void keys.refetch()}>Try again</Button></div>
+        ) : keys.data.length === 0 ? <p className="text-sm text-muted-foreground">No passkeys yet. You can still sign in with your password.</p> : (
           <ul className="divide-y divide-border">
             {keys.data.map((key) => (
               <li key={key.id} className="flex items-center justify-between gap-3 py-3">
@@ -53,23 +53,23 @@ export function PasskeySettings() {
                   <p className="truncate text-sm font-medium">{key.name}</p>
                   <p className="text-xs text-muted-foreground">{key.lastUsedAt ? `Last used ${new Date(key.lastUsedAt).toLocaleDateString()}` : `Added ${new Date(key.createdAt).toLocaleDateString()}`}</p>
                 </div>
-                <Button type="button" variant="outline" size="sm" disabled={busy} aria-label={`Xóa ${key.name}`} onClick={() => remove.mutate(key.id)}>Xóa</Button>
+                <Button type="button" variant="outline" size="sm" disabled={busy} aria-label={`Delete ${key.name}`} onClick={() => remove.mutate(key.id)}>Delete</Button>
               </li>
             ))}
           </ul>
         )}
         {supported ? (
           <form className="grid gap-2" onSubmit={(event) => { event.preventDefault(); if (name.trim()) add.mutate(); }}>
-            <Label htmlFor="passkey-name">Tên passkey</Label>
+            <Label htmlFor="passkey-name">Passkey name</Label>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Input id="passkey-name" name="passkey-name" autoComplete="off" placeholder="vd: 1Password hoặc laptop cá nhân" value={name} maxLength={100} required disabled={busy} onChange={(event) => setName(event.target.value)} />
+              <Input id="passkey-name" name="passkey-name" autoComplete="off" placeholder="e.g. 1Password or personal laptop" value={name} maxLength={100} required disabled={busy} onChange={(event) => setName(event.target.value)} />
               <Button type="submit" disabled={busy || !name.trim()} className="shrink-0">
                 {add.isPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <KeyRound className="mr-1.5 h-3.5 w-3.5" />}
-                Thêm passkey
+                Add passkey
               </Button>
             </div>
           </form>
-        ) : <p className="text-sm text-muted-foreground">Để thêm passkey, mở tài khoản này trên trình duyệt hỗ trợ qua HTTPS hoặc localhost.</p>}
+        ) : <p className="text-sm text-muted-foreground">To add a passkey, open this account in a supported browser over HTTPS or on localhost.</p>}
       </CardContent>
     </Card>
   );

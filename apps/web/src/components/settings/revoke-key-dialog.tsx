@@ -38,9 +38,9 @@ export function RevokeKeyDialog({
               <AlertTriangle className="h-5 w-5 text-destructive" />
             </div>
             <div>
-              <DialogTitle>Thu hồi khóa API</DialogTitle>
+              <DialogTitle>Revoke API key</DialogTitle>
               <DialogDescription>
-                Không thể hoàn tác
+                This action cannot be undone
               </DialogDescription>
             </div>
           </div>
@@ -48,7 +48,7 @@ export function RevokeKeyDialog({
 
         <div className="space-y-4 py-4">
           <p className="text-sm text-muted-foreground">
-            Bạn chắc chắn muốn thu hồi khóa API này? Mọi ứng dụng đang dùng khóa sẽ mất quyền truy cập ngay.
+            Revoke this API key? All apps using it will immediately lose access.
           </p>
 
           {apiKey && (
@@ -62,10 +62,10 @@ export function RevokeKeyDialog({
 
           <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-3">
             <p className="text-sm font-medium text-destructive">
-              Cảnh báo: thao tác này là vĩnh viễn
+              This action is permanent
             </p>
             <p className="text-xs text-destructive/80">
-              Khóa đã thu hồi không thể kích hoạt lại. Bạn sẽ phải tạo khóa mới và cập nhật mọi ứng dụng đang dùng khóa này.
+              Revoked keys cannot be reactivated. Create a new key and update each app that uses this one.
             </p>
           </div>
         </div>
@@ -76,7 +76,7 @@ export function RevokeKeyDialog({
             onClick={() => onOpenChange(false)}
             disabled={isLoading}
           >
-            Hủy
+            Cancel
           </Button>
           <Button
             variant="destructive"
@@ -84,7 +84,7 @@ export function RevokeKeyDialog({
             disabled={isLoading}
           >
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Thu hồi khóa
+            Revoke key
           </Button>
         </DialogFooter>
       </DialogContent>

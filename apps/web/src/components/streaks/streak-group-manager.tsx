@@ -22,13 +22,13 @@ import { ALL_STREAK_DAYS } from "@/lib/grouped-streak";
 import { toast } from "@/hooks/use-toast";
 
 const DAYS = [
-  { day: 1, label: "T2" },
-  { day: 2, label: "T3" },
-  { day: 3, label: "T4" },
-  { day: 4, label: "T5" },
-  { day: 5, label: "T6" },
-  { day: 6, label: "T7" },
-  { day: 0, label: "CN" },
+  { day: 1, label: "Mon" },
+  { day: 2, label: "Tue" },
+  { day: 3, label: "Wed" },
+  { day: 4, label: "Thu" },
+  { day: 5, label: "Fri" },
+  { day: 6, label: "Sat" },
+  { day: 0, label: "Sun" },
 ];
 
 export function StreakGroupManager() {
@@ -40,18 +40,17 @@ export function StreakGroupManager() {
   return (
     <section
       id="nhom-chuoi"
-      aria-label="Quản lý nhóm chuỗi"
+      aria-label="Manage streak groups"
       className="mt-5 rounded-2xl border border-border/60 bg-card p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <Layers3 className="h-4 w-4 text-primary" />
-            Nhóm chuỗi
+            Streak groups
           </h2>
           <p className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">
-            Reading hôm nay, Listening ngày mai vẫn nối cùng chuỗi Học tiếng
-            Anh. Các bài tập khác nhau cũng có thể cùng thuộc nhóm Tập gym.
+            Reading today and listening tomorrow can both count towards your English streak. Different exercises can also count towards one gym streak.
           </p>
         </div>
         <Button
@@ -60,7 +59,7 @@ export function StreakGroupManager() {
           disabled={saving || groups.length >= 50}
         >
           <Plus className="mr-1.5 h-4 w-4" />
-          Tạo nhóm chuỗi
+          Create streak group
         </Button>
       </div>
       {groups.length > 0 && (
@@ -77,22 +76,22 @@ export function StreakGroupManager() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{group.title}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {group.activityIds.length} việc · Ít nhất {group.dailyTarget}{" "}
-                  việc/ngày{group.enabled === false && " · Đang tạm ngưng"}
+                  {group.activityIds.length} {group.activityIds.length === 1 ? "activity" : "activities"} · At least {group.dailyTarget}{" "}
+                  {group.dailyTarget === 1 ? "task" : "tasks"} per day{group.enabled === false && " · Paused"}
                 </p>
               </div>
               <Switch
                 checked={group.enabled !== false}
                 disabled={saving}
-                aria-label={`Theo dõi nhóm ${group.title}`}
+                aria-label={`Track group ${group.title}`}
                 onCheckedChange={(enabled) => {
                   void toggle(group.id, enabled).catch(() => {});
                 }}
               />
               <button
                 type="button"
-                aria-label={`Sửa nhóm ${group.title}`}
-                title="Sửa nhóm"
+                aria-label={`Edit group ${group.title}`}
+                title="Edit group"
                 disabled={saving}
                 onClick={() => setEditor(group)}
                 className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-primary"
@@ -101,8 +100,8 @@ export function StreakGroupManager() {
               </button>
               <button
                 type="button"
-                aria-label={`Xóa nhóm ${group.title}`}
-                title="Xóa nhóm"
+                aria-label={`Delete group ${group.title}`}
+                title="Delete group"
                 disabled={saving}
                 onClick={() => setDeleting(group)}
                 className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
@@ -115,8 +114,7 @@ export function StreakGroupManager() {
       )}
       {!groups.length && (
         <p className="mt-3 rounded-xl bg-primary/5 p-3 text-xs leading-5 text-muted-foreground">
-          Tạo tên chuỗi chung, chọn các việc được tính vào nhóm. Mặc định chỉ
-          cần hoàn thành một việc bất kỳ trong nhóm mỗi ngày.
+          Name your streak and select the activities that count. By default, completing any one of them each day is enough.
         </p>
       )}
       {editor && (
@@ -130,8 +128,8 @@ export function StreakGroupManager() {
             await save(group);
             setEditor(null);
             toast({
-              title: "Đã lưu nhóm chuỗi",
-              description: `Các việc đã chọn được tính chung cho “${group.title}”.`,
+              title: "Streak group saved",
+              description: `Selected activities now count towards “${group.title}”.`,
             });
           }}
         />
@@ -144,10 +142,9 @@ export function StreakGroupManager() {
       >
         <DialogContent className="sm:rounded-2xl">
           <DialogHeader>
-            <DialogTitle>Xóa nhóm “{deleting?.title}”?</DialogTitle>
+            <DialogTitle>Delete group “{deleting?.title}”?</DialogTitle>
             <DialogDescription>
-              Công việc và thư viện vẫn được giữ. Bạn có thể tạo lại nhóm để
-              tính chuỗi từ các việc đã lưu.
+              Your tasks and library will be kept. Recreate the group to recalculate the streak from saved tasks.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-2">
@@ -156,7 +153,7 @@ export function StreakGroupManager() {
               disabled={saving}
               onClick={() => setDeleting(null)}
             >
-              Hủy
+              Cancel
             </Button>
             <Button
               variant="destructive"
@@ -168,7 +165,7 @@ export function StreakGroupManager() {
                     .catch(() => {});
               }}
             >
-              Xóa nhóm
+              Delete group
             </Button>
           </div>
         </DialogContent>
@@ -230,10 +227,10 @@ function GroupEditor({
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl sm:rounded-2xl">
         <DialogHeader>
           <DialogTitle>
-            {initial ? "Chỉnh nhóm chuỗi" : "Tạo nhóm chuỗi"} 🌱
+            {initial ? "Edit streak group" : "Create streak group"} 🌱
           </DialogTitle>
           <DialogDescription>
-            Nhiều việc khác nhau, cùng giữ một thói quen.
+            Track several activities as one habit.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -262,13 +259,13 @@ function GroupEditor({
         >
           <fieldset disabled={saving} className="space-y-4">
             <label className="block space-y-1.5 text-xs font-medium">
-              Tên chuỗi
+              Streak name
               <input
                 required
                 maxLength={100}
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Ví dụ: Học tiếng Anh, Tập gym…"
+                placeholder="e.g. English practice, Gym…"
                 className="h-10 w-full rounded-lg border bg-background px-3 text-sm"
               />
             </label>
@@ -277,39 +274,39 @@ function GroupEditor({
                 <button
                   type="button"
                   onClick={() => {
-                    setTitle("Học tiếng Anh");
+                    setTitle("English practice");
                     setIcon("BookOpen");
                     setColor("#8B5CF6");
                   }}
                   className="rounded-full bg-pastel-violet px-3 py-1.5 text-pastel-violet-fg"
                 >
-                  📚 Học tiếng Anh
+                  📚 English practice
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    setTitle("Tập gym");
+                    setTitle("Gym");
                     setIcon("Dumbbell");
                     setColor("#14B8A6");
                   }}
                   className="rounded-full bg-pastel-mint px-3 py-1.5 text-pastel-mint-fg"
                 >
-                  💪 Tập gym
+                  💪 Gym
                 </button>
               </div>
             )}
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs font-medium">Biểu tượng</span>
+              <span className="text-xs font-medium">Icon</span>
               <ActivityIconPicker
                 value={icon}
                 color={color}
                 onChange={setIcon}
               />
               <label className="flex items-center gap-2 text-xs">
-                Màu nhóm
+                Group colour
                 <input
                   type="color"
-                  aria-label="Màu nhóm"
+                  aria-label="Group colour"
                   value={color}
                   onChange={(event) => setColor(event.target.value)}
                   className="h-8 w-10 rounded border bg-background"
@@ -318,11 +315,11 @@ function GroupEditor({
             </div>
             <div className="space-y-2">
               <p className="text-xs font-medium">
-                Những việc được tính chung · Đã chọn {ids.length}
+                Activities in this group · Selected {ids.length}
               </p>
               <input
-                aria-label="Tìm việc để đưa vào nhóm"
-                placeholder="Tìm trong thư viện việc…"
+                aria-label="Find activities to add"
+                placeholder="Search the task library…"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 className="h-9 w-full rounded-lg border bg-background px-3 text-xs"
@@ -348,15 +345,15 @@ function GroupEditor({
                 {!filtered.length && (
                   <p className="p-2 text-xs text-muted-foreground">
                     {activities.length
-                      ? "Không tìm thấy việc phù hợp."
-                      : "Thư viện đang trống. "}
+                      ? "No matching tasks."
+                      : "Your library is empty. "}
                     {!activities.length && (
                       <Link
                         to="/app/activities"
                         onClick={onClose}
                         className="text-primary underline"
                       >
-                        Thêm việc trước nhé
+                        Add a task first
                       </Link>
                     )}
                   </p>
@@ -371,26 +368,24 @@ function GroupEditor({
                       checked
                       onChange={() => toggleId(id)}
                     />
-                    Việc cũ không còn trong thư viện ({index + 1}) · giữ lịch sử
+                    Activities no longer in the library ({index + 1}) · History retained
                   </label>
                 ))}
               </div>
               <p className="text-[11px] leading-4 text-muted-foreground">
-                Không cần bật chuỗi riêng cho từng việc. Reading hoặc Listening
-                đều có thể nối chung một chuỗi.
+                Individual tracking is optional. Reading and listening can both extend the same streak.
               </p>
             </div>
             <label className="flex items-center justify-between gap-4 rounded-xl bg-primary/5 p-3">
               <span className="text-xs font-medium">
-                Ít nhất bao nhiêu việc mỗi ngày?
+                How many tasks must you complete each day?
                 <span className="mt-1 block font-normal text-muted-foreground">
-                  Mặc định 1 việc bất kỳ. Đạt mục tiêu vẫn chỉ cộng 1 ngày
-                  chuỗi.
+                  The default is one task. Reaching the target adds one day to your streak.
                 </span>
               </span>
               <input
                 type="number"
-                aria-label="Số việc tối thiểu mỗi ngày"
+                aria-label="Minimum tasks per day"
                 min={1}
                 max={20}
                 step={1}
@@ -403,21 +398,21 @@ function GroupEditor({
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="mr-auto text-xs font-medium">
-                  Những ngày cần duy trì
+                  Streak days
                 </span>
                 <button
                   type="button"
                   onClick={() => setWeekdays([...ALL_STREAK_DAYS])}
                   className="text-xs text-primary hover:underline"
                 >
-                  Mỗi ngày
+                  Every day
                 </button>
                 <button
                   type="button"
                   onClick={() => setWeekdays([1, 2, 3, 4, 5])}
                   className="text-xs text-primary hover:underline"
                 >
-                  T2–T6
+                  Mon–Fri
                 </button>
               </div>
               <div className="grid grid-cols-7 gap-1.5">
@@ -425,7 +420,7 @@ function GroupEditor({
                   <button
                     key={day}
                     type="button"
-                    aria-label={`Duy trì ${label}`}
+                    aria-label={`Track ${label}`}
                     aria-pressed={weekdays.includes(day)}
                     onClick={() =>
                       setWeekdays((current) =>
@@ -441,15 +436,12 @@ function GroupEditor({
                 ))}
               </div>
               <p className="text-[11px] leading-4 text-muted-foreground">
-                Ngày nghỉ theo lịch không làm đứt chuỗi và không cộng thêm ngày.
-                Chọn ít nhất một ngày.
+                Rest days preserve your streak without adding a day. Select at least one day.
               </p>
             </div>
           </fieldset>
           <p className="text-[11px] leading-4 text-muted-foreground">
-            Chuỗi tính từ việc đã lên kế hoạch và hoàn thành trong cùng ngày.
-            Đổi thành viên, mục tiêu hoặc ngày duy trì sẽ tính lại lịch sử
-            chuỗi.
+            Tasks count when completed on their scheduled day. Changes to activities, targets or days recalculate the streak history.
           </p>
           <div className="flex justify-end gap-2">
             <Button
@@ -458,10 +450,10 @@ function GroupEditor({
               disabled={saving}
               onClick={onClose}
             >
-              Hủy
+              Cancel
             </Button>
             <Button type="submit" disabled={!valid || saving}>
-              {saving ? "Đang lưu…" : "Lưu nhóm"}
+              {saving ? "Saving…" : "Save group"}
             </Button>
           </div>
         </form>

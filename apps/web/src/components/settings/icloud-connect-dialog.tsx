@@ -40,12 +40,12 @@ export function ICloudConnectDialog({
     setError(null);
 
     if (!email.trim()) {
-      setError("Cần nhập email Apple ID");
+      setError("Enter your Apple ID email address");
       return;
     }
 
     if (!appPassword.trim()) {
-      setError("Cần nhập mật khẩu dành riêng cho ứng dụng");
+      setError("Enter an app-specific password");
       return;
     }
 
@@ -90,9 +90,9 @@ export function ICloudConnectDialog({
               <Cloud className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
             </div>
             <div>
-              <DialogTitle>Kết nối Lịch iCloud</DialogTitle>
+              <DialogTitle>Connect iCloud Calendar</DialogTitle>
               <DialogDescription>
-                Nhập Apple ID và mật khẩu dành riêng cho ứng dụng
+                Enter your Apple ID and app-specific password
               </DialogDescription>
             </div>
           </div>
@@ -113,7 +113,7 @@ export function ICloudConnectDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="icloud-password">Mật khẩu dành riêng cho ứng dụng</Label>
+            <Label htmlFor="icloud-password">App-specific password</Label>
             <Input
               id="icloud-password"
               type="password"
@@ -124,14 +124,14 @@ export function ICloudConnectDialog({
               autoComplete="current-password"
             />
             <p className="text-xs text-muted-foreground">
-              Bạn cần mật khẩu dành riêng cho ứng dụng từ Apple.{" "}
+              You’ll need an app-specific password from Apple.{" "}
               <a
                 href="https://support.apple.com/en-us/102654"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-primary hover:underline"
               >
-                Xem cách tạo
+                Learn how to create one
                 <ExternalLink className="h-3 w-3" />
               </a>
             </p>
@@ -151,7 +151,7 @@ export function ICloudConnectDialog({
               disabled={connectMutation.isPending}
             />
             <p className="text-xs text-muted-foreground">
-              Để trống để dùng máy chủ CalDAV mặc định của iCloud
+              Leave blank to use the default iCloud CalDAV server
             </p>
           </div>
 
@@ -168,13 +168,13 @@ export function ICloudConnectDialog({
               onClick={() => handleOpenChange(false)}
               disabled={connectMutation.isPending}
             >
-              Hủy
+              Cancel
             </Button>
             <Button type="submit" disabled={connectMutation.isPending}>
               {connectMutation.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Kết nối
+              Connect
             </Button>
           </DialogFooter>
         </form>

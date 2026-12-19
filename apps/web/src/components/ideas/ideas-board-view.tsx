@@ -246,7 +246,7 @@ export function IdeasBoardView({
     >
       {isFiltering && matchCount === 0 && (
         <p className="px-4 pt-4 text-sm text-muted-foreground">
-          Không có ý tưởng nào khớp “{searchQuery.trim()}”.
+          No ideas match “{searchQuery.trim()}”.
         </p>
       )}
 
@@ -286,7 +286,7 @@ export function IdeasBoardView({
                   setAddingColumn(false);
                 }
               }}
-              placeholder="Tên cột…"
+              placeholder="Column name…"
               className="h-8 text-[13px]"
               maxLength={120}
             />
@@ -300,7 +300,7 @@ export function IdeasBoardView({
             )}
           >
             <Plus className="h-4 w-4" />
-            Thêm cột
+            Add column
           </button>
         )}
       </div>

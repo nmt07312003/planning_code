@@ -28,30 +28,30 @@ function describeWriteBackError(error: unknown, action: "update" | "delete" | "c
   if (isApiError(error)) {
     if (error.code === "EVENT_OUT_OF_SYNC" || error.code === "CALENDAR_OUT_OF_SYNC") {
       return {
-        title: "Sự kiện chưa đồng bộ",
+        title: "Event not synced",
         description: error.message,
       };
     }
     if (error.code === "PROVIDER_AUTH_FAILED") {
       return {
-        title: "Hãy kết nối lại lịch",
+        title: "Reconnect your calendar",
         description: error.message,
       };
     }
     if (error.code === "PROVIDER_READ_ONLY" || error.code === "CALENDAR_READ_ONLY") {
       return {
-        title: "Lịch chỉ đọc",
+        title: "Read-only calendar",
         description: error.message,
       };
     }
     return {
-      title: `Thao tác với sự kiện thất bại`,
+      title: `Event action failed`,
       description: error.message,
     };
   }
   return {
-    title: `Thao tác với sự kiện thất bại`,
-    description: error instanceof Error ? error.message : `Không thực hiện được.`,
+    title: `Event action failed`,
+    description: error instanceof Error ? error.message : `Unable to complete this action.`,
   };
 }
 
@@ -156,15 +156,15 @@ export function useDisconnectAccount() {
       queryClient.invalidateQueries({ queryKey: calendarKeys.calendars() });
 
       toast({
-        title: "Đã ngắt kết nối tài khoản",
-        description: "Đã xóa tài khoản lịch.",
+        title: "Account disconnected",
+        description: "Calendar account removed.",
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Ngắt kết nối thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to disconnect",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -203,17 +203,17 @@ export function useSyncAccount() {
       queryClient.invalidateQueries({ queryKey: calendarKeys.all });
 
       toast({
-        title: vars.force ? "Đã bắt đầu đặt lại & đồng bộ lại" : "Đã bắt đầu đồng bộ",
+        title: vars.force ? "Reset and resync started" : "Sync started",
         description: vars.force
-          ? "Đang xóa sự kiện trên máy và tải lại từ ứng dụng lịch."
-          : "Đã bắt đầu đồng bộ lịch.",
+          ? "Clearing local events and downloading them again from your calendar."
+          : "Calendar sync started.",
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Không bắt đầu được đồng bộ",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to start sync",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -255,7 +255,7 @@ export function useUpdateCalendar() {
         ) {
           toast({
             variant: "destructive",
-            title: "Lịch chỉ đọc",
+            title: "Read-only calendar",
             description: error.message,
           });
           return;
@@ -263,8 +263,8 @@ export function useUpdateCalendar() {
       }
       toast({
         variant: "destructive",
-        title: "Cập nhật lịch thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to update calendar",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -291,15 +291,15 @@ export function useConnectICloud() {
       queryClient.invalidateQueries({ queryKey: calendarKeys.calendars() });
 
       toast({
-        title: "Đã kết nối iCloud",
-        description: "Đã kết nối lịch iCloud.",
+        title: "iCloud connected",
+        description: "iCloud Calendar connected.",
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Kết nối iCloud thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to connect to iCloud",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -569,8 +569,8 @@ export function useRespondToCalendarEvent() {
       }
       toast({
         variant: "destructive",
-        title: "Không gửi được câu trả lời",
-        description: isApiError(error) ? error.message : "Vui lòng thử lại.",
+        title: "Unable to send response",
+        description: isApiError(error) ? error.message : "Please try again.",
       });
     },
     onSettled: () => {
@@ -665,8 +665,8 @@ export function useInitiateOAuth() {
         const { invoke } = await import("@tauri-apps/api/core");
         await invoke("plugin:shell|open", { path: authUrl });
         toast({
-          title: "Hoàn tất kết nối trên trình duyệt",
-          description: "Lịch sẽ hiện ở đây khi bạn cấp quyền.",
+          title: "Finish connecting in your browser",
+          description: "Your calendar will appear here once you grant access.",
         });
         focusQueryClient = queryClient;
         window.addEventListener("focus", refetchCalendarsOnFocus);
@@ -682,8 +682,8 @@ export function useInitiateOAuth() {
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Kết nối lịch thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to connect calendar",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });

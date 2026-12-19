@@ -35,7 +35,7 @@ export function usePersonalGarden() {
     setSaving(true);
     try {
       const fresh = qc.getQueryData<User | null>(["auth", "me"]) ?? user;
-      if (!fresh) throw new Error("Chưa tải được tài khoản.");
+      if (!fresh) throw new Error("Unable to load account.");
       const preferences = { ...DEFAULT_PREFERENCES, ...fresh.preferences };
       await updateUser({
         preferences: {
@@ -50,8 +50,8 @@ export function usePersonalGarden() {
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Chưa lưu được khu vườn",
-        description: error instanceof Error ? error.message : "Thử lại nhé.",
+        title: "Unable to save garden",
+        description: error instanceof Error ? error.message : "Try again.",
       });
       return false;
     } finally {

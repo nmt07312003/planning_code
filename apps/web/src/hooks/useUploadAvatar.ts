@@ -28,14 +28,14 @@ export function validateAvatarFile(file: File): { valid: boolean; error?: string
   if (!ALLOWED_TYPES.includes(file.type)) {
     return {
       valid: false,
-      error: "Vui lòng tải lên tệp ảnh (JPG, PNG, GIF hoặc WebP)",
+      error: "Upload a JPG, PNG, GIF or WebP image",
     };
   }
 
   if (file.size > MAX_FILE_SIZE) {
     return {
       valid: false,
-      error: "Tệp phải nhỏ hơn 2MB",
+      error: "File must be smaller than 2 MB",
     };
   }
 
@@ -99,15 +99,15 @@ export function useUploadAvatar() {
       });
 
       toast({
-        title: "Đã cập nhật ảnh đại diện",
-        description: "Đã cập nhật ảnh đại diện.",
+        title: "Profile photo updated",
+        description: "Your profile photo has been updated.",
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Tải lên thất bại",
-        description: error instanceof Error ? error.message : "Không tải được ảnh đại diện",
+        title: "Upload failed",
+        description: error instanceof Error ? error.message : "Unable to upload profile photo",
       });
     },
   });

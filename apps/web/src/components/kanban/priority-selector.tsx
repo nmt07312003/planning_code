@@ -24,7 +24,7 @@ export function PrioritySelector({ priority, onChange }: PrioritySelectorProps) 
   return (
     <div className="space-y-1.5">
       <Label className="text-xs font-medium text-muted-foreground">
-        Ưu tiên
+        Priority
       </Label>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

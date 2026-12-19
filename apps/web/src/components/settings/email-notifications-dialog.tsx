@@ -59,9 +59,9 @@ export function EmailNotificationsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Thông báo qua email</DialogTitle>
+          <DialogTitle>Email notifications</DialogTitle>
           <DialogDescription>
-            Chọn những thông báo email bạn muốn nhận.
+            Choose which notifications to receive by email.
           </DialogDescription>
         </DialogHeader>
 
@@ -69,10 +69,10 @@ export function EmailNotificationsDialog({
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label htmlFor="email-notifications-enabled">
-                Bật thông báo email
+                Enable email notifications
               </Label>
               <p className="text-sm text-muted-foreground">
-                Nhận cập nhật quan trọng qua email
+                Receive important updates by email
               </p>
             </div>
             <Switch
@@ -86,9 +86,9 @@ export function EmailNotificationsDialog({
           {emailEnabled && (
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="daily-summary-enabled">Tóm tắt hằng ngày</Label>
+                <Label htmlFor="daily-summary-enabled">Daily digest</Label>
                 <p className="text-sm text-muted-foreground">
-                  Nhận tóm tắt công việc và lịch mỗi ngày
+                  Get a daily summary of your tasks and schedule
                 </p>
               </div>
               <Switch
@@ -102,7 +102,7 @@ export function EmailNotificationsDialog({
 
           {!emailEnabled && (
             <p className="text-sm text-muted-foreground italic">
-              Bật thông báo email để cấu hình thêm.
+              Enable email notifications to see more options.
             </p>
           )}
         </div>
@@ -113,11 +113,11 @@ export function EmailNotificationsDialog({
             onClick={() => onOpenChange(false)}
             disabled={isSaving}
           >
-            Hủy
+            Cancel
           </Button>
           <Button onClick={handleSave} disabled={isSaving || !hasChanges}>
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Lưu thay đổi
+            Save changes
           </Button>
         </DialogFooter>
       </DialogContent>

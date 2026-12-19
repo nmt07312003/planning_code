@@ -114,7 +114,7 @@ uploadsRouter.post('/attachments', auth, bodyLimit({ maxSize: 10 * 1024 * 1024 +
 
   const db = getDb();
   if (taskId) {
-    if (typeof taskId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(taskId)) throw new ValidationError('Chọn công việc hợp lệ.');
+    if (typeof taskId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(taskId)) throw new ValidationError('Select a valid task.');
     const [ownedTask] = await db.select({ id: tasks.id }).from(tasks)
       .where(and(eq(tasks.id, taskId), eq(tasks.userId, userId))).limit(1);
     if (!ownedTask) throw new NotFoundError('Task', taskId);

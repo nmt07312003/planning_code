@@ -41,7 +41,7 @@ export function AddTaskInline({
   const trigger = (
     <button
       type="button"
-      aria-label="Thêm công việc"
+      aria-label="Add task"
       onClick={() => {
         if (isMobile) {
           void prefetchTaskModal();
@@ -70,7 +70,7 @@ export function AddTaskInline({
             "opacity-0 transition-opacity group-hover/add:opacity-100"
         )}
       >
-        Thêm công việc
+        Add task
       </span>
       <ShortcutHint shortcutKey="addTask" showOnHover />
     </button>

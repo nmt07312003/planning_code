@@ -77,19 +77,19 @@ export function Header({ className }: HeaderProps) {
         {/* Navigation - Hidden on mobile (using bottom nav instead) */}
         <nav className="hidden lg:flex items-center gap-0.5">
           <NavLink href="/app/board" icon={<LayoutGrid className="h-3.5 w-3.5" />}>
-            Bảng
+            Board
           </NavLink>
           <NavLink href="/app/tasks" icon={<List className="h-3.5 w-3.5" />}>
-            Công việc
+            Tasks
           </NavLink>
           <NavLink
             href="/app/calendar"
             icon={<Calendar className="h-3.5 w-3.5" />}
           >
-            Lịch
+            Calendar
           </NavLink>
           <NavLink href="/app/ideas" icon={<Lightbulb className="h-3.5 w-3.5" />}>
-            Lộ trình
+            Roadmap
           </NavLink>
         </nav>
 
@@ -111,7 +111,7 @@ export function Header({ className }: HeaderProps) {
           className="mr-1 hidden lg:flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <Search className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Tìm kiếm</span>
+          <span className="hidden sm:inline">Search</span>
           <ShortcutHint shortcutKey="search" />
         </button>
 
@@ -121,8 +121,8 @@ export function Header({ className }: HeaderProps) {
           <button
             type="button"
             onClick={() => setShowShortcutsModal(true)}
-            title="Phím tắt · ?"
-            aria-label="Phím tắt"
+            title="Keyboard shortcuts · ?"
+            aria-label="Keyboard shortcuts"
             className="mr-1 hidden lg:flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <Keyboard className="h-3.5 w-3.5" />
@@ -163,7 +163,7 @@ export function UserMenu({ align = "end", trigger }: { align?: "start" | "end"; 
           <Avatar className="h-6 w-6">
             <AvatarImage
               src={getAvatarUrl(user?.avatarUrl)}
-              alt={user?.name ?? "Người dùng"}
+              alt={user?.name ?? "User"}
             />
             <AvatarFallback className="text-[10px]">
               {userInitials}
@@ -175,7 +175,7 @@ export function UserMenu({ align = "end", trigger }: { align?: "start" | "end"; 
         <DropdownMenuLabel className="font-normal py-1.5">
           <div className="flex flex-col space-y-0.5">
             <p className="text-[13px] font-medium leading-none">
-              {user?.name ?? "Người dùng"}
+              {user?.name ?? "User"}
             </p>
             <p className="text-[11px] leading-none text-muted-foreground">
               {user?.email}
@@ -186,13 +186,13 @@ export function UserMenu({ align = "end", trigger }: { align?: "start" | "end"; 
         <DropdownMenuItem asChild className="text-[13px] py-1.5">
           <Link to="/app/settings" className="w-full cursor-pointer">
             <User className="mr-2 h-3.5 w-3.5" />
-            Hồ sơ
+            Profile
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className="text-[13px] py-1.5">
           <Link to="/app/settings" className="w-full cursor-pointer">
             <Settings className="mr-2 h-3.5 w-3.5" />
-            Cài đặt
+            Settings
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem
@@ -200,18 +200,18 @@ export function UserMenu({ align = "end", trigger }: { align?: "start" | "end"; 
           onClick={() => setShowShortcutsModal(true)}
         >
           <Keyboard className="mr-2 h-3.5 w-3.5" />
-          Phím tắt
+          Keyboard shortcuts
           <span className="ml-auto text-[11px] text-muted-foreground">?</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuLabel className="py-1 text-[11px] font-normal text-muted-foreground">
-          Giao diện
+          Appearance
         </DropdownMenuLabel>
         {(
           [
-            ["system", "Hệ thống", Monitor],
-            ["light", "Sáng", Sun],
-            ["dark", "Tối", Moon],
+            ["system", "System", Monitor],
+            ["light", "Light", Sun],
+            ["dark", "Dark", Moon],
           ] as const
         ).map(([mode, label, Icon]) => (
           <DropdownMenuItem
@@ -236,7 +236,7 @@ export function UserMenu({ align = "end", trigger }: { align?: "start" | "end"; 
             className="w-full cursor-pointer"
           >
             <BookOpen className="mr-2 h-3.5 w-3.5" />
-            Tài liệu
+            Documentation
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className="text-[13px] py-1.5">
@@ -247,14 +247,14 @@ export function UserMenu({ align = "end", trigger }: { align?: "start" | "end"; 
             className="w-full cursor-pointer"
           >
             <MessageSquare className="mr-2 h-3.5 w-3.5" />
-            Gửi góp ý
+            Send feedback
           </a>
         </DropdownMenuItem>
         {!isDesktopApp && (
           <DropdownMenuItem asChild className="text-[13px] py-1.5">
             <a href="/download" className="w-full cursor-pointer">
               <Download className="mr-2 h-3.5 w-3.5" />
-              Tải ứng dụng máy tính
+              Download the desktop app
             </a>
           </DropdownMenuItem>
         )}
@@ -265,7 +265,7 @@ export function UserMenu({ align = "end", trigger }: { align?: "start" | "end"; 
           onClick={logout}
         >
           <LogOut className="mr-2 h-3.5 w-3.5" />
-          Đăng xuất
+          Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

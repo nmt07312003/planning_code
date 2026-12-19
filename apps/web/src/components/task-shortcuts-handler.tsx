@@ -21,7 +21,7 @@ import { useAutoSchedule } from "@/hooks";
 import { taskKeys } from "@/lib/query-keys";
 import { toast } from "@/hooks/use-toast";
 import { addDays, startOfWeek, startOfDay, format, parseISO } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import type { Task, TaskPriority } from "@open-sunsama/types";
 
 /** Asks the card with this task id to open its planned-time picker. */
@@ -163,8 +163,8 @@ export function TaskShortcutsHandler({
             });
             toast({
               title: subtask.completed
-                ? "Đã bỏ hoàn thành việc con"
-                : "Đã hoàn thành việc con",
+                ? "Subtask marked incomplete"
+                : "Subtask completed",
               description: `"${subtask.title}"`,
             });
             return;
@@ -180,7 +180,7 @@ export function TaskShortcutsHandler({
             completed: !isCompleted,
           });
           toast({
-            title: isCompleted ? "Đã bỏ hoàn thành công việc" : "Đã hoàn thành công việc",
+            title: isCompleted ? "Task marked incomplete" : "Task completed",
             description: `"${current.title}"`,
           });
         }
@@ -240,7 +240,7 @@ export function TaskShortcutsHandler({
             {
               onSuccess: () => {
                 toast({
-                  title: "Đã chuyển về Chưa lên lịch",
+                  title: "Moved to Unscheduled",
                   description: `"${hoveredTask.title}"`,
                 });
               },
@@ -267,8 +267,8 @@ export function TaskShortcutsHandler({
             {
               onSuccess: () => {
                 toast({
-                  title: "Đã hoãn sang ngày mai",
-                  description: `"${hoveredTask.title}" đã chuyển sang ${format(tomorrow, "d/M", { locale: vi })}`,
+                  title: "Postponed until tomorrow",
+                  description: `"${hoveredTask.title}" moved to ${format(tomorrow, "d/M", { locale: enGB })}`,
                 });
               },
             }
@@ -300,8 +300,8 @@ export function TaskShortcutsHandler({
             {
               onSuccess: () => {
                 toast({
-                  title: "Đã hoãn sang tuần sau",
-                  description: `"${hoveredTask.title}" → ${format(nextMonday, "d/M", { locale: vi })}`,
+                  title: "Postponed until next week",
+                  description: `"${hoveredTask.title}" → ${format(nextMonday, "d/M", { locale: enGB })}`,
                 });
               },
             }
@@ -338,7 +338,7 @@ export function TaskShortcutsHandler({
           }
           autoSchedule.mutate({ taskId: hoveredTask.id, currentTime });
           toast({
-            title: "Đã thêm vào lịch",
+            title: "Added to calendar",
             description: `"${hoveredTask.title}"`,
           });
         }
@@ -358,7 +358,7 @@ export function TaskShortcutsHandler({
             activityId: hoveredTask.activityId ?? undefined,
           });
           toast({
-            title: "Đã nhân bản công việc",
+            title: "Task duplicated",
             description: `"${hoveredTask.title}"`,
           });
         }
@@ -378,7 +378,7 @@ export function TaskShortcutsHandler({
             data: { subtasksHidden: newHiddenState },
           });
           toast({
-            title: newHiddenState ? "Đã ẩn việc con" : "Đã hiện việc con",
+            title: newHiddenState ? "Subtasks hidden" : "Subtasks shown",
             description: `"${hoveredTask.title}"`,
           });
         }
@@ -411,7 +411,7 @@ export function TaskShortcutsHandler({
                 taskIds,
               });
               toast({
-                title: "Đã chuyển lên đầu",
+                title: "Moved to top",
                 description: `"${hoveredTask.title}"`,
               });
             }
@@ -449,7 +449,7 @@ export function TaskShortcutsHandler({
                 taskIds,
               });
               toast({
-                title: "Đã chuyển xuống cuối",
+                title: "Moved to bottom",
                 description: `"${hoveredTask.title}"`,
               });
             }

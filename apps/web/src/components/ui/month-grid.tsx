@@ -10,7 +10,7 @@ import {
   startOfWeek,
   subMonths,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -36,16 +36,16 @@ export function MonthGrid({
       <div className="mb-1 flex items-center justify-between px-1">
         <button
           type="button"
-          aria-label="Tháng trước"
+          aria-label="Previous month"
           onClick={() => setMonth((m) => subMonths(m, 1))}
           className="rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <span className="text-sm font-semibold">{format(month, "MMMM yyyy", { locale: vi })}</span>
+        <span className="text-sm font-semibold">{format(month, "MMMM yyyy", { locale: enGB })}</span>
         <button
           type="button"
-          aria-label="Tháng sau"
+          aria-label="Next month"
           onClick={() => setMonth((m) => addMonths(m, 1))}
           className="rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
@@ -67,7 +67,7 @@ export function MonthGrid({
               key={day.toISOString()}
               type="button"
               onClick={() => onSelect(day)}
-              aria-label={format(day, "EEEE, d MMMM, yyyy", { locale: vi })}
+              aria-label={format(day, "EEEE, d MMMM, yyyy", { locale: enGB })}
               aria-pressed={isSelected}
               className={cn(
                 "mx-auto flex h-8 w-8 items-center justify-center rounded-full text-[13px] tabular-nums transition-colors",

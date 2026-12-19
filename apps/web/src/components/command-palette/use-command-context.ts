@@ -51,11 +51,11 @@ export function useCommandContext({ onAddTask, onImportTask, closeSearch }: UseC
     // Task actions
     completeTask: (id) => {
       completeTaskMutation.mutate({ id, completed: true });
-      toast({ title: "Đã hoàn thành công việc" });
+      toast({ title: "Task completed" });
     },
     deleteTask: (id) => {
       deleteTaskMutation.mutate(id);
-      toast({ title: "Đã xóa công việc" });
+      toast({ title: "Task deleted" });
     },
     duplicateTask: (task) => {
       createTask.mutate({
@@ -66,11 +66,11 @@ export function useCommandContext({ onAddTask, onImportTask, closeSearch }: UseC
         notes: task.notes ?? undefined,
         activityId: task.activityId ?? undefined,
       });
-      toast({ title: "Đã nhân bản công việc" });
+      toast({ title: "Task duplicated" });
     },
     deferTask: (id, date) => {
       moveTask.mutate({ id, targetDate: date });
-      toast({ title: date ? "Đã hoãn công việc" : "Đã chuyển về Chưa lên lịch" });
+      toast({ title: date ? "Task postponed" : "Moved to Unscheduled" });
     },
     scheduleTask: (id) => {
       const taskDate = hoveredTask?.scheduledDate || format(new Date(), "yyyy-MM-dd");
@@ -78,7 +78,7 @@ export function useCommandContext({ onAddTask, onImportTask, closeSearch }: UseC
         taskId: id, 
         startTime: `${taskDate}T09:00:00`,
       });
-      toast({ title: "Đã thêm vào lịch" });
+      toast({ title: "Added to calendar" });
     },
   }), [
     navigate, 

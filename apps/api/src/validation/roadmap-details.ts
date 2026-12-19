@@ -25,5 +25,5 @@ export const roadmapDetailsSchema = z
   )
   .refine(
     (items) => Object.keys(items).length <= 200,
-    "Tối đa 200 bộ tài liệu lộ trình"
+    "You can have up to 200 sets of roadmap files"
   );

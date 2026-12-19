@@ -18,7 +18,7 @@ export function useReviewJournal() {
   const journal = user?.preferences?.reviewJournal ?? emptyReviewJournal();
   const save = React.useCallback(
     (transform: (current: ReviewJournal) => ReviewJournal): Promise<void> => {
-      if (!user) return Promise.reject(new Error("Chưa đăng nhập"));
+      if (!user) return Promise.reject(new Error("Signed out"));
       setPending((n) => n + 1);
       const previous = queues.get(user.id) ?? Promise.resolve();
       const run = previous
@@ -26,12 +26,12 @@ export function useReviewJournal() {
         .then(async () => {
           const latest = client.getQueryData<User>(["auth", "me"]);
           if (!latest || latest.id !== user.id)
-            throw new Error("Phiên làm việc đã thay đổi. Hãy tải lại trang.");
+            throw new Error("Your session has changed. Reload the page.");
           const next = transform(
             latest.preferences?.reviewJournal ?? emptyReviewJournal()
           );
           if (next.entries.length > 1000)
-            throw new Error("Nhật ký đã đủ 1000 mục. Các mục cũ vẫn được giữ.");
+            throw new Error("Your journal has reached 1,000 entries. Existing reviews are safe.");
           await updateUser({
             preferences: {
               ...DEFAULT_PREFERENCES,
@@ -43,14 +43,14 @@ export function useReviewJournal() {
             !client.getQueryData<User>(["auth", "me"])?.preferences
               ?.reviewJournal
           )
-            throw new Error("Hãy cập nhật cả API để lưu nhật ký giải trình.");
+            throw new Error("Update the API to save daily reviews.");
         })
         .catch((error) => {
           toast({
             variant: "destructive",
-            title: "Chưa lưu được nhật ký",
+            title: "Unable to save review",
             description:
-              error instanceof Error ? error.message : "Bạn thử lại nhé.",
+              error instanceof Error ? error.message : "Please try again.",
           });
           throw error;
         })

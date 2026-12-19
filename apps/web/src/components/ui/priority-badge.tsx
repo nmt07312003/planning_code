@@ -96,10 +96,10 @@ export const PRIORITY_META: Record<
   TaskPriority,
   { description: string; key: string; flagClass: string; filled: boolean }
 > = {
-  P0: { description: "Khẩn cấp", key: "0", flagClass: "text-red-500", filled: true },
-  P1: { description: "Cao", key: "1", flagClass: "text-orange-500", filled: true },
-  P2: { description: "Bình thường", key: "2", flagClass: "text-muted-foreground", filled: false },
-  P3: { description: "Thấp", key: "3", flagClass: "text-muted-foreground/60", filled: true },
+  P0: { description: "Urgent", key: "0", flagClass: "text-red-500", filled: true },
+  P1: { description: "High", key: "1", flagClass: "text-orange-500", filled: true },
+  P2: { description: "Normal", key: "2", flagClass: "text-muted-foreground", filled: false },
+  P3: { description: "Low", key: "3", flagClass: "text-muted-foreground/60", filled: true },
 };
 
 /** "P1 · High" */

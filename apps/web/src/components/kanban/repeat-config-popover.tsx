@@ -88,7 +88,7 @@ interface TimeInputProps {
 function TimeInput({
   value,
   onChange,
-  placeholder = uses24HourClock() ? "e.g. 09:00, 14:30" : "vd: 9am, 14:30",
+  placeholder = uses24HourClock() ? "e.g. 09:00, 14:30" : "e.g. 9am, 14:30",
 }: TimeInputProps) {
   const [inputValue, setInputValue] = React.useState(() =>
     value ? formatTimeOfDay(value) : ""
@@ -161,57 +161,57 @@ function TimeInput({
  * Recurrence type options with labels
  */
 const RECURRENCE_TYPE_OPTIONS: { value: RecurrenceType; label: string }[] = [
-  { value: "daily", label: "Hằng ngày" },
-  { value: "weekdays", label: "Ngày trong tuần (T2–T6)" },
-  { value: "weekly", label: "Hằng tuần" },
-  { value: "monthly_date", label: "Hằng tháng vào ngày..." },
-  { value: "monthly_weekday", label: "Hằng tháng vào thứ ... đầu tiên" },
-  { value: "yearly", label: "Hằng năm" },
+  { value: "daily", label: "Daily" },
+  { value: "weekdays", label: "Weekdays (Mon–Fri)" },
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly_date", label: "Monthly on day…" },
+  { value: "monthly_weekday", label: "Monthly by weekday…" },
+  { value: "yearly", label: "Yearly" },
 ];
 
 /**
  * Day of week options
  */
 const DAY_OF_WEEK_OPTIONS: { value: DayOfWeek; label: string }[] = [
-  { value: 0, label: "Chủ nhật" },
-  { value: 1, label: "Thứ Hai" },
-  { value: 2, label: "Thứ Ba" },
-  { value: 3, label: "Thứ Tư" },
-  { value: 4, label: "Thứ Năm" },
-  { value: 5, label: "Thứ Sáu" },
-  { value: 6, label: "Thứ Bảy" },
+  { value: 0, label: "Sunday" },
+  { value: 1, label: "Monday" },
+  { value: 2, label: "Tuesday" },
+  { value: 3, label: "Wednesday" },
+  { value: 4, label: "Thursday" },
+  { value: 5, label: "Friday" },
+  { value: 6, label: "Saturday" },
 ];
 
 /**
  * Week frequency options
  */
 const WEEK_FREQUENCY_OPTIONS = [
-  { value: 1, label: "Mỗi tuần" },
-  { value: 2, label: "2 tuần một lần" },
-  { value: 3, label: "3 tuần một lần" },
-  { value: 4, label: "4 tuần một lần" },
-  { value: 6, label: "6 tuần một lần" },
+  { value: 1, label: "Every week" },
+  { value: 2, label: "Every 2 weeks" },
+  { value: 3, label: "Every 3 weeks" },
+  { value: 4, label: "Every 4 weeks" },
+  { value: 6, label: "Every 6 weeks" },
 ];
 
 /**
  * Month frequency options
  */
 const MONTH_FREQUENCY_OPTIONS = [
-  { value: 1, label: "Mỗi tháng" },
-  { value: 2, label: "2 tháng một lần" },
-  { value: 3, label: "3 tháng một lần" },
-  { value: 6, label: "6 tháng một lần" },
+  { value: 1, label: "Every month" },
+  { value: 2, label: "Every 2 months" },
+  { value: 3, label: "Every 3 months" },
+  { value: 6, label: "Every 6 months" },
 ];
 
 /**
  * Week of month options for monthly_weekday
  */
 const WEEK_OF_MONTH_OPTIONS = [
-  { value: 1, label: "đầu tiên" },
-  { value: 2, label: "thứ hai" },
-  { value: 3, label: "thứ ba" },
-  { value: 4, label: "thứ tư" },
-  { value: 5, label: "cuối cùng" },
+  { value: 1, label: "first" },
+  { value: 2, label: "second" },
+  { value: 3, label: "third" },
+  { value: 4, label: "fourth" },
+  { value: 5, label: "last" },
 ];
 
 interface RepeatConfigPopoverProps {
@@ -324,7 +324,7 @@ export function RepeatConfigPopover({
         {trigger ?? (
           <Button variant="ghost" size="sm" className="gap-2">
             <Repeat className="h-4 w-4" />
-            Lặp lại
+            Repeat
           </Button>
         )}
       </PopoverTrigger>
@@ -333,7 +333,7 @@ export function RepeatConfigPopover({
           {/* Recurrence Type */}
           <div className="space-y-2">
             <Label className="text-xs text-muted-foreground uppercase tracking-wider">
-              Lặp lại
+              Repeat
             </Label>
             <Select
               value={recurrenceType}
@@ -356,7 +356,7 @@ export function RepeatConfigPopover({
           {recurrenceType === "weekly" && (
             <div className="space-y-2">
               <Label className="text-xs text-muted-foreground uppercase tracking-wider">
-                Vào
+                On
               </Label>
               <div className="space-y-1">
                 {DAY_OF_WEEK_OPTIONS.map((day) => (
@@ -384,7 +384,7 @@ export function RepeatConfigPopover({
           {recurrenceType === "monthly_date" && (
             <div className="space-y-2">
               <Label className="text-xs text-muted-foreground uppercase tracking-wider">
-                Vào ngày
+                On day
               </Label>
               <Input
                 type="number"
@@ -400,7 +400,7 @@ export function RepeatConfigPopover({
           {recurrenceType === "monthly_weekday" && (
             <div className="space-y-2">
               <Label className="text-xs text-muted-foreground uppercase tracking-wider">
-                Vào
+                On
               </Label>
               <div className="flex gap-2">
                 <Select
@@ -473,7 +473,7 @@ export function RepeatConfigPopover({
 
           {/* Save Button */}
           <Button onClick={handleSave} className="w-full">
-            Lưu
+            Save
           </Button>
         </div>
       </PopoverContent>
@@ -567,7 +567,7 @@ function RepeatConfigForm({
       {/* Recurrence Type */}
       <div className="space-y-2">
         <Label className="text-xs text-muted-foreground uppercase tracking-wider">
-          Lặp lại
+          Repeat
         </Label>
         <Select
           value={recurrenceType}
@@ -590,7 +590,7 @@ function RepeatConfigForm({
       {recurrenceType === "weekly" && (
         <div className="space-y-2">
           <Label className="text-xs text-muted-foreground uppercase tracking-wider">
-            Vào
+            On
           </Label>
           <div className="space-y-1">
             {DAY_OF_WEEK_OPTIONS.map((day) => (
@@ -618,7 +618,7 @@ function RepeatConfigForm({
       {recurrenceType === "monthly_date" && (
         <div className="space-y-2">
           <Label className="text-xs text-muted-foreground uppercase tracking-wider">
-            Vào ngày
+            On day
           </Label>
           <Input
             type="number"
@@ -634,7 +634,7 @@ function RepeatConfigForm({
       {recurrenceType === "monthly_weekday" && (
         <div className="space-y-2">
           <Label className="text-xs text-muted-foreground uppercase tracking-wider">
-            Vào
+            On
           </Label>
           <div className="flex gap-2">
             <Select
@@ -709,11 +709,11 @@ function RepeatConfigForm({
       <div className="flex gap-2">
         {onCancel && (
           <Button variant="outline" onClick={onCancel} className="flex-1">
-            Hủy
+            Cancel
           </Button>
         )}
         <Button onClick={handleSave} className={onCancel ? "flex-1" : "w-full"}>
-          Lưu
+          Save
         </Button>
       </div>
     </div>
@@ -749,7 +749,7 @@ export function RepeatConfigDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Repeat className="h-5 w-5" />
-            Thiết lập lặp lại
+            Set recurrence
           </DialogTitle>
         </DialogHeader>
         <RepeatConfigForm
@@ -768,14 +768,14 @@ export function RepeatConfigDialog({
  */
 export function formatDaysOfWeek(days: DayOfWeek[]): string {
   if (!days || days.length === 0) return "";
-  if (days.length === 7) return "Mỗi ngày";
+  if (days.length === 7) return "Every day";
   if (
     days.length === 5 &&
     [1, 2, 3, 4, 5].every((d) => days.includes(d as DayOfWeek))
   ) {
-    return "Ngày trong tuần (T2–T6)";
+    return "Weekdays (Mon–Fri)";
   }
-  const dayNames = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   return days.map((d) => dayNames[d]).join(", ");
 }
 
@@ -798,47 +798,47 @@ export function getScheduleDescription(config: {
     weekOfMonth,
     dayOfWeekMonthly,
   } = config;
-  const weekNames = ["", "đầu tiên", "thứ hai", "thứ ba", "thứ tư", "cuối cùng"];
+  const weekNames = ["", "first", "second", "third", "fourth", "last"];
   const dayNames = [
-    "Chủ nhật",
-    "Thứ Hai",
-    "Thứ Ba",
-    "Thứ Tư",
-    "Thứ Năm",
-    "Thứ Sáu",
-    "Thứ Bảy",
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
   ];
 
   let desc = "";
   const every = (unit: string) =>
-    frequency === 1 ? `mỗi ${unit}` : `${frequency} ${unit} một lần`;
+    frequency === 1 ? `every ${unit}` : `every ${frequency} ${unit}s`;
 
   switch (recurrenceType) {
     case "daily":
-      desc = every("ngày");
+      desc = every("day");
       break;
     case "weekdays":
-      desc = "mỗi ngày trong tuần (T2–T6)";
+      desc = "every weekday (Mon–Fri)";
       break;
     case "weekly":
       if (daysOfWeek && daysOfWeek.length > 0) {
         const days = formatDaysOfWeek(daysOfWeek);
-        desc = `${every("tuần")}, vào ${days}`;
+        desc = `${every("week")} on ${days}`;
       } else {
-        desc = every("tuần");
+        desc = every("week");
       }
       break;
     case "monthly_date": {
-      desc = `${every("tháng")}, vào ngày ${dayOfMonth}`;
+      desc = `${every("month")} on day ${dayOfMonth}`;
       break;
     }
     case "monthly_weekday":
       if (weekOfMonth && dayOfWeekMonthly !== undefined) {
-        desc = `${every("tháng")}, vào ${dayNames[dayOfWeekMonthly]} ${weekNames[weekOfMonth]}`;
+        desc = `${every("month")} on the ${weekNames[weekOfMonth]} ${dayNames[dayOfWeekMonthly]}`;
       }
       break;
     case "yearly":
-      desc = every("năm");
+      desc = every("year");
       break;
   }
 

@@ -91,8 +91,8 @@ export function WorkSessionBlock({
   const height =
     (differenceInMinutes(visible.end, visible.start) / 60) * HOUR_HEIGHT;
   const timeLabel = session.isRunning
-    ? `Đang làm từ ${format(startTime, timePattern())}`
-    : `Đã làm ${format(startTime, timePatternNoPeriod())} – ${format(endTime, timePattern())}`;
+    ? `Working since ${format(startTime, timePattern())}`
+    : `Time spent ${format(startTime, timePatternNoPeriod())} – ${format(endTime, timePattern())}`;
 
   return (
     <button

@@ -146,7 +146,7 @@ export function AppErrorScreen({ error }: { error: unknown }) {
   if (autoRecovering) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-6 text-sm text-muted-foreground">
-        Đã xảy ra lỗi. Đang tải lại…
+        Something went wrong. Reloading…
       </div>
     );
   }
@@ -157,29 +157,29 @@ export function AppErrorScreen({ error }: { error: unknown }) {
   const secondary = `${button} border border-border bg-background text-foreground hover:bg-muted`;
 
   const updateLabel: Record<UpdateState, string> = {
-    idle: "Cài phiên bản mới nhất",
-    checking: "Đang kiểm tra cập nhật…",
-    installing: "Đang cài cập nhật…",
-    none: "Bạn đang dùng bản mới nhất",
-    failed: "Cập nhật thất bại. Thử lại",
+    idle: "Install latest version",
+    checking: "Checking for updates…",
+    installing: "Installing update…",
+    none: "You’re up to date",
+    failed: "Update failed. Try again",
   };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-6 text-foreground">
       <div className="w-full max-w-md space-y-5">
         <div className="space-y-2">
-          <h1 className="text-lg font-semibold">Life Planner gặp lỗi</h1>
+          <h1 className="text-lg font-semibold">Life Planner encountered an error</h1>
           <p className="text-sm text-muted-foreground">
-            Công việc của bạn vẫn an toàn trên máy chủ. Hãy tải lại để thử lần nữa. Nếu vẫn lỗi, hãy đặt lại dữ liệu trên máy: thao tác này xóa bản lưu tạm trên thiết bị và vẫn giữ đăng nhập.
+            Your tasks are saved on the server. Reload to try again. If the problem persists, reset the local cache. This clears temporary data on this device and keeps you signed in.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <button type="button" className={primary} onClick={reload}>
-            Tải lại
+            Reload
           </button>
           <button type="button" className={secondary} onClick={resetAndReload}>
-            Đặt lại dữ liệu trên máy
+            Reset local cache
           </button>
           {desktop && (
             <button
@@ -192,22 +192,22 @@ export function AppErrorScreen({ error }: { error: unknown }) {
             </button>
           )}
           <button type="button" className={secondary} onClick={signOut}>
-            Đăng xuất
+            Sign out
           </button>
         </div>
 
         <details className="rounded-md border border-border bg-muted/40 p-3 text-xs">
-          <summary className="cursor-pointer select-none font-medium">Chi tiết lỗi</summary>
+          <summary className="cursor-pointer select-none font-medium">Error details</summary>
           <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap wrap-break-word text-muted-foreground">
             {message}
             {stack ? `\n\n${stack}` : ""}
           </pre>
           <div className="mt-3 flex gap-3">
             <button type="button" className="underline underline-offset-2" onClick={copyDetails}>
-              {copied ? "Đã sao chép" : "Sao chép chi tiết"}
+              {copied ? "Copied" : "Copy details"}
             </button>
             <a className="underline underline-offset-2" href={ISSUES_URL} target="_blank" rel="noreferrer">
-              Báo lỗi
+              Report issue
             </a>
           </div>
         </details>
@@ -224,7 +224,7 @@ export class RootErrorBoundary extends React.Component<
   state: { error: unknown } = { error: null };
 
   static getDerivedStateFromError(error: unknown) {
-    return { error: error ?? new Error("Lỗi không xác định") };
+    return { error: error ?? new Error("Unknown error") };
   }
 
   render() {

@@ -13,8 +13,8 @@ export function useScheduleDeletion() {
   const undo = (key: string) => {
     if (store.undo(key))
       toast({
-        title: "Đã hoàn tác",
-        description: "Công việc và khung giờ vẫn được giữ nguyên.",
+        title: "Undone",
+        description: "Your task and its time blocks have been kept.",
       });
   };
 
@@ -49,28 +49,28 @@ export function useScheduleDeletion() {
       (error) =>
         toast({
           variant: "destructive",
-          title: "Chưa xóa được, việc đã hiện lại",
+          title: "Deletion failed. The task is visible again.",
           description:
-            error instanceof Error ? error.message : "Bạn thử lại nhé.",
+            error instanceof Error ? error.message : "Please try again.",
         }),
       () => notice?.dismiss()
     );
     if (added)
       notice = toast({
-        title: `Đã gỡ “${block.title}”`,
-        description: "Sẽ xóa sau 8 giây. Thư viện hoạt động vẫn được giữ.",
+        title: `Removed “${block.title}”`,
+        description: "Deletes in 8 seconds. Library templates will be kept.",
         duration: 8000,
         action: (
-          <ToastAction altText="Hoàn tác xóa" onClick={() => undo(key)}>
-            Hoàn tác
+          <ToastAction altText="Undo deletion" onClick={() => undo(key)}>
+            Undo
           </ToastAction>
         ),
       });
   };
 
-  const removeTask = (id: string, title = "Công việc") =>
+  const removeTask = (id: string, title = "Tasks") =>
     enqueue({ id: "", taskId: id, title });
-  const removeBlock = (id: string, title = "Khung giờ") =>
+  const removeBlock = (id: string, title = "Time blocks") =>
     enqueue({ id, taskId: null, title });
   return { pending, remove: enqueue, removeTask, removeBlock, undo };
 }

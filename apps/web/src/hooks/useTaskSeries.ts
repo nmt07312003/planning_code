@@ -132,15 +132,15 @@ export function useCreateTaskSeries() {
       queryClient.invalidateQueries({ queryKey: taskKeys.rangeAll() });
 
       toast({
-        title: "Đã tạo công việc lặp lại",
-        description: `"${result.series.title}" sẽ được lặp lại`,
+        title: "Recurring task created",
+        description: `"${result.series.title}" will repeat`,
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Tạo công việc lặp lại thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to create recurring task",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -172,15 +172,15 @@ export function useUpdateTaskSeries() {
       queryClient.invalidateQueries({ queryKey: taskSeriesKeys.lists() });
 
       toast({
-        title: "Đã cập nhật công việc lặp lại",
-        description: "Đã cập nhật cài đặt lặp lại.",
+        title: "Recurring task updated",
+        description: "Recurrence settings updated.",
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Cập nhật công việc lặp lại thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to update recurring task",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -205,15 +205,15 @@ export function useStopTaskSeries() {
       queryClient.invalidateQueries({ queryKey: taskKeys.rangeAll() });
 
       toast({
-        title: "Đã ngừng lặp lại",
-        description: "Công việc này sẽ không lặp lại nữa.",
+        title: "Recurrence stopped",
+        description: "This task will no longer repeat.",
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Ngừng lặp lại thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to stop recurrence",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -241,15 +241,15 @@ export function useDeleteTaskSeriesInstances() {
       queryClient.invalidateQueries({ queryKey: taskKeys.rangeAll() });
 
       toast({
-        title: "Đã ngừng và xóa",
-        description: `Đã xóa ${data.deletedCount} lần chưa xong.`,
+        title: "Stopped and deleted",
+        description: `Deleted ${data.deletedCount} incomplete occurrences.`,
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Xóa các lần lặp thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to delete occurrences",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -276,15 +276,15 @@ export function useSyncTaskSeriesInstances() {
       queryClient.invalidateQueries({ queryKey: taskKeys.rangeAll() });
 
       toast({
-        title: "Đã cập nhật các lần lặp",
-        description: `Đã cập nhật ${data.updatedCount} lần chưa xong.`,
+        title: "Occurrences updated",
+        description: `Updated ${data.updatedCount} incomplete occurrences.`,
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Đồng bộ các lần lặp thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to sync occurrences",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });

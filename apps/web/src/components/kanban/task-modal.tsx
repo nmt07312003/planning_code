@@ -15,7 +15,7 @@ import {
   isYesterday,
   parse,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import {
   Plus,
   Trash2,
@@ -294,8 +294,8 @@ export function TaskModal({
         const formattedDate = format(tomorrow, "yyyy-MM-dd");
         handleScheduledDateChange(formattedDate);
         toast({
-          title: "Đã hoãn một ngày",
-          description: `"${task.title}" đã xếp vào ${format(tomorrow, "EEEE, d/M", { locale: vi })}.`,
+          title: "Postponed by one day",
+          description: `"${task.title}" scheduled for ${format(tomorrow, "EEEE, d/M", { locale: enGB })}.`,
         });
         return;
       }
@@ -308,8 +308,8 @@ export function TaskModal({
         const formattedDate = format(nextMonday, "yyyy-MM-dd");
         handleScheduledDateChange(formattedDate);
         toast({
-          title: "Đã chuyển sang tuần sau",
-          description: `"${task.title}" đã xếp vào ${format(nextMonday, "EEEE, d/M", { locale: vi })}.`,
+          title: "Moved to next week",
+          description: `"${task.title}" scheduled for ${format(nextMonday, "EEEE, d/M", { locale: enGB })}.`,
         });
         return;
       }
@@ -319,8 +319,8 @@ export function TaskModal({
         e.preventDefault();
         handleScheduledDateChange(null);
         toast({
-          title: "Đã chuyển về Chưa lên lịch",
-          description: `"${task.title}" đã bỏ khỏi lịch.`,
+          title: "Moved to Unscheduled",
+          description: `"${task.title}" removed from the calendar.`,
         });
         return;
       }
@@ -343,7 +343,7 @@ export function TaskModal({
   // Handle save on close
   const handleOpenChange = (newOpen: boolean) => {
     if (!newOpen && notesUploading) {
-      toast({ title: "Chờ tệp tải xong rồi đóng nhé" });
+      toast({ title: "Wait for uploads to finish before closing" });
       return;
     }
     if (!newOpen && task) {
@@ -500,7 +500,7 @@ export function TaskModal({
       scheduledDate: task.scheduledDate ?? undefined,
       estimatedMins: task.estimatedMins ?? undefined,
     });
-    toast({ title: "Đã nhân bản công việc" });
+    toast({ title: "Task duplicated" });
   };
 
   const handleToggleComplete = async () => {
@@ -594,14 +594,14 @@ export function TaskModal({
     ? parse(renderTask.scheduledDate, "yyyy-MM-dd", new Date())
     : null;
   const dateText = !scheduled
-    ? "Chưa lên lịch"
+    ? "Unscheduled"
     : isToday(scheduled)
-      ? "Hôm nay"
+      ? "Today"
       : isTomorrow(scheduled)
-        ? "Ngày mai"
+        ? "Tomorrow"
         : isYesterday(scheduled)
-          ? "Hôm qua"
-          : format(scheduled, "EEE, d/M", { locale: vi });
+          ? "Yesterday"
+          : format(scheduled, "EEE, d/M", { locale: enGB });
 
   // Properties on the left, actions on the right, like Sunsama's header.
   const header = (
@@ -612,7 +612,7 @@ export function TaskModal({
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <WithShortcut label="Ngày bắt đầu" keys={["@"]} side="bottom">
+        <WithShortcut label="Start date" keys={["@"]} side="bottom">
           <span className="shrink-0">
             <DatePickerPopover
               ref={datePickerRef}
@@ -621,7 +621,7 @@ export function TaskModal({
               taskTitle={isCompose ? undefined : renderTask.title}
               className={fieldButton}
             >
-              <span className={fieldLabel}>Bắt đầu</span>
+              <span className={fieldLabel}>Start</span>
               <span className={cn(fieldValue, "text-foreground")}>
                 {dateText}
               </span>
@@ -630,11 +630,11 @@ export function TaskModal({
         </WithShortcut>
         <Popover open={priorityOpen} onOpenChange={setPriorityOpen}>
           <PopoverTrigger asChild>
-            <WithShortcut label="Ưu tiên" shortcut="editPriority" side="bottom">
+            <WithShortcut label="Priority" shortcut="editPriority" side="bottom">
               <button
                 type="button"
                 className={fieldButton}
-                aria-label={`Ưu tiên: ${renderTask.priority} ${PRIORITY_META[renderTask.priority].description}`}
+                aria-label={`Priority: ${renderTask.priority} ${PRIORITY_META[renderTask.priority].description}`}
               >
                 <span className={fieldValue}>
                   <PriorityIcon priority={renderTask.priority} />
@@ -670,18 +670,18 @@ export function TaskModal({
             className="flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <Plus className="h-4 w-4" />
-            Việc con
+            Subtask
           </button>
         )}
         {!isCompose && (
           <>
             <DropdownMenu>
-              <WithShortcut label="Thao tác khác" side="bottom">
+              <WithShortcut label="More actions" side="bottom">
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
                     className={iconButton}
-                    aria-label="Thao tác khác"
+                    aria-label="More actions"
                   >
                     <MoreHorizontal className="h-4 w-4" />
                   </button>
@@ -690,12 +690,12 @@ export function TaskModal({
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={handleDuplicate}>
                   <Copy className="mr-2 h-4 w-4" />
-                  Nhân bản
+                  Duplicate
                 </DropdownMenuItem>
                 {!renderTask.seriesId && (
                   <DropdownMenuItem onSelect={() => setRepeatDialogOpen(true)}>
                     <Repeat className="mr-2 h-4 w-4" />
-                    Lặp lại…
+                    Repeat…
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
@@ -703,28 +703,28 @@ export function TaskModal({
                   className="text-destructive focus:text-destructive"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
-                  Xóa
+                  Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <WithShortcut label="Tập trung" keys={["F"]} side="bottom">
+            <WithShortcut label="Focus" keys={["F"]} side="bottom">
               <button
                 type="button"
                 onClick={handleExpandToFocus}
                 className={iconButton}
-                aria-label="Mở ở chế độ tập trung"
+                aria-label="Open in focus mode"
               >
                 <Maximize2 className="h-4 w-4" />
               </button>
             </WithShortcut>
           </>
         )}
-        <WithShortcut label="Đóng" keys={["Esc"]} side="bottom">
+        <WithShortcut label="Close" keys={["Esc"]} side="bottom">
           <button
             type="button"
             onClick={() => handleOpenChange(false)}
             className={iconButton}
-            aria-label="Đóng"
+            aria-label="Close"
           >
             <X className="h-4 w-4" />
           </button>
@@ -735,13 +735,13 @@ export function TaskModal({
 
   const timerButton = !isCompose && (
     <WithShortcut
-      label={isTimerRunning ? "Dừng hẹn giờ" : "Bắt đầu hẹn giờ"}
+      label={isTimerRunning ? "Stop timer" : "Start timer"}
       keys={["Space"]}
     >
       <button
         type="button"
         onClick={(e) => isSingleClick(e) && handleTimerToggle()}
-        aria-label={isTimerRunning ? "Dừng hẹn giờ" : "Bắt đầu hẹn giờ"}
+        aria-label={isTimerRunning ? "Stop timer" : "Start timer"}
         className={cn(
           "flex h-9 shrink-0 items-center gap-2 rounded-md border px-3 text-xs font-medium uppercase tracking-wider transition-colors",
           isTimerRunning
@@ -754,7 +754,7 @@ export function TaskModal({
         ) : (
           <Play className="h-3.5 w-3.5" />
         )}
-        {isTimerRunning ? "Dừng" : "Bắt đầu"}
+        {isTimerRunning ? "Stop" : "Start"}
       </button>
     </WithShortcut>
   );
@@ -766,7 +766,7 @@ export function TaskModal({
     (isTimerRunning ? (
       <div className="flex flex-col items-center gap-1">
         <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground/70">
-          Thực tế
+          Actual
         </span>
         <span
           className={cn(
@@ -785,8 +785,8 @@ export function TaskModal({
         ref={actualTimeRef}
         value={actualMins}
         onChange={handleActualMinsChange}
-        label="Thực tế"
-        dropdownHeader="Thực tế"
+        label="Actual"
+        dropdownHeader="Actual"
         shortcutHint={TIME_EDIT_KEYS.actual.toUpperCase()}
         placeholder="0:00"
         className={timeValue}
@@ -797,8 +797,8 @@ export function TaskModal({
       ref={plannedTimeRef}
       value={plannedMins}
       onChange={handleDurationChange}
-      label="Dự kiến"
-      dropdownHeader="Dự kiến"
+      label="Planned"
+      dropdownHeader="Planned"
       shortcutHint={
         isCompose ? undefined : TIME_EDIT_KEYS.planned.toUpperCase()
       }
@@ -826,7 +826,7 @@ export function TaskModal({
         <div className="mt-1.5 h-6 w-6 shrink-0 rounded-full border-[1.5px] border-dashed border-muted-foreground/30" />
       ) : (
         <WithShortcut
-          label={isCompleted ? "Đánh dấu chưa xong" : "Hoàn thành công việc"}
+          label={isCompleted ? "Mark as incomplete" : "Complete task"}
           shortcut="completeTask"
         >
           <button
@@ -834,7 +834,7 @@ export function TaskModal({
             role="checkbox"
             aria-checked={isCompleted}
             aria-label={
-              isCompleted ? "Đánh dấu chưa xong" : "Đánh dấu hoàn thành"
+              isCompleted ? "Mark as incomplete" : "Mark as complete"
             }
             className={cn(
               "mt-1.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-[1.5px] transition-all active:scale-90",
@@ -871,8 +871,8 @@ export function TaskModal({
           isMobile ? "text-xl" : "text-2xl leading-8",
           isCompleted && "text-muted-foreground line-through"
         )}
-        placeholder={isCompose ? "Bạn cần làm gì?" : "Tên công việc"}
-        aria-label="Tên công việc"
+        placeholder={isCompose ? "What needs doing?" : "Task name"}
+        aria-label="Task name"
       />
 
       {!isMobile && <div className="pt-0.5">{times}</div>}
@@ -917,7 +917,7 @@ export function TaskModal({
           if (!isCompose && description !== (renderTask.notes || ""))
             handleSave();
         }}
-        placeholder="Ghi chú…"
+        placeholder="Add a note…"
         minHeight={isMobile ? "96px" : "140px"}
       />
       {!isCompose && <TaskAttachments taskId={renderTask.id} />}
@@ -960,7 +960,7 @@ export function TaskModal({
         onPointerDown={(e) => e.preventDefault()}
         onClick={() => setAddPosition(addPosition === "top" ? "bottom" : "top")}
         aria-label={
-          addPosition === "top" ? "Thêm lên đầu ngày" : "Thêm vào cuối ngày"
+          addPosition === "top" ? "Add to start of day" : "Add to end of day"
         }
         className={cn(
           "flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors",
@@ -989,7 +989,7 @@ export function TaskModal({
             : "bg-muted text-muted-foreground"
         )}
       >
-        {isCreating ? "Đang thêm…" : "Thêm công việc"}
+        {isCreating ? "Adding…" : "Add task"}
       </button>
     </div>
   );
@@ -1015,7 +1015,7 @@ export function TaskModal({
             }}
           >
             <DialogTitle className="sr-only">
-              {isCompose ? "Công việc mới" : renderTask.title || "Công việc"}
+              {isCompose ? "New task" : renderTask.title || "Tasks"}
             </DialogTitle>
             {content}
             {composeFooter}
@@ -1033,7 +1033,7 @@ export function TaskModal({
           >
             {/* The visible title is an editable field; screen readers get it here. */}
             <DialogTitle className="sr-only">
-              {isCompose ? "Công việc mới" : renderTask.title || "Công việc"}
+              {isCompose ? "New task" : renderTask.title || "Tasks"}
             </DialogTitle>
             {content}
             {composeFooter}
@@ -1074,9 +1074,9 @@ export function TaskModal({
               onPointerDown={(e) => e.stopPropagation()}
             >
               <div>
-                <h3 className="text-base font-semibold">Xóa công việc</h3>
+                <h3 className="text-base font-semibold">Delete task</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Xóa công việc này trên các màn? Bạn có 8 giây để Hoàn tác.
+                  Delete this task from all views? You’ll have 8 seconds to undo.
                 </p>
               </div>
               <div className="flex justify-end gap-2">
@@ -1084,13 +1084,13 @@ export function TaskModal({
                   onPointerDown={() => setShowDeleteConfirm(false)}
                   className="px-3 py-1.5 text-sm font-medium rounded-md hover:bg-muted active:bg-muted transition-colors cursor-pointer"
                 >
-                  Hủy
+                  Cancel
                 </button>
                 <button
                   onPointerDown={handleDeleteConfirm}
                   className="px-3 py-1.5 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80 transition-colors cursor-pointer"
                 >
-                  Xóa
+                  Delete
                 </button>
               </div>
             </div>

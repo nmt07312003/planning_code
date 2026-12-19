@@ -40,15 +40,15 @@ export function RemoveAccountDialog({
               <AlertTriangle className="h-5 w-5 text-destructive" />
             </div>
             <div>
-              <DialogTitle>Xóa tài khoản lịch</DialogTitle>
-              <DialogDescription>Không thể hoàn tác</DialogDescription>
+              <DialogTitle>Remove calendar account</DialogTitle>
+              <DialogDescription>This action cannot be undone</DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
           <p className="text-sm text-muted-foreground">
-            Bạn chắc chắn muốn ngắt kết nối tài khoản lịch này? Mọi sự kiện đã đồng bộ sẽ bị xóa khỏi Life Planner.
+            Disconnect this calendar account? All synced events will be removed from Life Planner.
           </p>
 
           <div className="flex items-center gap-3 rounded-lg border bg-muted/50 p-3">
@@ -66,11 +66,11 @@ export function RemoveAccountDialog({
             onClick={() => onOpenChange(false)}
             disabled={isLoading}
           >
-            Hủy
+            Cancel
           </Button>
           <Button variant="destructive" onClick={onConfirm} disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Xóa tài khoản
+            Remove account
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -33,7 +33,7 @@ export function IntegrationsSettings() {
     // proportionate — nothing here is destructive.
     if (
       !window.confirm(
-        `Ngắt kết nối ${label}? Công việc đã nhập vẫn được giữ, chỉ là không thể làm mới nữa.`
+        `Disconnect ${label}? Imported tasks will remain, but you won’t be able to refresh them.`
       )
     ) {
       return;
@@ -47,11 +47,11 @@ export function IntegrationsSettings() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Plug className="h-5 w-5" />
-            Nguồn công việc
+            Task sources
           </CardTitle>
           <CardDescription>
-            Kết nối một công cụ, rồi nhập từng công việc bằng cách dán liên kết: nhấn <span className="font-medium">⌘K</span> và chọn{" "}
-            <span className="font-medium">Nhập công việc từ liên kết</span>, hoặc dùng nút bên dưới. Không tự đồng bộ và không ghi ngược lại.
+            Connect a service and paste a link to import a task. Press <span className="font-medium">⌘K</span> and select{" "}
+            <span className="font-medium">Import task from link</span>, or use the button below. Tasks are imported once. Edits stay in Life Planner.
           </CardDescription>
         </CardHeader>
 
@@ -74,7 +74,7 @@ export function IntegrationsSettings() {
             </div>
           ) : (
             <p className="py-2 text-sm text-muted-foreground">
-              {providers.length ? "Chưa kết nối nguồn công việc nào." : "Chưa có nguồn công việc nào."}
+              {providers.length ? "No task sources connected." : "No task sources available."}
             </p>
           )}
 
@@ -82,7 +82,7 @@ export function IntegrationsSettings() {
             {accounts.length > 0 && (
               <Button onClick={() => setIsImportOpen(true)}>
                 <Download className="mr-2 h-4 w-4" />
-                Nhập công việc
+                Import task
               </Button>
             )}
             {providers.map((provider) => {

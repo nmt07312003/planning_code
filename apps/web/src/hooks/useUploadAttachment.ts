@@ -58,13 +58,13 @@ export function validateFile(file: File): { valid: boolean; error?: string } {
   if (!file.size)
     return {
       valid: false,
-      error: "Tệp đang rỗng. Bạn chọn tệp có nội dung nhé.",
+      error: "This file is empty. Choose a file with content.",
     };
   // Check if file type is supported
   if (!isFileSupported(file)) {
     return {
       valid: false,
-      error: `Không hỗ trợ loại tệp "${file.type || "không rõ"}"`,
+      error: `Unsupported file type "${file.type || "unknown"}"`,
     };
   }
 
@@ -76,7 +76,7 @@ export function validateFile(file: File): { valid: boolean; error?: string } {
     const maxSizeMB = maxSize / (1024 * 1024);
     return {
       valid: false,
-      error: `Tệp vượt quá giới hạn ${maxSizeMB}MB`,
+      error: `File exceeds the limit of ${maxSizeMB}MB`,
     };
   }
 
@@ -165,9 +165,9 @@ export function useUploadAttachment(scope?: "roadmap") {
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Tải lên thất bại",
+        title: "Upload failed",
         description:
-          error instanceof Error ? error.message : "Lỗi không xác định",
+          error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -190,7 +190,7 @@ export function useUploadMultipleAttachments() {
           results.push(result);
         } catch (error) {
           errors.push(
-            `${file.name}: ${error instanceof Error ? error.message : "Tải lên thất bại"}`
+            `${file.name}: ${error instanceof Error ? error.message : "Upload failed"}`
           );
         }
       }

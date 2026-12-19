@@ -37,7 +37,7 @@ export function IntegrationAccountCard({
 
         <div className="flex shrink-0 items-center gap-2">
           <Badge variant="outline" className="text-muted-foreground">
-            Đã kết nối
+            Connected
           </Badge>
 
           <DropdownMenu>
@@ -52,7 +52,7 @@ export function IntegrationAccountCard({
                 onSelect={onDisconnect}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                Ngắt kết nối
+                Disconnect
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

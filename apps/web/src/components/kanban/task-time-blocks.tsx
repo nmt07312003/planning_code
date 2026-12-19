@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { Clock } from "lucide-react";
 import type { TimeBlock } from "@open-sunsama/types";
 import { formatDuration } from "@/lib/utils";
@@ -21,7 +21,7 @@ export function TimeBlockItem({ timeBlock }: TimeBlockItemProps) {
     <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2">
       <div>
         <p className="text-sm font-medium">
-          {format(startTime, "EEE, d/M", { locale: vi })}
+          {format(startTime, "EEE, d/M", { locale: enGB })}
         </p>
         <p className="text-xs text-muted-foreground">
           {format(startTime, timePattern())} - {format(endTime, timePattern())}
@@ -41,7 +41,7 @@ export function TimeBlocksList({ timeBlocks }: TimeBlocksListProps) {
     <div className="space-y-2">
       <Label className="flex items-center gap-2 text-muted-foreground">
         <Clock className="h-4 w-4" />
-        Khung giờ
+        Time blocks
       </Label>
       {timeBlocks && timeBlocks.length > 0 ? (
         <div className="space-y-2">
@@ -51,7 +51,7 @@ export function TimeBlocksList({ timeBlocks }: TimeBlocksListProps) {
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Công việc này chưa có khung giờ nào.
+          This task has no time blocks.
         </p>
       )}
     </div>

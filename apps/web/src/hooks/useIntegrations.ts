@@ -31,17 +31,17 @@ function describeIntegrationError(
   if (isApiError(error)) {
     switch (error.code) {
       case "PROVIDER_CREDENTIAL_INVALID":
-        return { title: "Token bị từ chối", description: error.message };
+        return { title: "Token rejected", description: error.message };
       case "INVALID_CREDENTIALS":
-        return { title: "Kiểm tra lại token", description: error.message };
+        return { title: "Check your token", description: error.message };
       case "UNRECOGNIZED_REFERENCE":
-        return { title: "Không nhận ra liên kết", description: error.message };
+        return { title: "Unrecognised link", description: error.message };
       case "EXTERNAL_TASK_NOT_FOUND":
-        return { title: "Không tìm thấy công việc", description: error.message };
+        return { title: "Task not found", description: error.message };
       case "PROVIDER_RATE_LIMITED":
         return {
-          title: "Bị giới hạn tần suất",
-          description: "Dịch vụ đang giới hạn yêu cầu. Thử lại sau giây lát.",
+          title: "Rate limit reached",
+          description: "The service is limiting requests. Try again shortly.",
         };
       default:
         return { title: fallbackTitle, description: error.message };
@@ -50,7 +50,7 @@ function describeIntegrationError(
   return {
     title: fallbackTitle,
     description:
-      error instanceof Error ? error.message : "Đã xảy ra lỗi.",
+      error instanceof Error ? error.message : "Something went wrong.",
   };
 }
 
@@ -103,12 +103,12 @@ export function useConnectIntegration() {
       queryClient.invalidateQueries({ queryKey: integrationKeys.accounts() });
       toast({
         title: `${account.label} connected`,
-        description: "Giờ bạn có thể nhập công việc bằng cách dán liên kết.",
+        description: "Paste a link to import a task.",
       });
     },
     onError: (error) => {
       toast({
-        ...describeIntegrationError(error, "Không kết nối được"),
+        ...describeIntegrationError(error, "Unable to connect"),
         variant: "destructive",
       });
     },
@@ -127,14 +127,14 @@ export function useDisconnectIntegration() {
       queryClient.invalidateQueries({ queryKey: integrationKeys.accounts() });
       queryClient.invalidateQueries({ queryKey: taskKeys.all });
       toast({
-        title: "Đã ngắt kết nối",
+        title: "Disconnected",
         description:
-          "Công việc đã nhập vẫn được giữ — chỉ là không thể làm mới nữa.",
+          "Imported tasks will remain, but you won’t be able to refresh them.",
       });
     },
     onError: (error) => {
       toast({
-        ...describeIntegrationError(error, "Không ngắt kết nối được"),
+        ...describeIntegrationError(error, "Unable to disconnect"),
         variant: "destructive",
       });
     },
@@ -158,16 +158,16 @@ export function useImportTask() {
       queryClient.invalidateQueries({ queryKey: taskKeys.all });
       toast({
         title: result.alreadyExisted
-          ? "Đã nhập trước đó"
-          : "Đã nhập công việc",
+          ? "Already imported"
+          : "Task imported",
         description: result.alreadyExisted
-          ? `"${result.task.title}" đã có trong mục Chưa lên lịch.`
-          : `"${result.task.title}" đã vào mục Chưa lên lịch.`,
+          ? `"${result.task.title}" is already in Unscheduled.`
+          : `"${result.task.title}" added to Unscheduled.`,
       });
     },
     onError: (error) => {
       toast({
-        ...describeIntegrationError(error, "Không nhập được"),
+        ...describeIntegrationError(error, "Import failed"),
         variant: "destructive",
       });
     },
@@ -193,17 +193,17 @@ export function useRefreshLinkedTask() {
       queryClient.invalidateQueries({ queryKey: taskKeys.all });
       if (link.status === "orphaned") {
         toast({
-          title: "Đã bị xóa ở nguồn",
+          title: "Deleted at source",
           description:
-            "Công việc không còn ở nguồn. Bản trên máy vẫn giữ nguyên.",
+            "The original task has been deleted. Your local copy is unchanged.",
         });
       } else {
-        toast({ title: "Đã làm mới từ nguồn" });
+        toast({ title: "Refreshed from source" });
       }
     },
     onError: (error) => {
       toast({
-        ...describeIntegrationError(error, "Không làm mới được"),
+        ...describeIntegrationError(error, "Refresh failed"),
         variant: "destructive",
       });
     },

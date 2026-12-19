@@ -9,7 +9,7 @@ const day = z
       Number.isFinite(date.getTime()) &&
       date.toISOString().slice(0, 10) === value
     );
-  }, "Ngày không hợp lệ");
+  }, "Invalid date");
 
 export const journey30Schema = z
   .object({
@@ -31,7 +31,7 @@ export const journey30Schema = z
         code: "custom",
         path: ["checkedDates"],
         message:
-          "Chỉ đánh dấu ngày trong thời hạn hành trình, không trùng ngày",
+          "Each check-in must have a unique date within the journey",
       });
     }
   });
@@ -42,6 +42,6 @@ export const journeys30Schema = z
   .refine(
     (items) => new Set(items.map((item) => item.id)).size === items.length,
     {
-      message: "Mỗi hành trình cần mã riêng",
+      message: "Each journey needs a unique ID",
     }
   );

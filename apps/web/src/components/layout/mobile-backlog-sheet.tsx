@@ -88,7 +88,7 @@ export function MobileBacklogSheet({ trigger, onTaskClick }: MobileBacklogSheetP
       style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       <InboxIcon className="h-4 w-4" />
-      <span>Chưa lên lịch</span>
+      <span>Unscheduled</span>
       {/* Badge - subtle inline style */}
       {backlogTasks.length > 0 && (
         <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 text-xs font-medium text-muted-foreground">
@@ -107,7 +107,7 @@ export function MobileBacklogSheet({ trigger, onTaskClick }: MobileBacklogSheetP
         <SheetHeader className="border-b p-4 shrink-0">
           <div className="flex items-center justify-between">
             <div>
-              <SheetTitle className="text-lg">Chưa lên lịch</SheetTitle>
+              <SheetTitle className="text-lg">Unscheduled</SheetTitle>
               <p className="text-sm text-muted-foreground">
                 {backlogTasks.length} task{backlogTasks.length !== 1 ? "s" : ""}
               </p>
@@ -124,7 +124,7 @@ export function MobileBacklogSheet({ trigger, onTaskClick }: MobileBacklogSheetP
                   }}
                 >
                   <Eraser className="h-5 w-5" />
-                  <span className="sr-only">Dọn mục Chưa lên lịch</span>
+                  <span className="sr-only">Clean up unscheduled tasks</span>
                 </Button>
               )}
               <Button
@@ -134,7 +134,7 @@ export function MobileBacklogSheet({ trigger, onTaskClick }: MobileBacklogSheetP
                 onClick={() => setIsAddingTask(true)}
               >
                 <Plus className="h-5 w-5" />
-                <span className="sr-only">Thêm công việc</span>
+                <span className="sr-only">Add task</span>
               </Button>
             </div>
           </div>
@@ -148,7 +148,7 @@ export function MobileBacklogSheet({ trigger, onTaskClick }: MobileBacklogSheetP
               value={newTaskTitle}
               onChange={(e) => setNewTaskTitle(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Bạn cần làm gì?"
+              placeholder="What needs doing?"
               className="mb-3 h-12 text-base" // Larger touch target
             />
             <div className="flex gap-2">
@@ -157,7 +157,7 @@ export function MobileBacklogSheet({ trigger, onTaskClick }: MobileBacklogSheetP
                 className="h-11 flex-1" // Touch-friendly
                 disabled={!newTaskTitle.trim() || createTask.isPending}
               >
-                {createTask.isPending ? "Đang thêm..." : "Thêm công việc"}
+                {createTask.isPending ? "Adding…" : "Add task"}
               </Button>
               <Button
                 type="button"
@@ -168,7 +168,7 @@ export function MobileBacklogSheet({ trigger, onTaskClick }: MobileBacklogSheetP
                   setIsAddingTask(false);
                 }}
               >
-                Hủy
+                Cancel
               </Button>
             </div>
           </form>
@@ -188,9 +188,9 @@ export function MobileBacklogSheet({ trigger, onTaskClick }: MobileBacklogSheetP
                 <div className="mb-4 rounded-full bg-muted p-4">
                   <Check className="h-8 w-8 text-muted-foreground" />
                 </div>
-                <p className="text-base font-medium">Đã xử lý hết!</p>
+                <p className="text-base font-medium">All caught up!</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Không có công việc chưa lên lịch
+                  No unscheduled tasks
                 </p>
               </div>
             ) : (
@@ -214,7 +214,7 @@ export function MobileBacklogSheet({ trigger, onTaskClick }: MobileBacklogSheetP
         {!isLoading && backlogTasks.length > 0 && (
           <div className="border-t p-3 shrink-0">
             <p className="text-xs text-center text-muted-foreground">
-              Chạm giữ và kéo công việc để xếp lịch
+              Touch and hold a task, then drag it to schedule it
             </p>
           </div>
         )}

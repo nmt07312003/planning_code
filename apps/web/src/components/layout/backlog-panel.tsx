@@ -70,7 +70,7 @@ export function BacklogPanel({ className }: { className?: string }) {
   return (
     <div
       ref={setNodeRef}
-      aria-label="Chưa lên lịch"
+      aria-label="Unscheduled"
       className={cn(
         "relative flex h-full flex-col",
         isOver && "ring-1 ring-inset ring-primary/30",
@@ -83,7 +83,7 @@ export function BacklogPanel({ className }: { className?: string }) {
       {/* Header */}
       <div className="flex h-12 flex-shrink-0 items-center justify-between px-3">
         <div className="flex items-center gap-1.5">
-          <span className="text-sm font-semibold">Chưa lên lịch</span>
+          <span className="text-sm font-semibold">Unscheduled</span>
           {pendingTasks.length > 0 && (
             <span className="text-xs text-muted-foreground">
               {pendingTasks.length}
@@ -97,7 +97,7 @@ export function BacklogPanel({ className }: { className?: string }) {
               size="icon-xs"
               className="h-7 w-7 text-muted-foreground"
               onClick={() => setIsCleanupOpen(true)}
-              title="Dọn mục Chưa lên lịch"
+              title="Clean up unscheduled tasks"
             >
               <Eraser className="h-3.5 w-3.5" />
             </Button>
@@ -107,7 +107,7 @@ export function BacklogPanel({ className }: { className?: string }) {
             size="icon-xs"
             className="h-7 w-7 text-muted-foreground"
             onClick={() => setIsAddModalOpen(true)}
-            title="Thêm công việc chưa lên lịch"
+            title="Add an unscheduled task"
           >
             <Plus className="h-4 w-4" />
           </Button>
@@ -126,10 +126,10 @@ export function BacklogPanel({ className }: { className?: string }) {
           ) : pendingTasks.length === 0 && completedTasks.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <p className="text-sm text-muted-foreground">
-                Không có công việc chưa lên lịch
+                No unscheduled tasks
               </p>
               <p className="text-xs text-muted-foreground/70 mt-1">
-                Kéo thẻ vào đây để bỏ khỏi ngày của nó
+                Drag a task here to remove its scheduled date
               </p>
             </div>
           ) : (
@@ -168,7 +168,7 @@ export function BacklogPanel({ className }: { className?: string }) {
               {/* Truncation warning */}
               {maybeTruncated && (
                 <p className="px-2 pt-3 text-center text-xs text-amber-600 dark:text-amber-400">
-                  Đang hiện {BACKLOG_LIMIT} công việc đầu tiên. Một số có thể bị ẩn.
+                  Showing the first {BACKLOG_LIMIT} tasks. Some tasks may be hidden.
                 </p>
               )}
             </>

@@ -102,8 +102,8 @@ export function reviewCandidates({
         date: task.scheduledDate,
         title: task.title,
         context: task.completedAt
-          ? "Hoàn thành sau ngày kế hoạch"
-          : "Chưa hoàn thành khi ngày kế hoạch kết thúc",
+          ? "Completed after the scheduled day"
+          : "Incomplete at the end of the scheduled day",
       });
   }
   const activities = preferences?.activityLibrary ?? [];
@@ -150,8 +150,8 @@ export function reviewCandidates({
           date: day,
           title: habit.title,
           context: progress.planned
-            ? `Mục tiêu chuỗi: hoàn thành đúng ngày ${progress.completed}/${progress.target} việc`
-            : "Đã bắt đầu duy trì nhưng ngày này chưa có kế hoạch để nối chuỗi",
+            ? `Streak target · Completed on time: ${progress.completed}/${progress.target} tasks`
+            : "No task scheduled to continue this streak",
         });
     }
   }
@@ -165,8 +165,8 @@ export function reviewCandidates({
         date,
         title: idea.title,
         context: idea.completedAt
-          ? "Hoàn thành sau ngày dự kiến của bước lộ trình"
-          : "Chưa hoàn thành bước lộ trình đúng ngày dự kiến",
+          ? "Completed after the roadmap step’s target date"
+          : "Roadmap step incomplete on its target date",
       });
   }
   return [...out.values()].sort(
@@ -186,7 +186,7 @@ export function captureReviews(
     if (!entries.has(reviewKey(candidate)))
       entries.set(reviewKey(candidate), candidate);
   if (entries.size > 1000)
-    throw new Error("Nhật ký đã đủ 1000 mục. Các mục cũ được giữ nguyên.");
+    throw new Error("Your journal has reached 1,000 entries. Existing reviews are safe.");
   return { ...journal, entries: [...entries.values()] };
 }
 
@@ -199,7 +199,7 @@ export function explainReviews(
   restoreStreaks = false
 ): ReviewJournal {
   if (!reason.trim())
-    throw new Error("Hãy ghi lý do trước khi lưu giải trình.");
+    throw new Error("Enter a reason before saving your review.");
   const keys = new Set(items.map(reviewKey));
   const next = captureReviews(journal, items);
   return {

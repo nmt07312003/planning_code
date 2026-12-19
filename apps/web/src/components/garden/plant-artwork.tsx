@@ -49,13 +49,13 @@ export function PlantArtwork({
       )}
       {photo.isError && !imageData && (
         <p className="pb-2 text-center text-xs text-muted-foreground">
-          Chưa tải được ảnh.{" "}
+          Unable to load image.{" "}
           <button
             type="button"
             className="text-primary underline"
             onClick={() => void photo.refetch()}
           >
-            Thử lại
+            Try again
           </button>
         </p>
       )}

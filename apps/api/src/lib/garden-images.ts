@@ -14,12 +14,12 @@ export function validateGardenImage(imageData: string) {
     );
   if (!match || imageData.length > 750000)
     throw new ValidationError(
-      "Chọn ảnh PNG, JPG hoặc WebP nhỏ hơn 500 KB sau khi tối ưu."
+      "Choose a PNG, JPG or WebP image under 500 KB after optimisation."
     );
   const mime = match[1]!,
     bytes = Buffer.from(match[2]!, "base64");
   if (bytes.length > 512000 || !bytes.length)
-    throw new ValidationError("Ảnh cây quá lớn.");
+    throw new ValidationError("Plant image is too large.");
   const valid =
     mime === "image/png"
       ? bytes
@@ -31,7 +31,7 @@ export function validateGardenImage(imageData: string) {
           bytes.toString("ascii", 8, 12) === "WEBP";
   if (!valid)
     throw new ValidationError(
-      "Tệp này không phải ảnh PNG, JPG hoặc WebP hợp lệ."
+      "This file is not a valid PNG, JPG or WebP image."
     );
   return imageData;
 }
@@ -67,7 +67,7 @@ export class GardenImageStore {
       return validateGardenImage(data.imageData);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT")
-        throw new NotFoundError("Ảnh cây", id);
+        throw new NotFoundError("Plant image", id);
       throw error;
     }
   }

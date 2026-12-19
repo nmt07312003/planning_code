@@ -14,7 +14,7 @@ import {
   getDay,
   parse,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import {
   Archive,
   CalendarArrowUp,
@@ -50,7 +50,7 @@ interface DatePickerPopoverProps {
   children?: React.ReactNode;
 }
 
-const WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export const DatePickerPopover = React.forwardRef<
   DatePickerPopoverRef,
@@ -128,8 +128,8 @@ export const DatePickerPopover = React.forwardRef<
     setOpen(false);
     if (taskTitle) {
       toast({
-        title: "Đã đổi ngày",
-        description: `"${taskTitle}" đã xếp vào ${format(date, "EEEE, d/M", { locale: vi })}.`,
+        title: "Date updated",
+        description: `"${taskTitle}" scheduled for ${format(date, "EEEE, d/M", { locale: enGB })}.`,
       });
     }
   };
@@ -141,8 +141,8 @@ export const DatePickerPopover = React.forwardRef<
     setOpen(false);
     if (taskTitle) {
       toast({
-        title: "Đã hoãn một ngày",
-        description: `"${taskTitle}" đã xếp vào ${format(tomorrow, "EEEE, d/M", { locale: vi })}.`,
+        title: "Postponed by one day",
+        description: `"${taskTitle}" scheduled for ${format(tomorrow, "EEEE, d/M", { locale: enGB })}.`,
       });
     }
   };
@@ -155,8 +155,8 @@ export const DatePickerPopover = React.forwardRef<
     setOpen(false);
     if (taskTitle) {
       toast({
-        title: "Đã chuyển sang tuần sau",
-        description: `"${taskTitle}" đã xếp vào ${format(nextMonday, "EEEE, d/M", { locale: vi })}.`,
+        title: "Moved to next week",
+        description: `"${taskTitle}" scheduled for ${format(nextMonday, "EEEE, d/M", { locale: enGB })}.`,
       });
     }
   };
@@ -166,8 +166,8 @@ export const DatePickerPopover = React.forwardRef<
     setOpen(false);
     if (taskTitle) {
       toast({
-        title: "Đã chuyển về Chưa lên lịch",
-        description: `"${taskTitle}" đã bỏ khỏi lịch.`,
+        title: "Moved to Unscheduled",
+        description: `"${taskTitle}" removed from the calendar.`,
       });
     }
   };
@@ -226,8 +226,8 @@ export const DatePickerPopover = React.forwardRef<
 
   // Display value for the trigger button
   const displayValue = value
-    ? format(parse(value, "yyyy-MM-dd", new Date()), "d/M", { locale: vi })
-    : "Chưa có ngày";
+    ? format(parse(value, "yyyy-MM-dd", new Date()), "d/M", { locale: enGB })
+    : "No date";
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
@@ -253,7 +253,7 @@ export const DatePickerPopover = React.forwardRef<
         {/* Move section - Quick actions */}
         <div className="p-2 border-b border-border/50">
           <div className="text-[10px] text-muted-foreground/60 uppercase tracking-wider mb-1.5 px-1">
-            Chuyển:
+            Move:
           </div>
 
           {/* Set date input */}
@@ -290,7 +290,7 @@ export const DatePickerPopover = React.forwardRef<
               onClick={() => setShowDateInput(true)}
               className="w-full flex items-center justify-between px-2 py-1.5 text-xs rounded hover:bg-muted/50 transition-colors"
             >
-              <span className="text-muted-foreground">Đặt ngày bắt đầu @</span>
+              <span className="text-muted-foreground">Set start date @</span>
               <span className="text-[10px] text-muted-foreground/60 px-1 py-0.5 rounded bg-muted/50">
                 @
               </span>
@@ -305,7 +305,7 @@ export const DatePickerPopover = React.forwardRef<
           >
             <span className="flex items-center gap-2">
               <Sun className="h-3.5 w-3.5 text-muted-foreground" />
-              Hoãn một ngày
+              Postpone by one day
             </span>
             <span className="text-[10px] text-muted-foreground/60 px-1 py-0.5 rounded bg-muted/50">
               D
@@ -320,7 +320,7 @@ export const DatePickerPopover = React.forwardRef<
           >
             <span className="flex items-center gap-2">
               <CalendarArrowUp className="h-3.5 w-3.5 text-muted-foreground" />
-              Chuyển sang tuần sau
+              Move to next week
             </span>
             <span className="text-[10px] text-muted-foreground/60 px-1 py-0.5 rounded bg-muted/50 flex items-center gap-0.5">
               <span className="text-[9px]">⇧</span>Z
@@ -335,7 +335,7 @@ export const DatePickerPopover = React.forwardRef<
           >
             <span className="flex items-center gap-2">
               <Archive className="h-3.5 w-3.5 text-muted-foreground" />
-              Chuyển về Chưa lên lịch
+              Move to Unscheduled
             </span>
             <span className="text-[10px] text-muted-foreground/60 px-1 py-0.5 rounded bg-muted/50">
               Z
@@ -346,7 +346,7 @@ export const DatePickerPopover = React.forwardRef<
         {/* Calendar section */}
         <div className="p-2">
           <div className="text-[10px] text-muted-foreground/60 uppercase tracking-wider mb-1.5 px-1">
-            Ngày bắt đầu:
+            Start date:
           </div>
 
           {/* Month navigation */}
@@ -359,7 +359,7 @@ export const DatePickerPopover = React.forwardRef<
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="text-xs font-medium">
-              {format(viewMonth, "MMMM yyyy", { locale: vi })}
+              {format(viewMonth, "MMMM yyyy", { locale: enGB })}
             </span>
             <button
               type="button"

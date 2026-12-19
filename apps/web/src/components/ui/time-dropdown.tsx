@@ -85,7 +85,7 @@ export const TimeDropdown = React.forwardRef<
           <button
             type="button"
             disabled={disabled}
-            aria-label={label ? `Chỉnh ${label.toLowerCase()}` : undefined}
+            aria-label={label ? `Edit ${label.toLowerCase()}` : undefined}
             className={cn(
               "font-mono tabular-nums tracking-tight transition-colors",
               "hover:text-foreground focus:outline-hidden focus-visible:ring-1 focus-visible:ring-ring",

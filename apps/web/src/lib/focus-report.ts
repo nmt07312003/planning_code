@@ -54,9 +54,9 @@ export function sessionSeconds(
 }
 
 export function focusDuration(seconds: number) {
-  if (seconds < 60) return `${Math.max(0, seconds)} giây`;
+  if (seconds < 60) return `${Math.max(0, seconds)} seconds`;
   const mins = Math.floor(seconds / 60);
   return mins < 60
-    ? `${mins} phút`
+    ? `${mins} min`
     : `${Math.floor(mins / 60)}h${mins % 60 ? ` ${mins % 60}m` : ""}`;
 }

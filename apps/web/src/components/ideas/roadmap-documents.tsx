@@ -43,9 +43,9 @@ export function RoadmapDocuments({
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Chưa hoàn tất thao tác",
+        title: "Action incomplete",
         description:
-          error instanceof Error ? error.message : "Bạn thử lại nhé.",
+          error instanceof Error ? error.message : "Please try again.",
       });
     } finally {
       busy.current = false;
@@ -57,7 +57,7 @@ export function RoadmapDocuments({
     run(async () => {
       if (!(await onSave((current) => ({ ...current, notes }))))
         throw new Error(
-          "Mô tả vẫn chưa lưu. Bạn bấm Lưu mô tả để thử lại nhé."
+          "Your description hasn’t been saved. Select Save description to try again."
         );
     });
   const addFiles = (files: File[]) => {
@@ -66,11 +66,11 @@ export function RoadmapDocuments({
     void run(async () => {
       if (details.files.length + files.length > 20)
         throw new Error(
-          "Mỗi lộ trình tối đa 20 tệp. Bạn hãy chọn ít tệp hơn nhé."
+          "Select fewer files. Each roadmap can have up to 20."
         );
       let saved = 0;
       for (const file of files) {
-        setProgress(`Đang tải ${saved + 1}/${files.length}: ${file.name}`);
+        setProgress(`Uploading ${saved + 1}/${files.length}: ${file.name}`);
         const uploaded = await uploadRoadmapFile(file);
         if (
           !(await onSave((current) => ({
@@ -80,14 +80,14 @@ export function RoadmapDocuments({
         ) {
           await removeRoadmapFile(uploaded.id).catch(() => {});
           throw new Error(
-            `Đã lưu ${saved}/${files.length} tệp. Tệp “${file.name}” chưa được gắn vào lộ trình; bạn thử lại nhé.`
+            `Saved ${saved}/${files.length} files. The file “${file.name}” couldn’t be attached to the roadmap. Try again.`
           );
         }
         saved++;
       }
       toast({
-        title: `Đã lưu ${saved} tài liệu vào lộ trình`,
-        description: "Bấm tên hoặc hình thu nhỏ để mở xem ngay.",
+        title: `Saved ${saved} files to the roadmap`,
+        description: "Select a name or thumbnail to preview.",
       });
     });
   };
@@ -107,12 +107,12 @@ export function RoadmapDocuments({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold">
-            Tài liệu tham khảo của lộ trình
+            Roadmap resources
           </span>
           <span className="block text-xs text-muted-foreground">
             {details.files.length
-              ? `${details.files.length} tệp · Bấm để mở kho tài liệu`
-              : "Đề bài, kế hoạch, ảnh tham khảo — lưu ở đây để xem lại"}
+              ? `${details.files.length} files · Open resources`
+              : "Keep briefs, plans and reference images here"}
           </span>
         </span>
         <ChevronDown
@@ -122,23 +122,22 @@ export function RoadmapDocuments({
       {open && (
         <div className="max-h-[42dvh] space-y-3 overflow-y-auto border-t border-primary/10 p-4">
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Tài liệu ở đây dùng cho cả lộ trình. Đề bài, ảnh minh họa hoặc kết
-            quả của một bước cụ thể thì thêm trong thẻ của bước đó.
+            These resources apply to the entire roadmap. Add files for individual steps to their own cards.
           </p>
           <label className="block text-xs font-medium">
-            Mục tiêu & cách thực hiện
+            Goal and approach
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               maxLength={20000}
               disabled={working}
-              placeholder="Mục tiêu của lộ trình, cách dùng tài liệu, các mốc cần nhớ…"
+              placeholder="Describe the goal, how to use the resources and key milestones…"
               className="mt-1.5 min-h-20 w-full resize-y rounded-xl border border-border bg-background/70 p-3 text-sm font-normal"
             />
           </label>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-muted-foreground">
-              {notes !== details.notes ? "Mô tả chưa lưu" : "Mô tả đã lưu"}
+              {notes !== details.notes ? "Unsaved description" : "Description saved"}
             </span>
             <Button
               size="sm"
@@ -146,12 +145,12 @@ export function RoadmapDocuments({
               disabled={working || notes === details.notes}
               onClick={() => void saveNotes()}
             >
-              Lưu mô tả
+              Save description
             </Button>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium">
-              Kho tài liệu · {details.files.length}/20
+              Resources · {details.files.length}/20
             </p>
             <Button
               size="sm"
@@ -159,7 +158,7 @@ export function RoadmapDocuments({
               onClick={() => input.current?.click()}
             >
               <Paperclip className="mr-1.5 h-4 w-4" />
-              Thêm tài liệu
+              Add files
             </Button>
           </div>
           <input
@@ -167,7 +166,7 @@ export function RoadmapDocuments({
             type="file"
             multiple
             className="hidden"
-            aria-label="Chọn tài liệu lộ trình"
+            aria-label="Select roadmap files"
             accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md,.json,.zip,.jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.mov"
             onChange={(e) => {
               const files = Array.from(e.target.files ?? []);
@@ -183,15 +182,14 @@ export function RoadmapDocuments({
               if (!working) addFiles(Array.from(e.dataTransfer.files));
             }}
           >
-            Kéo thả ảnh hoặc tệp vào đây · tối đa 10 MB/tệp. Ảnh lớn được làm
-            nhẹ trước khi lưu.
+            Drop photos or files here, up to 10 MB each. Large images are optimised before saving.
           </div>
           {details.files.length > 3 && (
             <label className="flex items-center gap-2 rounded-lg border border-border bg-card px-3">
               <Search className="h-4 w-4 text-muted-foreground" />
               <input
-                aria-label="Tìm tài liệu lộ trình"
-                placeholder="Tìm theo tên tài liệu…"
+                aria-label="Search roadmap files"
+                placeholder="Search by filename…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none"
@@ -200,7 +198,7 @@ export function RoadmapDocuments({
           )}
           {working && (
             <p role="status" className="text-xs text-primary">
-              {progress || "Đang lưu…"}
+              {progress || "Saving…"}
             </p>
           )}
           <div className="grid gap-2 sm:grid-cols-2">
@@ -214,7 +212,7 @@ export function RoadmapDocuments({
                       size="icon"
                       variant="ghost"
                       disabled={working}
-                      aria-label={`Tải xuống ${file.filename}`}
+                      aria-label={`Download ${file.filename}`}
                       onClick={() => void run(() => downloadRoadmapFile(file))}
                     >
                       <Download className="h-4 w-4" />
@@ -223,11 +221,11 @@ export function RoadmapDocuments({
                       size="icon"
                       variant="ghost"
                       disabled={working}
-                      aria-label={`Gỡ tệp ${file.filename}`}
+                      aria-label={`Remove file ${file.filename}`}
                       onClick={() => {
                         if (
                           window.confirm(
-                            `Gỡ tệp “${file.filename}” khỏi lộ trình này?`
+                            `Remove “${file.filename}” from this roadmap?`
                           )
                         )
                           void run(async () => {
@@ -253,8 +251,8 @@ export function RoadmapDocuments({
           {!visible.length && (
             <p className="py-2 text-sm text-muted-foreground">
               {query
-                ? "Không có tài liệu khớp tên này."
-                : "Chưa có tài liệu. Thêm một đề bài hoặc ảnh tham khảo để dùng cho lộ trình này nhé."}
+                ? "No matching files."
+                : "Add a brief or reference image to this roadmap to get started."}
             </p>
           )}
         </div>

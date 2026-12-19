@@ -1,6 +1,6 @@
 import * as React from "react";
 import { startOfDay, endOfDay, format, isSameDay } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { Loader2 } from "lucide-react";
 import {
   useCalendars,
@@ -104,8 +104,8 @@ export function EventForm({
     if (!calendarId) {
       toast({
         variant: "destructive",
-        title: "Chọn lịch",
-        description: "Chọn lịch để thêm sự kiện này vào.",
+        title: "Select calendar",
+        description: "Choose a calendar for this event.",
       });
       return;
     }
@@ -118,7 +118,7 @@ export function EventForm({
     ) {
       toast({
         variant: "destructive",
-        title: "Giờ kết thúc phải sau giờ bắt đầu",
+        title: "End time must be after start time",
       });
       return;
     }
@@ -126,7 +126,7 @@ export function EventForm({
       toast({
         variant: "destructive",
         title:
-          "Chọn một lịch đã kết nối cho sự kiện kéo dài nhiều ngày",
+          "Choose a connected calendar for a multi-day event",
       });
       return;
     }
@@ -173,7 +173,7 @@ export function EventForm({
               : Intl.DateTimeFormat().resolvedOptions().timeZone,
           },
         });
-      if (calendarId !== "local") toast({ title: "Đã tạo sự kiện" });
+      if (calendarId !== "local") toast({ title: "Event created" });
       onClose();
     } catch {
       // Mutation hook handled the toast.
@@ -184,27 +184,27 @@ export function EventForm({
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="ev-title" className="sr-only">
-          Tiêu đề sự kiện
+          Event title
         </Label>
         <Input
           id="ev-title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Tiêu đề sự kiện"
+          placeholder="Event title"
           autoFocus
         />
       </div>
 
       <p className="text-xs text-muted-foreground">
         {Number.isFinite(+new Date(start)) && Number.isFinite(+new Date(end))
-          ? `${format(new Date(start), `EEE, d/M · ${timePattern()}`, { locale: vi })} – ${format(new Date(end), isSameDay(new Date(start), new Date(end)) ? timePattern() : `MMM d · ${timePattern()}`)}`
-          : "Chọn giờ bắt đầu và kết thúc"}
+          ? `${format(new Date(start), `EEE, d/M · ${timePattern()}`, { locale: enGB })} – ${format(new Date(end), isSameDay(new Date(start), new Date(end)) ? timePattern() : `MMM d · ${timePattern()}`)}`
+          : "Select start and end times"}
       </p>
       <div className="space-y-2">
-        <Label htmlFor="ev-cal">Lịch</Label>
+        <Label htmlFor="ev-cal">Calendar</Label>
         <Select value={calendarId} onValueChange={setCalendarId}>
           <SelectTrigger id="ev-cal">
-            <SelectValue placeholder="Chọn lịch" />
+            <SelectValue placeholder="Select calendar" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="local">Life Planner</SelectItem>
@@ -227,7 +227,7 @@ export function EventForm({
       {expanded && (
         <div className="space-y-3 border-t pt-3">
           <div className="space-y-1">
-            <Label htmlFor="ev-start">Bắt đầu</Label>
+            <Label htmlFor="ev-start">Start</Label>
             <Input
               id="ev-start"
               type="datetime-local"
@@ -237,7 +237,7 @@ export function EventForm({
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="ev-end">Kết thúc</Label>
+            <Label htmlFor="ev-end">End</Label>
             <Input
               id="ev-end"
               type="datetime-local"
@@ -250,7 +250,7 @@ export function EventForm({
             <>
               <div className="flex items-center justify-between">
                 <Label htmlFor="ev-allday" className="text-sm font-medium">
-                  Cả ngày
+                  All day
                 </Label>
                 <Switch
                   id="ev-allday"
@@ -260,12 +260,12 @@ export function EventForm({
                 />
               </div>
 
-              <Label htmlFor="ev-location">Địa điểm</Label>
+              <Label htmlFor="ev-location">Location</Label>
               <Input
                 id="ev-location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="Thêm địa điểm"
+                placeholder="Add location"
               />
             </>
           )}
@@ -279,14 +279,14 @@ export function EventForm({
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Ít tùy chọn hơn" : "Thêm tùy chọn"}
+          {expanded ? "Fewer options" : "More options"}
         </Button>
         <Button
           type="submit"
           disabled={!title.trim() || !calendarId || pending}
         >
           {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {pending ? "Đang lưu..." : "Lưu"}
+          {pending ? "Saving…" : "Save"}
         </Button>
       </DialogFooter>
     </form>

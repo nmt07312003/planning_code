@@ -21,10 +21,10 @@ interface PasswordForm {
 }
 
 const PASSWORD_REQUIREMENTS = [
-  { label: "Ít nhất 8 ký tự", test: (p: string) => p.length >= 8 },
-  { label: "Một chữ in hoa", test: (p: string) => /[A-Z]/.test(p) },
-  { label: "Một chữ thường", test: (p: string) => /[a-z]/.test(p) },
-  { label: "Một chữ số", test: (p: string) => /[0-9]/.test(p) },
+  { label: "At least 8 characters", test: (p: string) => p.length >= 8 },
+  { label: "One uppercase letter", test: (p: string) => /[A-Z]/.test(p) },
+  { label: "One lowercase letter", test: (p: string) => /[a-z]/.test(p) },
+  { label: "One digit", test: (p: string) => /[0-9]/.test(p) },
 ];
 
 interface PasswordInputProps {
@@ -111,8 +111,8 @@ export function PasswordSettings() {
     if (data.newPassword !== data.confirmPassword) {
       toast({
         variant: "destructive",
-        title: "Mật khẩu không khớp",
-        description: "Mật khẩu mới và xác nhận phải giống nhau.",
+        title: "Passwords don’t match",
+        description: "Enter the same new password in both fields.",
       });
       return;
     }
@@ -126,17 +126,17 @@ export function PasswordSettings() {
       });
       
       toast({
-        title: "Đã đổi mật khẩu",
-        description: "Đã cập nhật mật khẩu.",
+        title: "Password changed",
+        description: "Your password has been updated.",
       });
       
       reset();
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Đổi mật khẩu thất bại",
+        title: "Unable to change password",
         description:
-          error instanceof Error ? error.message : "Không đổi được mật khẩu. Hãy kiểm tra mật khẩu hiện tại.",
+          error instanceof Error ? error.message : "Check your current password and try again.",
       });
     } finally {
       setIsLoading(false);
@@ -146,31 +146,31 @@ export function PasswordSettings() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Đổi mật khẩu</CardTitle>
+        <CardTitle>Change password</CardTitle>
         <CardDescription>
-          Cập nhật mật khẩu để giữ tài khoản an toàn
+          Update your password to protect your account
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <PasswordInput
             id="currentPassword"
-            label="Mật khẩu hiện tại"
-            placeholder="Nhập mật khẩu hiện tại"
+            label="Current password"
+            placeholder="Enter current password"
             autoComplete="current-password"
             showPassword={showCurrentPassword}
             onToggleShow={() => setShowCurrentPassword(!showCurrentPassword)}
             disabled={isLoading}
             error={errors.currentPassword?.message}
             register={register}
-            registerOptions={{ required: "Cần nhập mật khẩu hiện tại" }}
+            registerOptions={{ required: "Enter your current password" }}
           />
 
           <div className="grid gap-2">
             <PasswordInput
               id="newPassword"
-              label="Mật khẩu mới"
-              placeholder="Nhập mật khẩu mới"
+              label="New password"
+              placeholder="Enter new password"
               autoComplete="new-password"
               showPassword={showNewPassword}
               onToggleShow={() => setShowNewPassword(!showNewPassword)}
@@ -178,21 +178,21 @@ export function PasswordSettings() {
               error={errors.newPassword?.message}
               register={register}
               registerOptions={{
-                required: "Cần nhập mật khẩu mới",
+                required: "Enter a new password",
                 minLength: {
                   value: 8,
-                  message: "Mật khẩu phải có ít nhất 8 ký tự",
+                  message: "Use at least 8 characters",
                 },
                 validate: {
                   hasUppercase: (value) =>
                     /[A-Z]/.test(value) ||
-                    "Mật khẩu phải có ít nhất một chữ in hoa",
+                    "Include at least one uppercase letter",
                   hasLowercase: (value) =>
                     /[a-z]/.test(value) ||
-                    "Mật khẩu phải có ít nhất một chữ thường",
+                    "Include at least one lowercase letter",
                   hasNumber: (value) =>
                     /[0-9]/.test(value) ||
-                    "Mật khẩu phải có ít nhất một chữ số",
+                    "Include at least one digit",
                 },
               }}
             />
@@ -222,8 +222,8 @@ export function PasswordSettings() {
 
           <PasswordInput
             id="confirmPassword"
-            label="Xác nhận mật khẩu mới"
-            placeholder="Nhập lại mật khẩu mới"
+            label="Confirm new password"
+            placeholder="Re-enter new password"
             autoComplete="new-password"
             showPassword={showConfirmPassword}
             onToggleShow={() => setShowConfirmPassword(!showConfirmPassword)}
@@ -231,7 +231,7 @@ export function PasswordSettings() {
             error={errors.confirmPassword?.message}
             register={register}
             registerOptions={{
-              required: "Vui lòng xác nhận mật khẩu mới",
+              required: "Confirm your new password",
               validate: (value) =>
                 value === newPassword || "Passwords do not match",
             }}
@@ -239,7 +239,7 @@ export function PasswordSettings() {
 
           <div className="flex justify-end">
             <Button type="submit" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Đổi mật khẩu
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Change password
             </Button>
           </div>
         </form>

@@ -84,7 +84,7 @@ export function FocusTimer({
         />
         <div className="min-w-0">
           <span className="inline-block rounded-full bg-pastel-violet px-2.5 py-1 text-xs font-medium text-pastel-violet-fg">
-            {isTimerRunning ? "Chế độ cày bài" : "Góc tập trung"}
+            {isTimerRunning ? "Chế độ cày bài" : "Focus mode"}
           </span>
           <p className="mt-2 text-base font-semibold">
             {isTimerRunning
@@ -99,7 +99,7 @@ export function FocusTimer({
       <div className="grid grid-cols-2 items-center gap-3 rounded-xl bg-muted/50 px-2 py-4">
         {isTimerRunning ? (
           <div className="flex flex-col items-center gap-1">
-            <span className={label}>Phiên đang chạy</span>
+            <span className={label}>Active session</span>
             <span
               className={cn(
                 value,
@@ -112,12 +112,12 @@ export function FocusTimer({
           </div>
         ) : (
           <div className="flex flex-col items-center gap-1">
-            <span className={label}>Thực tế ca này</span>
+            <span className={label}>Time spent on this task</span>
             <button
               type="button"
               onClick={() => setEditing(true)}
               className={cn(value, "hover:bg-accent")}
-              aria-label="Sửa thời gian tập trung"
+              aria-label="Edit focus time"
             >
               {formatClock(
                 task.timerAccumulatedSeconds || (task.actualMins ?? 0) * 60
@@ -129,8 +129,8 @@ export function FocusTimer({
           ref={plannedTimeRef}
           value={task.estimatedMins ?? null}
           onChange={onPlannedMinsChange}
-          label="Dự kiến"
-          dropdownHeader="Dự kiến"
+          label="Planned"
+          dropdownHeader="Planned"
           shortcutHint={TIME_EDIT_KEYS.planned.toUpperCase()}
           placeholder="--:--"
           className={cn(value, "text-muted-foreground")}
@@ -138,7 +138,7 @@ export function FocusTimer({
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
-          Tổng ca này:{" "}
+          Task total:{" "}
           {formatClock(
             isTimerRunning
               ? liveSeconds
@@ -150,7 +150,7 @@ export function FocusTimer({
           onClick={() => setEditing(true)}
           className="text-primary hover:underline"
         >
-          Sửa thời gian
+          Edit time
         </button>
       </div>
       <FocusSessionEditor
@@ -160,17 +160,17 @@ export function FocusTimer({
       />
       {over && (
         <p className="mt-3 text-sm text-amber-600 dark:text-amber-300">
-          Tổng ca này đã vượt thời gian dự kiến. Bạn có thể nghỉ một chút nhé.
+          You’ve gone over the estimate for this task. This might be a good time for a break.
         </p>
       )}
       <WithShortcut
-        label={isTimerRunning ? "Dừng hẹn giờ" : "Bắt đầu hẹn giờ"}
+        label={isTimerRunning ? "Stop timer" : "Start timer"}
         keys={["Space"]}
       >
         <button
           type="button"
           onClick={(e) => isSingleClick(e) && toggle()}
-          aria-label={isTimerRunning ? "Dừng hẹn giờ" : "Bắt đầu hẹn giờ"}
+          aria-label={isTimerRunning ? "Stop timer" : "Start timer"}
           className={cn(
             "mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors",
             isTimerRunning
@@ -183,11 +183,11 @@ export function FocusTimer({
           ) : (
             <Play className="h-4 w-4" />
           )}
-          {isTimerRunning ? "Tạm dừng" : "Bắt đầu tập trung"}
+          {isTimerRunning ? "Pause" : "Start focus session"}
         </button>
       </WithShortcut>
       <p className="mt-2 text-center text-xs text-muted-foreground">
-        Phím Space để {isTimerRunning ? "tạm dừng" : "bắt đầu"}
+        Press Space to {isTimerRunning ? "pause" : "start"}
       </p>
     </div>
   );

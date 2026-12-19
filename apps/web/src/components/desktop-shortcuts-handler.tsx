@@ -69,15 +69,15 @@ export function DesktopShortcutsHandler({ onAddTask }: DesktopShortcutsHandlerPr
       } else {
         void navigate({ to: "/app" });
         toast({
-          title: "Hôm nay chưa có kế hoạch",
-          description: `Nhấn ${keys(SHORTCUTS.desktopQuickAdd)} để thêm công việc, rồi ${keys(SHORTCUTS.desktopStartFocus)} để tập trung vào nó.`,
+          title: "No tasks planned for today",
+          description: `Press ${keys(SHORTCUTS.desktopQuickAdd)} to add a task, then ${keys(SHORTCUTS.desktopStartFocus)} to focus on it.`,
         });
       }
     } catch {
       toast({
         variant: "destructive",
-        title: "Không bắt đầu được chế độ tập trung",
-        description: "Kiểm tra kết nối và thử lại.",
+        title: "Unable to start focus mode",
+        description: "Check your connection and try again.",
       });
     }
   }, [navigate, queryClient]);

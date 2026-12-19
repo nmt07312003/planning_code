@@ -72,11 +72,11 @@ export function ActivityTaskLinkDialog({
       await qc.invalidateQueries({ queryKey: taskKeys.all });
       toast({
         title: failed
-          ? `Còn ${failed} việc chưa lưu được`
-          : "Đã lưu liên kết hoạt động",
+          ? `Unable to save changes to ${failed} ${failed === 1 ? "task" : "tasks"}`
+          : "Activity links saved",
         description: failed
-          ? "Các việc đã lưu được giữ lại. Bấm Lưu để thử lại phần còn lại."
-          : "Chuỗi sẽ kiểm tra ngày lên lịch và ngày hoàn thành của các việc bạn chọn.",
+          ? "Your saved changes are safe. Select Save to retry the rest."
+          : "Streaks use the scheduled and completion dates of the tasks you select.",
         variant: failed ? "destructive" : "default",
       });
       if (!failed) onOpenChange(false);
@@ -94,21 +94,20 @@ export function ActivityTaskLinkDialog({
     >
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:rounded-2xl">
         <DialogHeader>
-          <DialogTitle>Liên kết với “{activity.title}”</DialogTitle>
+          <DialogTitle>Link to “{activity.title}”</DialogTitle>
           <DialogDescription>
-            Chọn những việc đã có thuộc hoạt động này. Trùng tên chỉ là gợi ý;
-            app không tự liên kết. Bỏ chọn để gỡ liên kết.
+            Select existing tasks for this activity. Matching names are suggestions only. Deselect a task to unlink it.
           </DialogDescription>
         </DialogHeader>
         <Input
-          aria-label="Tìm việc để liên kết"
-          placeholder="Tìm theo tên hoặc ngày yyyy-mm-dd…"
+          aria-label="Find tasks to link"
+          placeholder="Search by name or date (YYYY-MM-DD)…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           disabled={busy}
         />
         <p className="text-xs text-muted-foreground">
-          {matches.length} việc phù hợp · {changes.length} thay đổi đang chờ lưu
+          {matches.length} matching tasks · {changes.length} unsaved changes
         </p>
         <div className="max-h-[42dvh] space-y-1 overflow-y-auto">
           {matches.slice(0, 100).map((task) => (
@@ -134,22 +133,20 @@ export function ActivityTaskLinkDialog({
               <span className="min-w-0">
                 <span className="block break-words text-sm">{task.title}</span>
                 <span className="text-xs text-muted-foreground">
-                  {task.scheduledDate ?? "Chưa lên lịch"} ·{" "}
-                  {task.completedAt ? "Đã hoàn thành" : "Chưa hoàn thành"}
+                  {task.scheduledDate ?? "Unscheduled"} ·{" "}
+                  {task.completedAt ? "Completed" : "Incomplete"}
                 </span>
               </span>
             </label>
           ))}
           {!matches.length && (
             <p className="py-4 text-sm text-muted-foreground">
-              Không có việc phù hợp. Xóa từ tìm kiếm để xem tất cả việc chưa
-              liên kết.
+              No matches. Clear your search to see all unlinked tasks.
             </p>
           )}
           {matches.length > 100 && (
             <p className="p-2 text-xs text-muted-foreground">
-              Đang hiện 100 việc đầu. Tìm theo tên hoặc ngày để thu hẹp danh
-              sách.
+              Showing the first 100 tasks. Search by name or date to narrow the results.
             </p>
           )}
         </div>
@@ -159,13 +156,13 @@ export function ActivityTaskLinkDialog({
             onClick={() => onOpenChange(false)}
             disabled={busy}
           >
-            Hủy
+            Cancel
           </Button>
           <Button
             onClick={() => void save()}
             disabled={busy || !changes.length}
           >
-            {busy ? "Đang lưu…" : `Lưu ${changes.length} thay đổi`}
+            {busy ? "Saving…" : `Save ${changes.length} changes`}
           </Button>
         </DialogFooter>
       </DialogContent>

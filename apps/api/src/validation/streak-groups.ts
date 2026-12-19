@@ -11,7 +11,7 @@ export const streakGroupsSchema = z
         .max(200)
         .refine(
           (ids) => new Set(ids).size === ids.length,
-          "Mỗi hoạt động chỉ chọn một lần."
+          "Select each activity only once."
         ),
       dailyTarget: z.number().int().min(1).max(20).default(1),
       weekdays: z
@@ -20,7 +20,7 @@ export const streakGroupsSchema = z
         .max(7)
         .refine(
           (days) => new Set(days).size === days.length,
-          "Mỗi ngày chỉ chọn một lần."
+          "Select each day only once."
         )
         .default([0, 1, 2, 3, 4, 5, 6]),
       enabled: z.boolean().default(true),
@@ -37,5 +37,5 @@ export const streakGroupsSchema = z
   .max(50)
   .refine(
     (groups) => new Set(groups.map((group) => group.id)).size === groups.length,
-    "Mỗi nhóm cần một mã riêng."
+    "Each group needs a unique ID."
   );

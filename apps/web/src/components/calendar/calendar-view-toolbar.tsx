@@ -1,5 +1,5 @@
 import { format, isWithinInterval, startOfDay, endOfDay } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { TimeBlock, CalendarViewMode } from "@open-sunsama/types";
@@ -30,10 +30,10 @@ interface CalendarViewToolbarProps {
 }
 
 const VIEW_MODE_LABELS: Record<CalendarViewMode, string> = {
-  day: "Ngày",
-  "3-day": "3 ngày",
-  week: "Tuần",
-  month: "Tháng",
+  day: "Day",
+  "3-day": "3 days",
+  week: "Week",
+  month: "Month",
 };
 
 const VIEW_MODES: CalendarViewMode[] = ["day", "3-day", "week", "month"];
@@ -46,14 +46,14 @@ function describeRange(
 ): { primary: string; secondary: string } {
   if (viewMode === "day") {
     return {
-      primary: format(rangeStart, "EEEE", { locale: vi }),
-      secondary: format(rangeStart, "d/M/yyyy", { locale: vi }),
+      primary: format(rangeStart, "EEEE", { locale: enGB }),
+      secondary: format(rangeStart, "d/M/yyyy", { locale: enGB }),
     };
   }
 
   if (viewMode === "month") {
     return {
-      primary: format(selectedDate, "MMMM", { locale: vi }),
+      primary: format(selectedDate, "MMMM", { locale: enGB }),
       secondary: format(selectedDate, "yyyy"),
     };
   }
@@ -64,15 +64,15 @@ function describeRange(
 
   let secondary: string;
   if (sameMonth && sameYear) {
-    secondary = `${format(rangeStart, "d/M", { locale: vi })} – ${format(rangeEnd, "d/M/yyyy")}`;
+    secondary = `${format(rangeStart, "d/M", { locale: enGB })} – ${format(rangeEnd, "d/M/yyyy")}`;
   } else if (sameYear) {
-    secondary = `${format(rangeStart, "d/M", { locale: vi })} – ${format(rangeEnd, "d/M/yyyy", { locale: vi })}`;
+    secondary = `${format(rangeStart, "d/M", { locale: enGB })} – ${format(rangeEnd, "d/M/yyyy", { locale: enGB })}`;
   } else {
-    secondary = `${format(rangeStart, "d/M/yyyy", { locale: vi })} – ${format(rangeEnd, "d/M/yyyy", { locale: vi })}`;
+    secondary = `${format(rangeStart, "d/M/yyyy", { locale: enGB })} – ${format(rangeEnd, "d/M/yyyy", { locale: enGB })}`;
   }
 
   return {
-    primary: viewMode === "week" ? "This week" : "3 ngày",
+    primary: viewMode === "week" ? "This week" : "3 days",
     secondary,
   };
 }
@@ -108,7 +108,7 @@ export function CalendarViewToolbar({
             variant="outline"
             size="icon"
             onClick={onPreviousDay}
-            aria-label="Khoảng trước"
+            aria-label="Previous period"
             className="h-10 w-10 sm:h-9 sm:w-9"
           >
             <ChevronLeft className="h-5 w-5 sm:h-4 sm:w-4" />
@@ -118,13 +118,13 @@ export function CalendarViewToolbar({
             onClick={onToday}
             className="min-w-[60px] sm:min-w-[70px] h-10 sm:h-9 text-sm"
           >
-            Hôm nay
+            Today
           </Button>
           <Button
             variant="outline"
             size="icon"
             onClick={onNextDay}
-            aria-label="Khoảng sau"
+            aria-label="Next period"
             className="h-10 w-10 sm:h-9 sm:w-9"
           >
             <ChevronRight className="h-5 w-5 sm:h-4 sm:w-4" />
@@ -150,7 +150,7 @@ export function CalendarViewToolbar({
         <div
           className="inline-flex items-center rounded-md border border-border/50 bg-muted/30 p-0.5"
           role="tablist"
-          aria-label="Chế độ xem lịch"
+          aria-label="Calendar view"
         >
           {VIEW_MODES.map((mode) => (
             <button

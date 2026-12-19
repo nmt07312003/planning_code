@@ -84,7 +84,7 @@ export default function FocusCompletePage() {
             className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Quay lại</span>
+            <span>Back</span>
           </button>
         </div>
       </div>
@@ -103,7 +103,7 @@ export default function FocusCompletePage() {
           {/* Message */}
           <div className="space-y-2">
             <h1 className="text-3xl font-semibold tracking-tight">
-              Xong hết việc hôm nay!
+              All done for today!
             </h1>
             <p className="text-muted-foreground text-lg">
               Làm tốt lắm. Nghỉ ngơi thôi.
@@ -164,7 +164,7 @@ export default function FocusCompletePage() {
             onClick={handleClose}
             className="mt-4 px-8 py-3 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 hover:scale-105 transition-all"
           >
-            Xong
+            Done
           </button>
         </div>
       </div>
@@ -172,15 +172,15 @@ export default function FocusCompletePage() {
       {/* Keyboard hints at bottom */}
       <div className="pb-8 flex items-center justify-center">
         <p className="text-xs text-muted-foreground/40">
-          Nhấn{" "}
+          Press{" "}
           <kbd className="px-1.5 py-0.5 rounded bg-muted/50 text-muted-foreground">
             Esc
           </kbd>{" "}
-          hoặc{" "}
+          or{" "}
           <kbd className="px-1.5 py-0.5 rounded bg-muted/50 text-muted-foreground">
             Enter
           </kbd>{" "}
-          để quay lại
+          to go back
         </p>
       </div>
     </div>

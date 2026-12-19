@@ -30,7 +30,7 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
       for (const file of files) await upload(file);
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "Chưa tải được tệp. Bạn thử lại nhé."
+        e instanceof Error ? e.message : "Unable to load the file. Try again."
       );
     } finally {
       busyRef.current = false;
@@ -48,7 +48,7 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">
-          Tài liệu của công việc{" "}
+          Task attachments{" "}
           {attachments.length ? `(${attachments.length})` : ""}
         </h3>
         <Button
@@ -58,19 +58,18 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
           onClick={() => input.current?.click()}
         >
           <Paperclip className="mr-1.5 h-4 w-4" />
-          {busy ? "Đang tải…" : "Thêm ảnh / tệp"}
+          {busy ? "Loading…" : "Add photos or files"}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Lưu đề bài, ảnh minh họa hoặc kết quả của việc này. Bấm tên tệp để mở
-        xem; có thể kéo thả tệp vào đây.
+        Attach a brief, reference image or finished work. Drag files here to upload, then select a filename to preview it.
       </p>
       <input
         type="file"
         ref={input}
         className="hidden"
         multiple
-        aria-label="Chọn tài liệu công việc"
+        aria-label="Choose task attachments"
         onChange={(e) => {
           const files = Array.from(e.target.files ?? []);
           e.target.value = "";
@@ -80,13 +79,13 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
       {(isLoading || busy) && (
         <p role="status" className="flex items-center gap-2 text-xs">
           <Loader2 className="h-4 w-4 animate-spin" />
-          {busy ? "Đang lưu tệp vào công việc…" : "Đang tải tài liệu…"}
+          {busy ? "Attaching files to task…" : "Loading attachments…"}
         </p>
       )}
       {(error || isError) && (
         <p role="alert" className="text-sm text-destructive">
           {error ||
-            "Chưa tải được danh sách tài liệu. Đóng và mở lại công việc để thử lại nhé."}
+            "Unable to load attachments. Close and reopen the task to try again."}
         </p>
       )}
       <div className="space-y-2">
@@ -99,12 +98,12 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
                 <Button
                   size="icon"
                   variant="ghost"
-                  aria-label={`Tải xuống ${file.filename}`}
+                  aria-label={`Download ${file.filename}`}
                   onClick={() =>
                     void downloadAttachment(file).catch(() =>
                       toast({
                         variant: "destructive",
-                        title: "Chưa tải được tệp",
+                        title: "Unable to load file",
                       })
                     )
                   }
@@ -115,11 +114,11 @@ export function TaskAttachments({ taskId }: { taskId: string }) {
                   size="icon"
                   variant="ghost"
                   disabled={busy || isDeleting}
-                  aria-label={`Xóa tệp ${file.filename}`}
+                  aria-label={`Delete file ${file.filename}`}
                   onClick={() => {
                     if (
                       window.confirm(
-                        `Xóa tệp “${file.filename}” khỏi công việc này?`
+                        `Delete “${file.filename}” from this task?`
                       )
                     )
                       void remove(file.id).catch(() => {});

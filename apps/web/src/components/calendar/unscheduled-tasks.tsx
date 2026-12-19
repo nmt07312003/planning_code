@@ -45,7 +45,7 @@ export function UnscheduledTasksPanel({
         <div className="flex items-center gap-2">
           <ListTodo className="h-4 w-4 text-muted-foreground" />
           <div className="leading-tight">
-            <h3 className="text-sm font-semibold">Chưa xếp giờ</h3>
+            <h3 className="text-sm font-semibold">No time set</h3>
             {dateLabel && (
               <p className="text-[11px] text-muted-foreground">{dateLabel}</p>
             )}
@@ -76,10 +76,10 @@ export function UnscheduledTasksPanel({
                 <ListTodo className="h-5 w-5 text-muted-foreground" />
               </div>
               <p className="text-sm text-muted-foreground">
-                Không có công việc chưa xếp giờ
+                No tasks waiting to be scheduled
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                Kéo công việc từ mục Chưa lên lịch vào đây hoặc tạo mới
+                Drag tasks here from Unscheduled or create a new one
               </p>
             </div>
           ) : (

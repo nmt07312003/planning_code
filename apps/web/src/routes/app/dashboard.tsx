@@ -17,7 +17,7 @@ import {
   isSameDay,
   startOfWeek,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import {
   BookOpen,
   CheckCircle2,
@@ -251,7 +251,7 @@ function QuickCreate({
       </PopoverAnchor>
       <PopoverContent side="right" align="start" className="w-72 space-y-3 p-3">
         <div className="text-[12px] text-muted-foreground">
-          {format(start, "EEEE, d/M", { locale: vi })} ·{" "}
+          {format(start, "EEEE, d/M", { locale: enGB })} ·{" "}
           <span className="font-medium text-foreground">
             {dayClock(start, at.day)}–
             {dayClock(addMinutes(start, duration), at.day)}
@@ -270,7 +270,7 @@ function QuickCreate({
               void submit();
             }
           }}
-          placeholder="Tên công việc…"
+          placeholder="Task name…"
           className="h-9 w-full rounded-lg border border-border bg-background/60 px-3 text-[13px] outline-none focus:border-primary"
         />
         <div className="flex flex-wrap gap-1">
@@ -294,7 +294,7 @@ function QuickCreate({
         {activities.length > 0 && (
           <div>
             <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              Từ thư viện
+              From library
             </div>
             <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto">
               {activities.map((a) => (
@@ -331,7 +331,7 @@ function QuickCreate({
           onClick={() => void submit()}
           className="h-8 w-full rounded-lg bg-primary text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
         >
-          {busy ? "Đang thêm…" : "Thêm (Enter)"}
+          {busy ? "Adding…" : "Add (Enter)"}
         </button>
       </PopoverContent>
     </Popover>
@@ -700,11 +700,11 @@ export default function DashboardPage() {
             <div className="overview-heading-text min-w-0">
               <h1 className="truncate text-sm font-semibold tracking-tight">
                 {firstName
-                  ? `Không gian của ${firstName}`
-                  : "Không gian của tôi"}
+                  ? `Workspace · ${firstName}`
+                  : "My workspace"}
               </h1>
               <p className="shrink-0 text-[11px] capitalize text-muted-foreground">
-                {format(now, "EEEE, d MMMM", { locale: vi })}
+                {format(now, "EEEE, d MMMM", { locale: enGB })}
               </p>
             </div>
           </div>
@@ -720,14 +720,14 @@ export default function DashboardPage() {
                   type="button"
                   className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium hover:bg-accent"
                 >
-                  <Flame className="h-4 w-4 text-orange-400" /> Giữ chuỗi
+                  <Flame className="h-4 w-4 text-orange-400" /> Streaks
                 </button>
               </DialogTrigger>
               <DialogContent className="max-h-[80dvh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>Nhịp đều đặn của bạn</DialogTitle>
+                  <DialogTitle>Your streaks</DialogTitle>
                   <DialogDescription>
-                    Theo dõi những hoạt động bạn đã chọn để giữ chuỗi.
+                    Track the activities you’ve chosen to build into habits.
                   </DialogDescription>
                 </DialogHeader>
                 <PlanningStreakCard compact />
@@ -737,10 +737,10 @@ export default function DashboardPage() {
         </div>
         <div className="overview-stats">
           <StatCard
-            label="Đã hoàn thành"
-            shortLabel="Đã xong"
+            label="Completed"
+            shortLabel="Done"
             value={`${doneToday} / ${todayTasks.length}`}
-            hint="hôm nay"
+            hint="today"
             icon={CheckCircle2}
             tone="violet"
           />
@@ -748,39 +748,39 @@ export default function DashboardPage() {
             to="/app/focus"
             search={{ date: todayKey }}
             className="min-w-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&>div]:h-full hover:[&>div]:border-primary/50"
-            title="Xem công việc và lịch sử tập trung theo ngày"
+            title="View tasks and focus history by day"
           >
             <StatCard
-              label="Thời gian tập trung"
-              shortLabel="Tập trung"
+              label="Focus time"
+              shortLabel="Focus"
               value={formatHours(trackedMins)}
-              hint={`Dự kiến ${formatHours(plannedMins)} trong tuần`}
+              hint={`Planned ${formatHours(plannedMins)} this week`}
               icon={BookOpen}
               tone="mint"
             />
           </Link>
           <StatCard
-            label="Tiến độ tuần"
-            shortLabel="Tuần này"
+            label="Weekly progress"
+            shortLabel="This week"
             value={`${weeklyPct}%`}
-            hint={`${doneWeek}/${weekTasks.length} việc đã xong`}
+            hint={`${doneWeek}/${weekTasks.length} ${weekTasks.length === 1 ? "task" : "tasks"} completed`}
             icon={TrendingUp}
             tone="peach"
           />
         </div>
 
-        <section className="overview-planner" aria-label="Lịch tuần tổng quan">
+        <section className="overview-planner" aria-label="Weekly overview">
           <div className="overview-week-toolbar">
             <div className="overview-week-nav flex items-center gap-2">
               <div
                 role="group"
-                aria-label="Đổi tuần"
+                aria-label="Change week"
                 className="flex items-center rounded-lg border border-border bg-card"
               >
                 <button
                   type="button"
-                  aria-label="Tuần trước"
-                  title="Tuần trước (←)"
+                  aria-label="Previous week"
+                  title="Previous week (←)"
                   onClick={() => setWeekOffset((w) => w - 1)}
                   className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
@@ -790,13 +790,13 @@ export default function DashboardPage() {
                   aria-live="polite"
                   className="whitespace-nowrap px-1 text-sm font-semibold tabular-nums"
                 >
-                  {format(weekStart, "d/M", { locale: vi })} –{" "}
-                  {format(addDays(weekStart, 6), "d/M", { locale: vi })}
+                  {format(weekStart, "d/M", { locale: enGB })} –{" "}
+                  {format(addDays(weekStart, 6), "d/M", { locale: enGB })}
                 </span>
                 <button
                   type="button"
-                  aria-label="Tuần sau"
-                  title="Tuần sau (→)"
+                  aria-label="Next week"
+                  title="Next week (→)"
                   onClick={() => setWeekOffset((w) => w + 1)}
                   className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
@@ -805,28 +805,28 @@ export default function DashboardPage() {
               </div>
               <button
                 type="button"
-                title="Về tuần này (T)"
+                title="Go to this week (T)"
                 onClick={() => setWeekOffset(0)}
                 className="min-h-8 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
               >
-                Tuần này
+                This week
               </button>
             </div>
             <div className="overview-week-actions flex items-center gap-1.5">
               <ActivityPicker date={todayKey} align="end">
                 <button
                   type="button"
-                  aria-label="Chọn việc hôm nay"
-                  title="Chọn việc từ thư viện cho hôm nay"
+                  aria-label="Plan today"
+                  title="Choose tasks for today from the library"
                   className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 text-xs font-medium hover:bg-accent"
                 >
-                  <BookOpen className="h-3.5 w-3.5" /> Việc hôm nay
+                  <BookOpen className="h-3.5 w-3.5" /> Today’s tasks
                 </button>
               </ActivityPicker>
               <button
                 type="button"
-                aria-label="Tạo việc mới"
-                title="Thêm công việc (N)"
+                aria-label="New task"
+                title="Add task (N)"
                 onMouseEnter={() => void prefetchAddTaskModal()}
                 onClick={() => {
                   void prefetchAddTaskModal();
@@ -835,14 +835,14 @@ export default function DashboardPage() {
                 className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-2.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
               >
                 <Plus className="h-4 w-4" />
-                Việc mới
+                New task
               </button>
               <button
                 type="button"
                 aria-expanded={weekExpanded}
                 aria-controls="overview-week-planner"
-                aria-label={weekExpanded ? "Thu gọn lịch tuần" : "Mở lịch tuần"}
-                title={weekExpanded ? "Thu gọn lịch tuần" : "Mở lịch tuần"}
+                aria-label={weekExpanded ? "Collapse weekly schedule" : "Expand weekly schedule"}
+                title={weekExpanded ? "Collapse weekly schedule" : "Expand weekly schedule"}
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
                 onClick={() => {
                   const next = !weekExpanded;
@@ -874,7 +874,7 @@ export default function DashboardPage() {
               <div
                 ref={bodyRef}
                 className="overview-schedule rounded-xl border border-border/60 bg-card"
-                aria-label="Lịch kéo thả 06:00 đến 24:00"
+                aria-label="Drag and drop to schedule tasks from 06:00 to midnight"
                 tabIndex={0}
               >
                 <div style={{ minWidth: minGridWidth }}>
@@ -886,7 +886,7 @@ export default function DashboardPage() {
                     className="sticky top-0 z-30 grid border-b border-border/60 bg-card"
                   >
                     <div className="sticky left-0 z-40 flex items-center justify-center bg-card text-[10px] text-muted-foreground">
-                      Giờ
+                      Time
                     </div>
                     {days.map((d, dayIndex) => {
                       const isToday = isSameDay(d, now);
@@ -910,7 +910,7 @@ export default function DashboardPage() {
                         >
                           <div className="flex items-center justify-center gap-0.5 text-[13px] font-medium">
                             <span className="capitalize">
-                              {format(d, "EEE", { locale: vi })}
+                              {format(d, "EEE", { locale: enGB })}
                             </span>
                             <span
                               className={cn(
@@ -927,23 +927,23 @@ export default function DashboardPage() {
                             <ActivityPicker date={key} align="center">
                               <button
                                 type="button"
-                                aria-label={`Thêm từ thư viện vào ${format(d, "EEEE, d/M", { locale: vi })}`}
-                                title="Thêm từ thư viện"
+                                aria-label={`Add from library to ${format(d, "EEEE, d/M", { locale: enGB })}`}
+                                title="Add from library"
                                 className="inline-flex min-h-8 items-center justify-center gap-0.5 whitespace-nowrap rounded-md px-0.5 text-[11px] font-medium hover:bg-accent hover:text-foreground"
                               >
                                 <Plus className="h-3.5 w-3.5" />
                                 <span className="overview-day-action-label">
-                                  Thêm việc
+                                  Add task
                                 </span>
                                 <span className="overview-day-action-short" aria-hidden="true">
-                                  Thêm
+                                  Add
                                 </span>
                               </button>
                             </ActivityPicker>
                             <button
                               type="button"
-                              aria-label={`Tự xếp lịch ${format(d, "EEEE, d/M", { locale: vi })}`}
-                              title="Tự xếp lịch"
+                              aria-label={`Auto-schedule ${format(d, "EEEE, d/M", { locale: enGB })}`}
+                              title="Auto-schedule"
                               disabled={schedulingDays.includes(key)}
                               onClick={() =>
                                 void autoScheduleDay(
@@ -962,10 +962,10 @@ export default function DashboardPage() {
                             >
                               <Wand2 className="h-3.5 w-3.5" />
                               <span className="overview-day-action-label">
-                                {schedulingDays.includes(key) ? "Đang xếp…" : "Xếp giờ"}
+                                {schedulingDays.includes(key) ? "Scheduling…" : "Auto-schedule"}
                               </span>
                               <span className="overview-day-action-short" aria-hidden="true">
-                                {schedulingDays.includes(key) ? "Xếp…" : "Xếp"}
+                                {schedulingDays.includes(key) ? "…" : "Auto"}
                               </span>
                             </button>
                           </div>
@@ -1186,7 +1186,7 @@ export default function DashboardPage() {
                                 <div
                                   key={b.id}
                                   data-block
-                                  title={`${b.title} · ${dayClock(st, d)}–${dayClock(en, d)}${slot.overlaps ? " · Việc song song: xem danh sách ở đầu ngày" : ""} · kéo để di chuyển`}
+                                  title={`${b.title} · ${dayClock(st, d)}–${dayClock(en, d)}${slot.overlaps ? " · See overlapping tasks at the top of the day" : ""} · Drag to move`}
                                   draggable
                                   onDragStart={(e) => {
                                     if (resizingRef.current) {
@@ -1234,7 +1234,7 @@ export default function DashboardPage() {
                                     to="/app/calendar"
                                     search={{ date: key }}
                                     draggable={false}
-                                    aria-label={`Mở lịch: ${b.title}`}
+                                    aria-label={`Open calendar: ${b.title}`}
                                     onClick={(e) => {
                                       if (suppressClickRef.current)
                                         e.preventDefault();
@@ -1275,11 +1275,11 @@ export default function DashboardPage() {
                                   <button
                                     type="button"
                                     draggable={false}
-                                    aria-label={`Xóa ${b.taskId ? "công việc" : "khung giờ"}: ${b.title}`}
+                                    aria-label={`Delete ${b.taskId ? "tasks" : "time blocks"}: ${b.title}`}
                                     title={
                                       b.taskId
-                                        ? "Xóa công việc và các khung giờ của việc này"
-                                        : "Xóa khung giờ"
+                                        ? "Delete this task and all its time blocks"
+                                        : "Delete time block"
                                     }
                                     onPointerDown={(e) => e.stopPropagation()}
                                     onMouseDown={(e) => e.stopPropagation()}
@@ -1298,8 +1298,8 @@ export default function DashboardPage() {
                                   </button>
                                   <span
                                     role="separator"
-                                    aria-label="Kéo để đổi giờ kết thúc"
-                                    title="Kéo để đổi giờ kết thúc"
+                                    aria-label="Drag to change the end time"
+                                    title="Drag to change the end time"
                                     onMouseDown={(e) =>
                                       startResize(e, b, st, en)
                                     }

@@ -1,7 +1,7 @@
 import { usePriorityShortcut } from "@/hooks/useKeyboardShortcuts";
 import * as React from "react";
 import { format, isToday, isTomorrow, parse } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { ArrowDown, ArrowUp, Calendar, Clock, ListPlus } from "lucide-react";
 import type { TaskPriority } from "@open-sunsama/types";
 import { cn, formatDuration } from "@/lib/utils";
@@ -55,11 +55,11 @@ interface AddTaskComposerProps {
 }
 
 function dateLabel(date: string | null): string {
-  if (!date) return "Chưa lên lịch";
+  if (!date) return "Unscheduled";
   const d = parse(date, "yyyy-MM-dd", new Date());
-  if (isToday(d)) return "Hôm nay";
-  if (isTomorrow(d)) return "Ngày mai";
-  return format(d, "EEE, d/M", { locale: vi });
+  if (isToday(d)) return "Today";
+  if (isTomorrow(d)) return "Tomorrow";
+  return format(d, "EEE, d/M", { locale: enGB });
 }
 
 const chip =
@@ -77,7 +77,7 @@ export function AddTaskComposer({
   onSubmit,
   showDate = true,
   showPosition = true,
-  placeholder = "Mô tả công việc…",
+  placeholder = "Task description…",
   context,
 }: AddTaskComposerProps) {
   const [title, setTitle] = React.useState(initialTitle);
@@ -248,12 +248,12 @@ export function AddTaskComposer({
         }}
         onPaste={(e) => pasteLines(e, null, setTitle)}
         placeholder={placeholder}
-        aria-label="Tên công việc"
+        aria-label="Task name"
         maxLength={500}
         className="w-full bg-transparent px-4 pb-2 pt-3.5 text-[15px] outline-hidden placeholder:text-muted-foreground/60"
       />
       {lines.length > 0 && (
-        <ul className="px-4 pb-1.5" aria-label="Việc con">
+        <ul className="px-4 pb-1.5" aria-label="Subtask">
           {lines.map((line, index) => (
             <li key={line.id} className="flex items-center gap-2.5 py-0.5">
               <span className="h-3.5 w-3.5 shrink-0 rounded-full border-[1.5px] border-muted-foreground/40" />
@@ -278,8 +278,8 @@ export function AddTaskComposer({
                     )
                   )
                 }
-                placeholder="Việc con"
-                aria-label={`Việc con ${index + 1}`}
+                placeholder="Subtask"
+                aria-label={`Subtask ${index + 1}`}
                 maxLength={500}
                 className="min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground/50"
               />
@@ -293,21 +293,21 @@ export function AddTaskComposer({
             context
           ) : lines.length ? (
             <>
-              <Key>Enter</Key> việc con tiếp · <Key>Enter</Key> hai lần hoặc{" "}
+              <Key>Enter</Key> next subtask · <Key>Enter</Key> twice or{" "}
               <Key>{MOD_KEY}</Key>
-              <Key>Enter</Key> để thêm
+              <Key>Enter</Key> to add
             </>
           ) : title.trim() ? (
             <>
-              <Key>Enter</Key> để thêm · <Key>Tab</Key> để thêm việc con
+              <Key>Enter</Key> to add · <Key>Tab</Key> to add a subtask
             </>
           ) : null}
         </span>
         <div className="ml-auto flex items-center gap-0.5">
-          <WithShortcut label="Thêm việc con" keys={["Tab"]} side="bottom">
+          <WithShortcut label="Add subtask" keys={["Tab"]} side="bottom">
             <button
               type="button"
-              aria-label="Thêm việc con"
+              aria-label="Add subtask"
               onClick={() => insertLines(lines.at(-1)?.id ?? null, [""])}
               className={chip}
             >
@@ -318,7 +318,7 @@ export function AddTaskComposer({
             </button>
           </WithShortcut>
           {showDate && (
-          <WithShortcut label="Ngày bắt đầu" side="bottom">
+          <WithShortcut label="Start date" side="bottom">
             <span>
               <DatePickerPopover
                 value={date}
@@ -337,7 +337,7 @@ export function AddTaskComposer({
 
           <Popover open={plannedOpen} onOpenChange={setPlannedOpen}>
             <PopoverTrigger asChild>
-              <WithShortcut label="Thời gian dự kiến" side="bottom">
+              <WithShortcut label="Estimated duration" side="bottom">
                 <button type="button" className={cn(chip, planned && "text-foreground")}>
                   <Clock className="h-3.5 w-3.5" />
                   <span className="tabular-nums">
@@ -374,7 +374,7 @@ export function AddTaskComposer({
               >
                 <button
                   type="button"
-                  aria-label={`Ưu tiên: ${priority} ${PRIORITY_META[priority].description}`}
+                  aria-label={`Priority: ${priority} ${PRIORITY_META[priority].description}`}
                   className={chip}
                 >
                   <PriorityIcon priority={priority} />
@@ -404,13 +404,13 @@ export function AddTaskComposer({
 
           {showPosition && (
           <WithShortcut
-            label={isTop ? "Thêm lên đầu" : "Thêm vào cuối"}
+            label={isTop ? "Add to top" : "Add to bottom"}
             keys={[ALT_KEY, isTop ? "↓" : "↑"]}
             side="bottom"
           >
             <button
               type="button"
-              aria-label={isTop ? "Đang thêm lên đầu" : "Đang thêm vào cuối"}
+              aria-label={isTop ? "Adding to top" : "Adding to bottom"}
               onClick={() => {
                 setAddPosition(isTop ? "bottom" : "top");
                 refocus();

@@ -30,12 +30,12 @@ const groupedShortcuts = Object.entries(SHORTCUTS).reduce<
 }, {});
 
 const categoryLabels: Record<string, string> = {
-  general: "Chung",
-  navigation: "Điều hướng",
-  task: "Thao tác công việc",
-  calendar: "Lịch",
-  focus: "Tập trung",
-  desktop: "Ứng dụng máy tính",
+  general: "General",
+  navigation: "Navigation",
+  task: "Task actions",
+  calendar: "Calendar",
+  focus: "Focus",
+  desktop: "Desktop app",
 };
 
 const categoryOrder = ["general", "desktop", "navigation", "task", "calendar", "focus"];
@@ -47,7 +47,7 @@ export function ShortcutsModal({ open, onOpenChange }: ShortcutsModalProps) {
         {/* Header */}
         <div className="flex items-center gap-2 px-4 py-3 border-b">
           <Keyboard className="h-4 w-4 text-muted-foreground" />
-          <h2 className="text-sm font-semibold">Phím tắt</h2>
+          <h2 className="text-sm font-semibold">Keyboard shortcuts</h2>
         </div>
 
         {/* Shortcuts List */}
@@ -76,7 +76,7 @@ export function ShortcutsModal({ open, onOpenChange }: ShortcutsModalProps) {
         {/* Footer hint */}
         <div className="px-4 py-2 border-t bg-muted/30">
           <p className="text-xs text-muted-foreground text-center">
-            Nhấn <Kbd>?</Kbd> để bật/tắt bảng này
+            Press <Kbd>?</Kbd> to toggle this panel
           </p>
         </div>
       </DialogContent>

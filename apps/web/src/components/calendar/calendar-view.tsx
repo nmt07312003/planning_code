@@ -15,7 +15,7 @@ import {
   addMonths,
   subMonths,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import type {
   Task,
   TimeBlock,
@@ -686,7 +686,7 @@ export function CalendarView({
     []
   );
 
-  // "Tạo công việc từ sự kiện" hands the user off to the AddTaskModal
+  // "Tạo công enGBệc từ sự kiện" hands the user off to the AddTaskModal
   // pre-filled with the event's title and date.
   const [taskFromEventOpen, setTaskFromEventOpen] = React.useState(false);
   const [taskFromEventSeed, setTaskFromEventSeed] = React.useState<{
@@ -818,7 +818,7 @@ export function CalendarView({
               tasks={unscheduledTasks}
               isLoading={isLoading}
               scheduledDate={dateString}
-              dateLabel={format(selectedDate, "EEE, d/M", { locale: vi })}
+              dateLabel={format(selectedDate, "EEE, d/M", { locale: enGB })}
               onTaskDragStart={handleMultiDayTaskDragStart}
               className="w-64"
               {...(onTaskClick ? { onTaskClick } : {})}

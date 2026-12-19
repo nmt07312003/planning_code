@@ -168,7 +168,7 @@ export function TaskCardContent({
 
   const timeChip = hasEstimateOnly
     ? estimatePicker(
-        <WithShortcut label="Thời gian dự kiến" shortcut="editEstimate">
+        <WithShortcut label="Estimated duration" shortcut="editEstimate">
           <button
             type="button"
             onClick={(e) => e.stopPropagation()}
@@ -180,10 +180,10 @@ export function TaskCardContent({
       )
     : hasTimeInfo
       ? estimatePicker(
-          <WithShortcut label="Thời gian dự kiến" shortcut="editEstimate">
+          <WithShortcut label="Estimated duration" shortcut="editEstimate">
             <button
               type="button"
-              aria-label="Sửa thời gian dự kiến"
+              aria-label="Edit time estimate"
               onClick={(e) => e.stopPropagation()}
             >
               <TaskTimeBadge
@@ -195,11 +195,11 @@ export function TaskCardContent({
           </WithShortcut>
         )
       : estimatePicker(
-          <WithShortcut label="Thời gian dự kiến" shortcut="editEstimate">
+          <WithShortcut label="Estimated duration" shortcut="editEstimate">
             <button
               type="button"
               onClick={(e) => e.stopPropagation()}
-              aria-label="Đặt thời gian dự kiến"
+              aria-label="Set time estimate"
               className="-mr-1 flex h-5 w-6 shrink-0 items-center justify-center rounded text-muted-foreground/70 opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100 data-[state=open]:opacity-100"
             >
               <Clock className="h-3.5 w-3.5" />
@@ -239,7 +239,7 @@ export function TaskCardContent({
       {/* Checkbox, title, and the time on the right: one line to scan. */}
       <div className="flex items-start gap-2.5">
         <WithShortcut
-          label={isCompleted ? "Đánh dấu chưa xong" : "Hoàn thành công việc"}
+          label={isCompleted ? "Mark as incomplete" : "Complete task"}
           shortcut="completeTask"
         >
           <button
@@ -254,7 +254,7 @@ export function TaskCardContent({
             role="checkbox"
             aria-checked={isCompleted}
             aria-label={
-              isCompleted ? "Đánh dấu chưa xong" : "Hoàn thành công việc"
+              isCompleted ? "Mark as incomplete" : "Complete task"
             }
           >
             <Check className="h-2.5 w-2.5" strokeWidth={3} />
@@ -284,11 +284,11 @@ export function TaskCardContent({
               )}
               title={
                 timeIsProjected
-                  ? `Chưa xếp giờ. Gợi ý bắt đầu lúc ${formattedTime}, theo thứ tự danh sách trong ngày.`
-                  : "Đã xếp trên lịch"
+                  ? `No time set. Suggested start time: ${formattedTime}, based on the task order for this day.`
+                  : "Scheduled"
               }
             >
-              {timeIsProjected ? "Chưa xếp giờ" : formattedTime}
+              {timeIsProjected ? "No time set" : formattedTime}
             </span>
           )}
           {priorityChip}

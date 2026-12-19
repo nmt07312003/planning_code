@@ -58,7 +58,7 @@ export function ConnectIntegrationDialog({
       (field) => !values[field.key]?.trim()
     );
     if (missing) {
-      setError(`Cần nhập ${missing.label}`);
+      setError(`Required ${missing.label}`);
       return;
     }
 
@@ -91,7 +91,7 @@ export function ConnectIntegrationDialog({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Icon className="h-5 w-5" />
-              Kết nối {provider.displayName}
+              Connect {provider.displayName}
             </DialogTitle>
             <DialogDescription>{config.blurb}</DialogDescription>
           </DialogHeader>
@@ -128,7 +128,7 @@ export function ConnectIntegrationDialog({
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
             >
-              Tìm thông tin này ở đâu?
+              Where can I find this?
               <ExternalLink className="h-3 w-3" />
             </a>
 
@@ -146,13 +146,13 @@ export function ConnectIntegrationDialog({
               onClick={() => handleOpenChange(false)}
               disabled={connectMutation.isPending}
             >
-              Hủy
+              Cancel
             </Button>
             <Button type="submit" disabled={connectMutation.isPending}>
               {connectMutation.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Kết nối
+              Connect
             </Button>
           </DialogFooter>
         </form>

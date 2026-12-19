@@ -39,12 +39,12 @@ export function IdeasPlannerTray() {
     disabled: !column,
   });
   return (
-    <section aria-label="Khay ý tưởng" className="flex h-full min-h-0 flex-col">
+    <section aria-label="Idea tray" className="flex h-full min-h-0 flex-col">
       <header className="flex h-12 shrink-0 items-center gap-1 px-3">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
-              aria-label="Chọn bảng ý tưởng"
+              aria-label="Select idea board"
               className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1.5 text-sm font-medium hover:bg-accent"
             >
               <Lightbulb
@@ -73,8 +73,8 @@ export function IdeasPlannerTray() {
         <Link
           to="/app/ideas"
           search={{ board: board?.id } as never}
-          aria-label="Mở bảng ý tưởng"
-          title="Mở bảng ý tưởng"
+          aria-label="Open idea board"
+          title="Open idea board"
           className="rounded-md p-1.5 text-muted-foreground hover:bg-accent"
         >
           <ArrowUpRight className="h-4 w-4" />
@@ -84,7 +84,7 @@ export function IdeasPlannerTray() {
         <>
           <div
             role="tablist"
-            aria-label="Các cột ý tưởng"
+            aria-label="Idea columns"
             className="flex shrink-0 gap-1 overflow-x-auto px-3 pb-2"
           >
             {columns.map((c) => (
@@ -139,7 +139,7 @@ export function IdeasPlannerTray() {
             )}
           >
             {isOver && active?.data.current?.task && (
-              <p className="px-3 pt-2 text-xs text-primary">Lưu ý tưởng đã liên kết</p>
+              <p className="px-3 pt-2 text-xs text-primary">Save linked idea</p>
             )}
             <div className="min-h-0 flex-1 overflow-y-auto p-2">
               <SortableContext
@@ -159,7 +159,7 @@ export function IdeasPlannerTray() {
               </SortableContext>
               {!cards.length && (
                 <p className="px-3 py-8 text-center text-xs text-muted-foreground">
-                  Ý tưởng cho {column.name.toLowerCase()} sẽ nằm ở đây.
+                  Ideas for {column.name.toLowerCase()} will appear here.
                 </p>
               )}
             </div>
@@ -168,7 +168,7 @@ export function IdeasPlannerTray() {
               className="flex items-center gap-2 rounded-b-xl px-3 py-2.5 text-xs text-muted-foreground hover:text-foreground"
             >
               <Plus className="h-3.5 w-3.5" />
-              Thêm ý tưởng
+              Add idea
             </button>
           </div>
           <AddIdeaModal
@@ -181,11 +181,11 @@ export function IdeasPlannerTray() {
         </>
       ) : (
         <div className="p-4 text-sm text-muted-foreground">
-          Tạo bảng trong{" "}
+          Create a board in{" "}
           <Link to="/app/ideas" className="text-primary underline">
-            Lộ trình
+            Roadmap
           </Link>{" "}
-          để gom và lên kế hoạch cho công việc tiếp theo.
+          to organise and plan what to do next.
         </div>
       )}
     </section>

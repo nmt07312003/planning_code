@@ -315,7 +315,7 @@ export function Timeline({
       {allDayEvents.length > 0 && (
         <div className="shrink-0 border-b bg-muted/30 px-2 py-1.5 space-y-1">
           <p className="text-xs font-medium text-muted-foreground mb-1">
-            Cả ngày
+            All day
           </p>
           <div className="flex flex-wrap gap-1">
             {allDayEvents.map((event) => (
@@ -405,7 +405,7 @@ export function Timeline({
             {isLoading && (
               <div className="absolute inset-0 flex items-center justify-center bg-background/50">
                 <div className="animate-pulse text-sm text-muted-foreground">
-                  Đang tải...
+                  Loading…
                 </div>
               </div>
             )}
@@ -489,7 +489,7 @@ export function Timeline({
             {/* Block being swept out by a drag on empty space */}
             {createDrag.range && (
               <TimeBlockPreview
-                title="Khung giờ mới"
+                title="New time block"
                 startTime={createDrag.range.start}
                 endTime={createDrag.range.end}
                 top={calculateYFromTime(createDrag.range.start)}
@@ -509,7 +509,7 @@ export function Timeline({
                   dragState.task?.title ||
                   dragState.block?.title ||
                   dragState.event?.title ||
-                  "Khung giờ mới"
+                  "New time block"
                 }
                 startTime={dropPreview.startTime}
                 endTime={dropPreview.endTime}

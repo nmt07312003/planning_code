@@ -9,7 +9,7 @@ import {
   Square,
 } from "lucide-react";
 import { addDays, format, isToday, startOfWeek } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import type { BoardMode } from "./kanban-board";
 import type { TaskSortBy } from "@open-sunsama/types";
 import { cn } from "@/lib/utils";
@@ -62,12 +62,12 @@ export function parseSortOption(sort: SortOption): {
 }
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: "scheduledTime", label: "Giờ bắt đầu (sớm → muộn)" },
-  { value: "position", label: "Thủ công" },
-  { value: "priority-desc", label: "Ưu tiên (P0 → P3)" },
-  { value: "priority-asc", label: "Ưu tiên (P3 → P0)" },
-  { value: "createdAt-desc", label: "Ngày (mới nhất trước)" },
-  { value: "createdAt-asc", label: "Ngày (cũ nhất trước)" },
+  { value: "scheduledTime", label: "Start time (earliest first)" },
+  { value: "position", label: "Manual" },
+  { value: "priority-desc", label: "Priority (P0 → P3)" },
+  { value: "priority-asc", label: "Priority (P3 → P0)" },
+  { value: "createdAt-desc", label: "Date (newest first)" },
+  { value: "createdAt-asc", label: "Date (oldest first)" },
 ];
 
 // localStorage key for persisting sort preference
@@ -140,31 +140,31 @@ export function KanbanBoardToolbar({
     weekStartsOn: 1,
   });
   const weekEnd = addDays(weekStart, 6);
-  const previousLabel = isWeek ? "Tuần trước" : "Ngày trước";
-  const nextLabel = isWeek ? "Tuần sau" : "Ngày sau";
+  const previousLabel = isWeek ? "Previous week" : "Previous day";
+  const nextLabel = isWeek ? "Next week" : "Next day";
   const go = (action: () => void) => {
     action();
     setGoToOpen(false);
   };
   const goToRows = [
     {
-      label: isWeek ? "Về tuần này" : "Về hôm nay",
+      label: isWeek ? "Go to this week" : "Go to today",
       shortcut: SHORTCUTS.focusToday,
       action: onNavigateToday,
     },
     {
-      label: isWeek ? "Sang tuần sau" : "Sang ngày sau",
+      label: isWeek ? "Next week" : "Next day",
       shortcut: SHORTCUTS.nextDay,
       action: onNavigateNext,
     },
     {
-      label: isWeek ? "Về tuần trước" : "Về ngày trước",
+      label: isWeek ? "Previous week" : "Previous day",
       shortcut: SHORTCUTS.previousDay,
       action: onNavigatePrevious,
     },
   ];
   const currentSortLabel =
-    SORT_OPTIONS.find((o) => o.value === sortBy)?.label ?? "Thủ công";
+    SORT_OPTIONS.find((o) => o.value === sortBy)?.label ?? "Manual";
 
   return (
     <div className="flex h-12 flex-shrink-0 items-center justify-between px-3 sm:px-4">
@@ -189,7 +189,7 @@ export function KanbanBoardToolbar({
           {/* Sunsama's date menu: jump to today, step a day, or pick any date. */}
           <Popover open={goToOpen} onOpenChange={setGoToOpen}>
             <PopoverTrigger asChild>
-              <WithShortcut label="Đến ngày" side="bottom">
+              <WithShortcut label="Go to date" side="bottom">
                 <Button
                   variant="ghost"
                   className="h-7 gap-1.5 px-2 text-[13px]"
@@ -199,8 +199,8 @@ export function KanbanBoardToolbar({
                   {isWeek
                     ? `${format(weekStart, weekStart.getFullYear() === weekEnd.getFullYear() ? "dd/MM" : "dd/MM/yyyy")} – ${format(weekEnd, "dd/MM/yyyy")}`
                     : firstVisibleDate && !isToday(firstVisibleDate)
-                      ? format(firstVisibleDate, "EEE, d/M", { locale: vi })
-                      : "Hôm nay"}
+                      ? format(firstVisibleDate, "EEE, d/M", { locale: enGB })
+                      : "Today"}
                 </Button>
               </WithShortcut>
             </PopoverTrigger>
@@ -247,20 +247,20 @@ export function KanbanBoardToolbar({
         {/* Today (one day) or Board (several days), as in Sunsama */}
         <div
           role="radiogroup"
-          aria-label="Chế độ xem"
+          aria-label="View"
           className="flex h-7 items-center rounded-md bg-muted/50 p-0.5"
         >
           {(
             [
               {
                 value: "day",
-                label: "Một ngày",
+                label: "Day",
                 icon: Square,
                 shortcut: "todayView",
               },
               {
                 value: "board",
-                label: "Một tuần",
+                label: "Week",
                 icon: Columns3,
                 shortcut: "boardView",
               },
@@ -296,7 +296,7 @@ export function KanbanBoardToolbar({
         <ViewSearch
           value={searchQuery}
           onChange={onSearchQueryChange}
-          placeholder="Tìm công việc…"
+          placeholder="Search tasks…"
         />
 
         {/* Sort Dropdown */}
@@ -306,8 +306,8 @@ export function KanbanBoardToolbar({
               variant="ghost"
               size="sm"
               className="relative h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
-              aria-label={`Sắp xếp: ${currentSortLabel}`}
-              title={`Sắp xếp: ${currentSortLabel}`}
+              aria-label={`Sort by: ${currentSortLabel}`}
+              title={`Sort by: ${currentSortLabel}`}
             >
               <ArrowUpDown className="h-4 w-4" />
               {/* Name the order only when it isn't the default */}

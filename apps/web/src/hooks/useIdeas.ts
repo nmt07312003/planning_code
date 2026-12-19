@@ -85,8 +85,8 @@ export function useCreateIdeaBoard() {
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Tạo bảng thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to create board",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -121,8 +121,8 @@ export function useUpdateIdeaBoard() {
       }
       toast({
         variant: "destructive",
-        title: "Cập nhật bảng thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to update board",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSettled: () => {
@@ -145,8 +145,8 @@ export function useDeleteIdeaBoard() {
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Xóa bảng thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to delete board",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -182,8 +182,8 @@ export function useReorderIdeaBoards() {
       }
       toast({
         variant: "destructive",
-        title: "Sắp xếp bảng thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to reorder boards",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSettled: () => {
@@ -209,8 +209,8 @@ export function useCreateIdeaColumn() {
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Thêm cột thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to add column",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -248,8 +248,8 @@ export function useUpdateIdeaColumn(boardId: string | undefined) {
       }
       toast({
         variant: "destructive",
-        title: "Đổi tên cột thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to rename column",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSettled: () => {
@@ -281,8 +281,8 @@ export function useDeleteIdeaColumn(boardId: string | undefined) {
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Xóa cột thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to delete column",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -321,8 +321,8 @@ export function useReorderIdeaColumns(boardId: string | undefined) {
       }
       toast({
         variant: "destructive",
-        title: "Sắp xếp cột thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to reorder columns",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSettled: () => {
@@ -385,8 +385,8 @@ export function useCreateIdea(boardId: string | undefined) {
       }
       toast({
         variant: "destructive",
-        title: "Thêm ý tưởng thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to add idea",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -435,8 +435,8 @@ export function useUpdateIdea(boardId: string | undefined) {
       }
       toast({
         variant: "destructive",
-        title: "Cập nhật ý tưởng thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to update idea",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSuccess: (_data, { id, input }, context) => {
@@ -446,7 +446,7 @@ export function useUpdateIdea(boardId: string | undefined) {
       const nextCompletedAt = input.completedAt;
       try {
         record({
-          label: nextCompletedAt ? "Hoàn thành ý tưởng" : "Bỏ hoàn thành ý tưởng",
+          label: nextCompletedAt ? "Mark idea as complete" : "Reopen idea",
           undo: async () => {
             await getApi().ideas.update(id, { completedAt: prevCompletedAt });
             if (boardId) {
@@ -500,8 +500,8 @@ export function useDeleteIdea(boardId: string | undefined) {
       }
       toast({
         variant: "destructive",
-        title: "Xóa ý tưởng thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to delete idea",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -540,8 +540,8 @@ export function useReorderIdeas(boardId: string | undefined) {
       }
       toast({
         variant: "destructive",
-        title: "Sắp xếp ý tưởng thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to reorder ideas",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSettled: () => {
@@ -577,20 +577,20 @@ export function usePromoteIdea(_boardId: string | undefined) {
       const scheduled = result.task.scheduledDate;
       const today = new Date().toISOString().slice(0, 10);
       const title = !scheduled
-        ? "Đã thêm vào Chưa lên lịch"
+        ? "Added to Unscheduled"
         : scheduled === today
-          ? "Đã thêm vào Hôm nay"
-          : "Đã lên lịch";
+          ? "Added to Today"
+          : "Scheduled";
       toast({
         title,
-        description: `"${result.task.title}" đã có trong kế hoạch.`,
+        description: `"${result.task.title}" is already in your plan.`,
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Chuyển ý tưởng thành công việc thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to convert idea to task",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -602,8 +602,8 @@ export function useSaveTaskAsIdea() {
     mutationFn: async (input: {taskId:string; boardId:string; columnId:string}) => getApi().ideas.fromTask(input),
     onSuccess: () => {
       void queryClient.invalidateQueries({queryKey:ideaKeys.all});
-      toast({title:"Đã lưu vào Lộ trình",description:"Ý tưởng đã liên kết với công việc hiện có."});
+      toast({title:"Saved to Roadmap",description:"Idea linked to an existing task."});
     },
-    onError: (error) => toast({variant:"destructive",title:"Không lưu được ý tưởng",description:error.message}),
+    onError: (error) => toast({variant:"destructive",title:"Unable to save idea",description:error.message}),
   });
 }

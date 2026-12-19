@@ -14,7 +14,7 @@ import {
   PenLine,
 } from "lucide-react";
 import { format, parse, addDays, startOfWeek } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import {
   useTask,
   useUpdateTask,
@@ -142,7 +142,7 @@ export default function FocusPage() {
 
   const handleDelete = React.useCallback(() => {
     if (!task) return;
-    if (confirm("Bạn chắc chắn muốn xóa công việc này?")) {
+    if (confirm("Delete this task?")) {
       deleteTask.mutate(task.id);
       goBack();
     }
@@ -158,7 +158,7 @@ export default function FocusPage() {
       scheduledDate: task.scheduledDate ?? undefined,
       estimatedMins: task.estimatedMins ?? undefined,
     });
-    toast({ title: "Đã nhân bản công việc" });
+    toast({ title: "Task duplicated" });
   }, [task, createTask]);
 
   // Handle keyboard shortcuts (Esc to close, Space to toggle timer, E/W for time editing)
@@ -210,8 +210,8 @@ export default function FocusPage() {
         const tomorrow = addDays(new Date(), 1);
         handleScheduledDateChange(format(tomorrow, "yyyy-MM-dd"));
         toast({
-          title: "Đã hoãn một ngày",
-          description: `Đã xếp vào ${format(tomorrow, "EEEE, d/M", { locale: vi })}.`,
+          title: "Postponed by one day",
+          description: `Scheduled for ${format(tomorrow, "EEEE, d/M", { locale: enGB })}.`,
         });
         return;
       }
@@ -225,8 +225,8 @@ export default function FocusPage() {
         );
         handleScheduledDateChange(format(nextMonday, "yyyy-MM-dd"));
         toast({
-          title: "Đã chuyển sang tuần sau",
-          description: `Đã xếp vào ${format(nextMonday, "EEEE, d/M", { locale: vi })}.`,
+          title: "Moved to next week",
+          description: `Scheduled for ${format(nextMonday, "EEEE, d/M", { locale: enGB })}.`,
         });
         return;
       }
@@ -235,7 +235,7 @@ export default function FocusPage() {
       if ((e.key === "z" || e.key === "Z") && !e.shiftKey) {
         e.preventDefault();
         handleScheduledDateChange(null);
-        toast({ title: "Đã chuyển về Chưa lên lịch" });
+        toast({ title: "Moved to Unscheduled" });
         return;
       }
     };
@@ -336,10 +336,10 @@ export default function FocusPage() {
   if (error || !task) {
     return (
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background">
-        <p className="text-muted-foreground">Không tìm thấy công việc</p>
+        <p className="text-muted-foreground">Task not found</p>
         <Button variant="outline" size="sm" onClick={handleClose}>
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Quay lại công việc
+          Back to tasks
         </Button>
       </div>
     );
@@ -355,23 +355,23 @@ export default function FocusPage() {
     <div className="fixed inset-0 z-50 overflow-auto bg-canvas">
       {/* Top bar: back on the left, actions on the right, no chrome. */}
       <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border/40 bg-canvas/95 px-4 backdrop-blur-xs sm:px-6">
-        <WithShortcut label="Quay lại" keys={["Esc"]} side="bottom">
+        <WithShortcut label="Back" keys={["Esc"]} side="bottom">
           <button
             onClick={handleClose}
             className="flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
-            Quay lại
+            Back
           </button>
         </WithShortcut>
         <span className="hidden items-center gap-2 rounded-full bg-pastel-violet px-3 py-1.5 text-sm font-medium text-pastel-violet-fg sm:inline-flex">
-          <BookOpen className="h-4 w-4" /> Một việc một lúc
+          <BookOpen className="h-4 w-4" /> One task at a time
         </span>
         <div className="flex items-center gap-0.5">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
-                aria-label="Thao tác khác"
+                aria-label="More actions"
                 className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <MoreHorizontal className="h-4 w-4" />
@@ -380,21 +380,21 @@ export default function FocusPage() {
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={handleDuplicate}>
                 <Copy className="mr-2 h-4 w-4" />
-                Nhân bản
+                Duplicate
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleDelete}
                 className="text-destructive focus:text-destructive"
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                Xóa
+                Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <WithShortcut label="Đóng" keys={["Esc"]} side="bottom">
+          <WithShortcut label="Close" keys={["Esc"]} side="bottom">
             <button
               onClick={handleClose}
-              aria-label="Thoát chế độ tập trung"
+              aria-label="Exit focus mode"
               className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -409,7 +409,7 @@ export default function FocusPage() {
             <div className="flex min-w-0 flex-1 items-start gap-3">
               <WithShortcut
                 label={
-                  isCompleted ? "Đánh dấu chưa xong" : "Hoàn thành công việc"
+                  isCompleted ? "Mark as incomplete" : "Complete task"
                 }
                 shortcut="completeTask"
               >
@@ -418,7 +418,7 @@ export default function FocusPage() {
                   role="checkbox"
                   aria-checked={isCompleted}
                   aria-label={
-                    isCompleted ? "Đánh dấu chưa xong" : "Hoàn thành công việc"
+                    isCompleted ? "Mark as incomplete" : "Complete task"
                   }
                   className={cn(
                     "mt-1.5 flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-all active:scale-90",
@@ -447,7 +447,7 @@ export default function FocusPage() {
                   }}
                   autoFocus
                   data-escape-local="true"
-                  aria-label="Tên công việc"
+                  aria-label="Task name"
                   className="min-w-0 flex-1 border-none bg-transparent text-[28px] font-medium leading-10 tracking-tight outline-hidden focus:ring-0 sm:text-[34px]"
                 />
               ) : (
@@ -485,7 +485,7 @@ export default function FocusPage() {
               {scheduled && (
                 <span className="flex items-center gap-1.5 px-2 py-1">
                   <Calendar className="h-3.5 w-3.5" />
-                  {format(scheduled, "EEE, d/M", { locale: vi })}
+                  {format(scheduled, "EEE, d/M", { locale: enGB })}
                 </span>
               )}
             </div>
@@ -510,7 +510,7 @@ export default function FocusPage() {
             <div className="min-w-0 rounded-xl border border-border/60 bg-card p-4 lg:col-start-1 lg:row-start-2">
               <h2 className="mb-3 flex items-center gap-2 text-sm font-medium">
                 <ListChecks className="h-4 w-4 text-pastel-mint-fg" />
-                Từng bước nhỏ
+                Subtasks
               </h2>
               <FocusSubtasks taskId={task.id} />
             </div>
@@ -519,13 +519,13 @@ export default function FocusPage() {
           <div className="min-w-0 rounded-xl border border-border/60 bg-card px-4 pb-2 pt-4 lg:col-start-1 lg:row-start-3">
             <h2 className="mb-2 flex items-center gap-2 text-sm font-medium">
               <PenLine className="h-4 w-4 text-pastel-violet-fg" />
-              Góc ghi chú
+              Notes
             </h2>
             <NotesField
               notes={notes}
               onChange={handleNotesChange}
               onBlur={() => undefined}
-              placeholder="Ghi chú…"
+              placeholder="Add a note…"
               minHeight="160px"
             />
           </div>

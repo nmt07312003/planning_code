@@ -28,7 +28,7 @@ export function AppUpdateBanner() {
         <>
           <RefreshCw className="h-3 w-3 shrink-0" />
           <span className="truncate">
-            Phiên bản {update?.version} is available
+            Version {update?.version} is available
           </span>
           <Button
             size="sm"
@@ -37,7 +37,7 @@ export function AppUpdateBanner() {
             onClick={installUpdate}
           >
             <Download className="mr-1 h-3 w-3" />
-            Cập nhật ngay
+            Update now
           </Button>
           <button
             onClick={dismiss}
@@ -53,10 +53,10 @@ export function AppUpdateBanner() {
           <Loader2 className="h-3 w-3 shrink-0 animate-spin" />
           <span className="truncate">
             {status === 'installing'
-              ? 'Đang cài cập nhật...'
+              ? 'Installing update…'
               : progressPercent !== null
                 ? `Downloading update... ${progressPercent}%`
-                : 'Đang tải cập nhật...'}
+                : 'Downloading update…'}
           </span>
           {progressPercent !== null && (
             <div className="h-1 w-24 rounded-full bg-primary-foreground/20 overflow-hidden">

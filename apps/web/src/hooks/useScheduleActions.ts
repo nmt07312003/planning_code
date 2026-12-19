@@ -72,15 +72,15 @@ export function useScheduleActions() {
           ...(input.color ? { color: input.color } : {}),
         });
         toast({
-          title: `Đã thêm "${input.title}"`,
+          title: `Added "${input.title}"`,
           description: `${dayClock(input.start, input.start)}–${dayClock(addMinutes(input.start, input.mins), input.start)}`,
         });
       } catch (error) {
         toast({
           variant: "destructive",
-          title: "Không tạo được công việc",
+          title: "Unable to create task",
           description:
-            error instanceof Error ? error.message : "Lỗi không xác định",
+            error instanceof Error ? error.message : "Unknown error",
         });
       } finally {
         await refresh();
@@ -105,8 +105,8 @@ export function useScheduleActions() {
         );
         if (candidates.length === 0) {
           toast({
-            title: "Không có gì để xếp",
-            description: "Mọi công việc của ngày này đã có khung giờ.",
+            title: "Nothing to schedule",
+            description: "All tasks for this day have a time block.",
           });
           return;
         }
@@ -144,7 +144,7 @@ export function useScheduleActions() {
           try {
             await getApi().timeBlocks.create({
               taskId: p.id,
-              title: byId.get(p.id)?.title ?? "Công việc",
+              title: byId.get(p.id)?.title ?? "Tasks",
               startTime: p.start,
               endTime: p.end,
             });
@@ -157,22 +157,22 @@ export function useScheduleActions() {
         if (lastError && created === 0) {
           toast({
             variant: "destructive",
-            title: "Tự xếp lịch thất bại",
+            title: "Auto-scheduling failed",
             description:
               lastError instanceof Error
                 ? lastError.message
-                : "Lỗi không xác định",
+                : "Unknown error",
           });
           return;
         }
         toast({
           title: created
-            ? `Đã xếp ${created} công việc`
-            : "Không còn chỗ trống",
+            ? `Scheduled ${created} tasks`
+            : "No available time slots",
           description:
             unplaced.length || lastError
-              ? `${unplaced.length + placed.length - created} việc chưa được xếp. Kiểm tra giờ trống hoặc thử lại.`
-              : "Tất cả đã có khung giờ.",
+              ? `${unplaced.length + placed.length - created} tasks still need a time. Check availability or try again.`
+              : "All tasks have a time block.",
         });
       } finally {
         schedulingRef.current.delete(dayKey);

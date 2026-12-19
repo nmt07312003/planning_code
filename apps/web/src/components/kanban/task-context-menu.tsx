@@ -1,6 +1,6 @@
 import * as React from "react";
 import { format, addDays, startOfWeek } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { useNavigate } from "@tanstack/react-router";
 import {
   Focus,
@@ -120,8 +120,8 @@ export function TaskContextMenu({
     await reorderTasks.mutateAsync({ date: dateKey, taskIds: newOrder });
 
     toast({
-      title: "Đã chuyển lên đầu",
-      description: `"${task.title}" đã lên đầu danh sách.`,
+      title: "Moved to top",
+      description: `"${task.title}" moved to the top of the list.`,
     });
   };
 
@@ -143,8 +143,8 @@ export function TaskContextMenu({
     await reorderTasks.mutateAsync({ date: dateKey, taskIds: newOrder });
 
     toast({
-      title: "Đã chuyển xuống cuối",
-      description: `"${task.title}" đã xuống cuối danh sách.`,
+      title: "Moved to bottom",
+      description: `"${task.title}" moved to the bottom of the list.`,
     });
   };
 
@@ -165,8 +165,8 @@ export function TaskContextMenu({
     });
 
     toast({
-      title: "Đã hoãn công việc",
-      description: `"${task.title}" đã chuyển sang ${format(nextMonday, "EEEE, d/M", { locale: vi })}.`,
+      title: "Task postponed",
+      description: `"${task.title}" moved to ${format(nextMonday, "EEEE, d/M", { locale: enGB })}.`,
     });
   };
 
@@ -179,8 +179,8 @@ export function TaskContextMenu({
     });
 
     toast({
-      title: "Đã hoãn công việc",
-      description: `"${task.title}" đã chuyển về Chưa lên lịch.`,
+      title: "Task postponed",
+      description: `"${task.title}" moved to Unscheduled.`,
     });
   };
 
@@ -191,8 +191,8 @@ export function TaskContextMenu({
     });
 
     toast({
-      title: "Đã cập nhật ưu tiên",
-      description: `Ưu tiên của "${task.title}" là ${PRIORITY_LABELS[priority]}.`,
+      title: "Priority updated",
+      description: `Priority for "${task.title}" is now ${PRIORITY_LABELS[priority]}.`,
     });
   };
 
@@ -203,7 +203,7 @@ export function TaskContextMenu({
       data: { subtasksHidden: newHiddenState },
     });
     toast({
-      title: newHiddenState ? "Đã ẩn việc con" : "Đã hiện việc con",
+      title: newHiddenState ? "Subtasks hidden" : "Subtasks shown",
     });
   };
 
@@ -218,8 +218,8 @@ export function TaskContextMenu({
     });
 
     toast({
-      title: "Đã nhân bản công việc",
-      description: `Đã tạo bản sao của "${task.title}".`,
+      title: "Task duplicated",
+      description: `Created a copy of "${task.title}".`,
     });
   };
 
@@ -246,7 +246,7 @@ export function TaskContextMenu({
           {/* Focus */}
           <ContextMenuItem onClick={handleFocus}>
             <Focus className="mr-2 h-4 w-4" />
-            Tập trung
+            Focus
             <ContextMenuShortcut>
               {SHORTCUTS.focus && formatShortcut(SHORTCUTS.focus)}
             </ContextMenuShortcut>
@@ -255,7 +255,7 @@ export function TaskContextMenu({
           {/* Add to calendar */}
           <ContextMenuItem onClick={handleAddToCalendar}>
             <Calendar className="mr-2 h-4 w-4" />
-            Thêm vào lịch
+            Add to calendar
             <ContextMenuShortcut>
               {SHORTCUTS.addToCalendar &&
                 formatShortcut(SHORTCUTS.addToCalendar)}
@@ -267,7 +267,7 @@ export function TaskContextMenu({
           {/* Move to top */}
           <ContextMenuItem onClick={handleMoveToTop}>
             <ArrowUp className="mr-2 h-4 w-4" />
-            Chuyển lên đầu
+            Move to top
             <ContextMenuShortcut>
               {SHORTCUTS.moveToTop && formatShortcut(SHORTCUTS.moveToTop)}
             </ContextMenuShortcut>
@@ -276,7 +276,7 @@ export function TaskContextMenu({
           {/* Move to bottom */}
           <ContextMenuItem onClick={handleMoveToBottom}>
             <ArrowDown className="mr-2 h-4 w-4" />
-            Chuyển xuống cuối
+            Move to bottom
             <ContextMenuShortcut>
               {SHORTCUTS.moveToBottom && formatShortcut(SHORTCUTS.moveToBottom)}
             </ContextMenuShortcut>
@@ -287,7 +287,7 @@ export function TaskContextMenu({
           {/* Defer to next week */}
           <ContextMenuItem onClick={handleDeferToNextWeek}>
             <CalendarArrowUp className="mr-2 h-4 w-4" />
-            Hoãn sang tuần sau
+            Postpone until next week
             <ContextMenuShortcut>
               {SHORTCUTS.deferToNextWeek &&
                 formatShortcut(SHORTCUTS.deferToNextWeek)}
@@ -296,7 +296,7 @@ export function TaskContextMenu({
 
           <ContextMenuItem onClick={handleDeferToBacklog}>
             <Archive className="mr-2 h-4 w-4" />
-            Chuyển về Chưa lên lịch
+            Move to Unscheduled
             <ContextMenuShortcut>
               {SHORTCUTS.moveToBacklog &&
                 formatShortcut(SHORTCUTS.moveToBacklog)}
@@ -309,7 +309,7 @@ export function TaskContextMenu({
           <ContextMenuSub>
             <ContextMenuSubTrigger>
               <Flag className="mr-2 h-4 w-4" />
-              Ưu tiên
+              Priority
             </ContextMenuSubTrigger>
             <ContextMenuSubContent>
               {PRIORITIES.map((priority) => (
@@ -338,7 +338,7 @@ export function TaskContextMenu({
               ) : (
                 <EyeOff className="mr-2 h-4 w-4" />
               )}
-              {task.subtasksHidden ? "Hiện việc con" : "Ẩn việc con"}
+              {task.subtasksHidden ? "Show subtasks" : "Hide subtasks"}
               <ContextMenuShortcut>
                 {SHORTCUTS.hideSubtasks &&
                   formatShortcut(SHORTCUTS.hideSubtasks)}
@@ -349,7 +349,7 @@ export function TaskContextMenu({
           {/* Duplicate */}
           <ContextMenuItem onClick={handleDuplicate}>
             <Copy className="mr-2 h-4 w-4" />
-            Nhân bản
+            Duplicate
             <ContextMenuShortcut>
               {SHORTCUTS.duplicate && formatShortcut(SHORTCUTS.duplicate)}
             </ContextMenuShortcut>
@@ -359,7 +359,7 @@ export function TaskContextMenu({
           {!task.seriesId && (
             <ContextMenuItem onSelect={() => setRepeatDialogOpen(true)}>
               <Repeat className="mr-2 h-4 w-4" />
-              Lặp lại...
+              Repeat…
             </ContextMenuItem>
           )}
 
@@ -371,7 +371,7 @@ export function TaskContextMenu({
             className="text-destructive focus:text-destructive focus:bg-destructive/10"
           >
             <Trash2 className="mr-2 h-4 w-4" />
-            Xóa công việc
+            Delete task
             <ContextMenuShortcut>
               {SHORTCUTS.deleteTask && formatShortcut(SHORTCUTS.deleteTask)}
             </ContextMenuShortcut>

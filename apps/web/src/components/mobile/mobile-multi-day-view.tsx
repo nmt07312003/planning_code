@@ -6,7 +6,7 @@ import {
   isToday,
   startOfDay,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import type { CalendarEvent, TimeBlock } from "@open-sunsama/types";
 import { cn } from "@/lib/utils";
 import { declinedEventClass } from "@/lib/declined-event";
@@ -127,7 +127,7 @@ export function MobileMultiDayView({
             )}
           >
             <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              {format(day, "EEE", { locale: vi })}
+              {format(day, "EEE", { locale: enGB })}
             </div>
             <div
               className={cn(

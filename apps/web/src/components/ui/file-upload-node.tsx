@@ -48,7 +48,7 @@ export function ImageNodeView({ node, deleteNode, selected }: NodeViewProps) {
         )}
         {hasError || resource.error ? (
           <div className="flex items-center justify-center h-32 bg-muted rounded-lg border border-dashed border-muted-foreground/30">
-            <p className="text-sm text-muted-foreground">Không tải được ảnh</p>
+            <p className="text-sm text-muted-foreground">Unable to load image</p>
           </div>
         ) : (
           <img
@@ -77,7 +77,7 @@ export function ImageNodeView({ node, deleteNode, selected }: NodeViewProps) {
               "opacity-0 group-hover:opacity-100 transition-opacity",
               "hover:bg-black/80 focus:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-white"
             )}
-            aria-label="Xem ảnh"
+            aria-label="View image"
           >
             <Maximize2 className="h-4 w-4" />
           </button>
@@ -90,7 +90,7 @@ export function ImageNodeView({ node, deleteNode, selected }: NodeViewProps) {
             "opacity-0 group-hover:opacity-100 transition-opacity",
             "hover:bg-black/80 focus:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-white"
           )}
-          aria-label="Xóa ảnh"
+          aria-label="Delete image"
         >
           <X className="h-4 w-4" />
         </button>
@@ -123,7 +123,7 @@ export function VideoNodeView({ node, deleteNode, selected }: NodeViewProps) {
             <div className="flex flex-col items-center gap-2">
               <Play className="h-8 w-8 text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
-                Đang tải video...
+                Loading video…
               </span>
             </div>
           </div>
@@ -131,7 +131,7 @@ export function VideoNodeView({ node, deleteNode, selected }: NodeViewProps) {
         {hasError || resource.error ? (
           <div className="flex items-center justify-center h-48 bg-muted rounded-lg border border-dashed border-muted-foreground/30">
             <p className="text-sm text-muted-foreground">
-              Không tải được video
+              Unable to load video
             </p>
           </div>
         ) : (
@@ -158,7 +158,7 @@ export function VideoNodeView({ node, deleteNode, selected }: NodeViewProps) {
             "opacity-0 group-hover:opacity-100 transition-opacity",
             "hover:bg-black/80 focus:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-white"
           )}
-          aria-label="Xóa video"
+          aria-label="Delete video"
         >
           <X className="h-4 w-4" />
         </button>
@@ -187,14 +187,14 @@ export function FileAttachmentNodeView({
       <AttachmentCard
         file={{
           url: src,
-          filename: filename || "Tệp đính kèm",
+          filename: filename || "Attachments",
           contentType: contentType || "application/octet-stream",
           size: size || 0,
         }}
         actions={
           <button
             type="button"
-            aria-label="Gỡ tệp khỏi ghi chú"
+            aria-label="Remove file from notes"
             onClick={deleteNode}
             className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
           >
@@ -227,7 +227,7 @@ export function UploadPlaceholderNodeView({ node }: NodeViewProps) {
           <p className="text-sm truncate text-muted-foreground">
             {filename || "Uploading..."}
           </p>
-          <p className="text-xs text-muted-foreground">Vui lòng đợi...</p>
+          <p className="text-xs text-muted-foreground">Please wait…</p>
         </div>
       </div>
     </NodeViewWrapper>
@@ -306,7 +306,7 @@ export function DragDropZone({
         >
           <div className="flex flex-col items-center gap-2 text-primary">
             <FileText className="h-8 w-8" />
-            <p className="text-sm font-medium">Thả tệp vào đây</p>
+            <p className="text-sm font-medium">Drop files here</p>
           </div>
         </div>
       )}

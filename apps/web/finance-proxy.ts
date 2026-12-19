@@ -7,6 +7,6 @@ export function proxyFinance(req: Request, upstream: string) {
     prefix: "/finance",
     upstreamHost: "localhost:5050",
     unavailable:
-      "Thu chi chưa sẵn sàng. Vui lòng mở Life Planner bằng BAT_DAU.cmd rồi thử lại.",
+      "Finance is unavailable. Start Life Planner with BAT_DAU.cmd and try again.",
   });
 }

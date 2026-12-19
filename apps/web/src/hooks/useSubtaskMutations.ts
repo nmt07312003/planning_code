@@ -62,8 +62,8 @@ export function useCreateSubtask() {
       }
       toast({
         variant: "destructive",
-        title: "Tạo việc con thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to create subtask",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSuccess: (newSubtask, { taskId }, context) => {
@@ -136,8 +136,8 @@ export function useUpdateSubtask() {
       }
       toast({
         variant: "destructive",
-        title: "Cập nhật việc con thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to update subtask",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSuccess: (updatedSubtask, { taskId, subtaskId, data }, context) => {
@@ -159,7 +159,7 @@ export function useUpdateSubtask() {
         const nextCompleted = data.completed;
         try {
           record({
-            label: nextCompleted ? "Hoàn thành việc con" : "Bỏ hoàn thành việc con",
+            label: nextCompleted ? "Complete subtask" : "Reopen subtask",
             undo: async () => {
               await getApi().subtasks.update(taskId, subtaskId, {
                 completed: prevCompleted,
@@ -220,8 +220,8 @@ export function useDeleteSubtask() {
       }
       toast({
         variant: "destructive",
-        title: "Xóa việc con thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to delete subtask",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -272,8 +272,8 @@ export function useReorderSubtasks() {
       }
       toast({
         variant: "destructive",
-        title: "Sắp xếp việc con thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to reorder subtasks",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
     onSuccess: (subtasks, { taskId }) => {

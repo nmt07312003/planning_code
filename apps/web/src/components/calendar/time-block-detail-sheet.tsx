@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useScheduleDeletion } from "@/hooks/useScheduleDeletion";
 import { format } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { Trash2 } from "lucide-react";
 import type { TimeBlock } from "@open-sunsama/types";
 import {
@@ -178,13 +178,13 @@ export function TimeBlockDetailSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex w-full flex-col sm:max-w-sm p-4">
         <SheetHeader className="space-y-0 pb-3">
-          <SheetTitle className="sr-only">Chi tiết khung giờ</SheetTitle>
+          <SheetTitle className="sr-only">Time block details</SheetTitle>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <div
               className="h-3 w-3 rounded-full"
               style={{ backgroundColor: color || "#3B82F6" }}
             />
-            <span>{format(blockStartTime, "EEE, d/M", { locale: vi })}</span>
+            <span>{format(blockStartTime, "EEE, d/M", { locale: enGB })}</span>
             {linkedTask && <PriorityBadge priority={linkedTask.priority} />}
           </div>
         </SheetHeader>
@@ -213,7 +213,7 @@ export function TimeBlockDetailSheet({
           {/* Subtasks - only show if task has subtasks */}
           {subtasks.length > 0 && (
             <div className="space-y-1.5">
-              <span className="text-xs text-muted-foreground">Việc con</span>
+              <span className="text-xs text-muted-foreground">Subtask</span>
               <div className="space-y-0.5">
                 {subtasks.map((subtask) => (
                   <SubtaskItem
@@ -238,12 +238,12 @@ export function TimeBlockDetailSheet({
 
           {/* Notes */}
           <div className="space-y-1.5">
-            <span className="text-xs text-muted-foreground">Ghi chú</span>
+            <span className="text-xs text-muted-foreground">Notes</span>
             <NotesField
               notes={notes}
               onChange={setNotes}
               onBlur={handleNotesBlur}
-              placeholder="Thêm ghi chú..."
+              placeholder="Add notes…"
               minHeight="60px"
             />
           </div>
@@ -261,13 +261,13 @@ export function TimeBlockDetailSheet({
               className="flex items-center gap-1.5 text-xs text-destructive hover:underline"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Xóa công việc trên các màn
+              Delete task from all views
             </button>
           )}
           {showDeleteConfirm ? (
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">
-                {timeBlock.taskId ? "Bỏ khung giờ?" : "Xóa khung giờ?"}
+                {timeBlock.taskId ? "Remove time block?" : "Delete time block?"}
               </span>
               <Button
                 variant="destructive"
@@ -276,7 +276,7 @@ export function TimeBlockDetailSheet({
                 onClick={handleDelete}
                 disabled={deleteTimeBlock.isPending}
               >
-                Có
+                Yes
               </Button>
               <Button
                 variant="outline"
@@ -284,7 +284,7 @@ export function TimeBlockDetailSheet({
                 className="h-7 text-xs"
                 onClick={() => setShowDeleteConfirm(false)}
               >
-                Không
+                No
               </Button>
             </div>
           ) : (
@@ -293,7 +293,7 @@ export function TimeBlockDetailSheet({
               className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              {timeBlock.taskId ? "Bỏ khung giờ" : "Xóa khung giờ"}
+              {timeBlock.taskId ? "Remove time block" : "Delete time block"}
             </button>
           )}
         </div>

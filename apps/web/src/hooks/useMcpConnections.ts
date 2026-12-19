@@ -34,10 +34,10 @@ export function useDisconnectMcpConnection() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: connectionsKey });
-      toast({ title: "Đã ngắt kết nối", description: "Ứng dụng không còn truy cập được tài khoản của bạn." });
+      toast({ title: "Disconnected", description: "This app no longer has access to your account." });
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Không ngắt kết nối được", description: "Vui lòng thử lại." });
+      toast({ variant: "destructive", title: "Unable to disconnect", description: "Please try again." });
     },
   });
 }

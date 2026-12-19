@@ -86,13 +86,13 @@ function TimePresetItems({
       ))}
       <DropdownMenuSeparator />
       <DropdownMenuItem onClick={onCustom} className="text-sm text-muted-foreground">
-        Tùy chỉnh...
+        Custom…
       </DropdownMenuItem>
       {value && (
         <>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={onClear} className="text-sm text-muted-foreground">
-            Xóa
+            Delete
           </DropdownMenuItem>
         </>
       )}
@@ -131,11 +131,11 @@ function CustomTimeInput({
           autoFocus
         />
         <Button type={buttonType} size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={onCancel}>
-          Hủy
+          Cancel
         </Button>
       </div>
       <span className="text-xs text-muted-foreground">
-        Định dạng: 30, 30m, 1h, 1.5h, 1h30m
+        Examples: 30, 30m, 1h, 1.5h, 1h30m
       </span>
     </div>
   );
@@ -156,7 +156,7 @@ export function EstimatedTimeField({ value, onChange, onBlur }: EstimatedTimeFie
   if (field.isCustomMode) {
     return (
       <div className="space-y-1.5">
-        <Label className="text-xs font-medium text-muted-foreground">Thời gian ước lượng</Label>
+        <Label className="text-xs font-medium text-muted-foreground">Time estimate</Label>
         <CustomTimeInput
           value={field.customValue}
           onChange={field.setCustomValue}
@@ -169,12 +169,12 @@ export function EstimatedTimeField({ value, onChange, onBlur }: EstimatedTimeFie
 
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs font-medium text-muted-foreground">Thời gian ước lượng</Label>
+      <Label className="text-xs font-medium text-muted-foreground">Time estimate</Label>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" className={cn("h-8 gap-1.5 text-sm font-normal", !value && "text-muted-foreground")}>
             <Clock className="h-3.5 w-3.5" />
-            {field.displayValue || "Thêm ước lượng"}
+            {field.displayValue || "Add estimate"}
             <ChevronDown className="h-3 w-3 opacity-50" />
           </Button>
         </DropdownMenuTrigger>
@@ -214,7 +214,7 @@ export function CompactEstimatedTimeField({ value, onChange }: CompactEstimatedT
       <DropdownMenuTrigger asChild>
         <Button type="button" variant="outline" size="sm" className={cn("h-8 gap-1.5 text-sm font-normal", !value && "text-muted-foreground")}>
           <Clock className="h-3.5 w-3.5" />
-          {field.displayValue || "Thêm ước lượng"}
+          {field.displayValue || "Add estimate"}
           <ChevronDown className="h-3 w-3 opacity-50" />
         </Button>
       </DropdownMenuTrigger>

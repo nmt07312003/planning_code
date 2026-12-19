@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thu Chi</title>
+<title>Finance</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐷%3C/text%3E%3C/svg%3E">
 <script>
   // Đặt nền sáng/tối ngay khi tải trang (trước khi vẽ) để không bị nháy màu.
@@ -357,7 +357,7 @@
   .bx:hover .x-del { display: grid; }
   .section-label { font-weight: 700; margin: 22px 0 6px; }
 
-  /* ---------- Trang có "Góc tiết kiệm": nội dung ở giữa, khung cảm hứng bên phải ---------- */
+  /* ---------- Trang có "Savings corner": nội dung ở giữa, khung cảm hứng bên phải ---------- */
   .page-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; max-width: 1180px; margin: 18px auto 0; align-items: start; }
   .page-main { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
   body[data-page="thu"] .top, body[data-page="tiet-kiem"] .top, body[data-page="thong-ke"] .top,
@@ -617,57 +617,57 @@
 <body>
 <div class="shell">
 <!-- Cột chức năng -->
-<nav class="menu" aria-label="Thu chi">
+<nav class="menu" aria-label="Finance">
   <div class="brand">
-    <div class="logo" title="Heo đất Thu Chi">🐷</div>
+    <div class="logo" title="Finance piggy bank">🐷</div>
     <div>
-      <h1>Thu Chi</h1>
+      <h1>Finance</h1>
       <div class="sub" id="sub"></div>
     </div>
   </div>
-  <a class="menu-item" href="/" title="Chọn chức năng Life Planner"><span class="mi">↗</span><span class="lbl">Life Planner</span></a>
-  <a class="menu-item" href="/app/dashboard" title="Chuyển sang Lịch"><span class="mi">📅</span><span class="lbl">Chuyển sang Lịch</span></a>
-  <a class="menu-item" href="/investment/" title="Chuyển sang Đầu tư"><span class="mi">📈</span><span class="lbl">Chuyển sang Đầu tư</span></a>
+  <a class="menu-item" href="/" title="Life Planner home"><span class="mi">↗</span><span class="lbl">Life Planner</span></a>
+  <a class="menu-item" href="/app/dashboard" title="Switch to Planner"><span class="mi">📅</span><span class="lbl">Switch to Planner</span></a>
+  <a class="menu-item" href="/investment/" title="Switch to Investments"><span class="mi">📈</span><span class="lbl">Switch to Investments</span></a>
   <div class="menu-sep"></div>
-  <a class="menu-item" href="#tong-quan" data-view="tong-quan" title="Tổng quan"><span class="mi">◫</span><span class="lbl">Tổng quan</span></a>
-  <a class="menu-item" href="#ca-nhan" data-view="ca-nhan" title="Chi tiêu cá nhân"><span class="mi">👤</span><span class="lbl">Chi tiêu cá nhân</span></a>
-  <a class="menu-item" href="#gia-dinh" data-view="gia-dinh" title="Chi tiêu thiết yếu - gia đình"><span class="mi">🏠</span><span class="lbl">Chi tiêu thiết yếu - gia đình</span></a>
-  <a class="menu-item" href="#chi-lon" data-view="chi-lon" title="Khoản chi lớn"><span class="mi">💎</span><span class="lbl">Khoản chi lớn</span></a>
-  <a class="menu-item" href="#tiet-kiem" data-view="tiet-kiem" title="Tiết kiệm tháng"><span class="mi">🐷</span><span class="lbl">Tiết kiệm tháng</span></a>
-  <a class="menu-item" href="#muc-tieu-lon" data-view="muc-tieu-lon" title="Mục tiêu lớn"><span class="mi">🎯</span><span class="lbl">Mục tiêu lớn</span></a>
+  <a class="menu-item" href="#tong-quan" data-view="tong-quan" title="Overview"><span class="mi">◫</span><span class="lbl">Overview</span></a>
+  <a class="menu-item" href="#ca-nhan" data-view="ca-nhan" title="Personal expenses"><span class="mi">👤</span><span class="lbl">Personal expenses</span></a>
+  <a class="menu-item" href="#gia-dinh" data-view="gia-dinh" title="Household essentials"><span class="mi">🏠</span><span class="lbl">Household essentials</span></a>
+  <a class="menu-item" href="#chi-lon" data-view="chi-lon" title="Major expenses"><span class="mi">💎</span><span class="lbl">Major expenses</span></a>
+  <a class="menu-item" href="#tiet-kiem" data-view="tiet-kiem" title="Monthly savings"><span class="mi">🐷</span><span class="lbl">Monthly savings</span></a>
+  <a class="menu-item" href="#muc-tieu-lon" data-view="muc-tieu-lon" title="Long-term goals"><span class="mi">🎯</span><span class="lbl">Long-term goals</span></a>
   <div class="menu-sep"></div>
-  <a class="menu-item" href="#thu" data-view="thu" title="Thu nhập"><span class="mi">💰</span><span class="lbl">Thu nhập</span></a>
-  <a class="menu-item" href="#lich-chi" data-view="lich-chi" title="Lịch chi tiêu"><span class="mi">▦</span><span class="lbl">Lịch chi tiêu</span></a>
-  <a class="menu-item" href="#ngan-sach" data-view="ngan-sach" title="Ngân sách"><span class="mi">◉</span><span class="lbl">Ngân sách</span></a>
-  <a class="menu-item" href="#thang" data-view="thang" title="Chi tháng"><span class="mi">🗓️</span><span class="lbl">Chi tháng</span></a>
-  <a class="menu-item" href="#thong-ke" data-view="thong-ke" title="Báo cáo & phân tích"><span class="mi">📊</span><span class="lbl">Báo cáo & phân tích</span></a>
-  <button class="menu-item theme-toggle" id="theme-btn" type="button" title="Đổi nền sáng / tối"><span class="mi" id="theme-icon">🌙</span><span class="lbl" id="theme-label">Nền tối</span></button>
+  <a class="menu-item" href="#thu" data-view="thu" title="Income"><span class="mi">💰</span><span class="lbl">Income</span></a>
+  <a class="menu-item" href="#lich-chi" data-view="lich-chi" title="Spending calendar"><span class="mi">▦</span><span class="lbl">Spending calendar</span></a>
+  <a class="menu-item" href="#ngan-sach" data-view="ngan-sach" title="Budgets"><span class="mi">◉</span><span class="lbl">Budgets</span></a>
+  <a class="menu-item" href="#thang" data-view="thang" title="Monthly expenses"><span class="mi">🗓️</span><span class="lbl">Monthly expenses</span></a>
+  <a class="menu-item" href="#thong-ke" data-view="thong-ke" title="Reports & insights"><span class="mi">📊</span><span class="lbl">Reports & insights</span></a>
+  <button class="menu-item theme-toggle" id="theme-btn" type="button" title="Toggle light and dark themes"><span class="mi" id="theme-icon">🌙</span><span class="lbl" id="theme-label">Dark theme</span></button>
 </nav>
 
 <div class="app">
   <header class="top">
     <h2 class="page-title" id="page-title"></h2>
-    <button class="tip" id="tip" type="button" title="Xem mẹo khác"><span class="pig" aria-hidden="true">🐷</span><span id="tip-text"></span></button>
+    <button class="tip" id="tip" type="button" title="Show another tip"><span class="pig" aria-hidden="true">🐷</span><span id="tip-text" lang="vi"></span></button>
   </header>
-  <p class="finance-status" id="status" role="status">Đang tải dữ liệu…</p>
+  <p class="finance-status" id="status" role="status">Loading data…</p>
 
   <div class="view finance-overview" data-view="tong-quan">
     <section class="card">
-      <div class="card-head"><div><h2>Dòng tiền của bạn</h2><p class="muted">Tổng hợp từ các khoản đã ghi, qua từng tháng.</p></div></div>
+      <div class="card-head"><div><h2>Cash flow</h2><p class="muted">Income and expenses by month, based on your entries.</p></div></div>
       <form id="overview-filter" class="overview-filter">
-        <label>Từ tháng <input id="overview-from" type="month" aria-label="Từ tháng"></label>
-        <label>Đến tháng <input id="overview-to" type="month" aria-label="Đến tháng"></label>
-        <button class="btn soft" type="submit">Xem</button><button class="btn ghost" type="button" id="overview-all">Toàn bộ thời gian</button>
+        <label>From month <input id="overview-from" type="month" aria-label="From month"></label>
+        <label>To month <input id="overview-to" type="month" aria-label="To month"></label>
+        <button class="btn soft" type="submit">Apply</button><button class="btn ghost" type="button" id="overview-all">All time</button>
       </form>
       <p id="overview-error" role="status" class="muted"></p>
       <div class="overview-kpis" id="overview-kpis"></div>
-      <div class="card-head overview-chart-head"><h3 id="overview-chart-title">Thu và chi qua thời gian</h3><div class="seg" id="overview-mode" role="group" aria-label="Cách xem dòng tiền"><button type="button" data-mode="cumulative" aria-pressed="true" class="on">Lũy kế</button><button type="button" data-mode="monthly" aria-pressed="false">Theo tháng</button></div></div>
-      <div class="overview-legend"><span style="--series:var(--thu)">Thu nhập</span><span style="--series:var(--chi)">Chi tiêu</span></div>
+      <div class="card-head overview-chart-head"><h3 id="overview-chart-title">Income and expenses over time</h3><div class="seg" id="overview-mode" role="group" aria-label="Cash flow view"><button type="button" data-mode="cumulative" aria-pressed="true" class="on">Cumulative</button><button type="button" data-mode="monthly" aria-pressed="false">Monthly</button></div></div>
+      <div class="overview-legend"><span style="--series:var(--thu)">Income</span><span style="--series:var(--chi)">Expenses</span></div>
       <div class="overview-chart" id="overview-chart"></div>
-      <p class="muted overview-note">Biểu đồ tổng hợp các khoản thu nhập và chi tiêu đã ghi. Số tiền tiết kiệm được theo dõi riêng trong Tiết kiệm tháng, khi bạn ghi khoản thực tế.</p>
-      <details class="chart-table"><summary>Xem số liệu theo tháng</summary><div class="overview-table-scroll"><table id="overview-table"></table></div></details>
+      <p class="muted overview-note">This chart includes recorded income and expenses. Log actual savings separately in Monthly savings.</p>
+      <details class="chart-table"><summary>View monthly figures</summary><div class="overview-table-scroll"><table id="overview-table"></table></div></details>
     </section>
-    <div class="overview-shortcuts"><a class="card" href="#lich-chi"><b>Lịch chi tiêu →</b><span>Xem từng ngày và kiểm tra các khoản đã ghi.</span></a><a class="card" href="#thong-ke"><b>Báo cáo & phân tích →</b><span>Tổng kết tuần, xu hướng tháng và nhận xét tự động.</span></a><a class="card" href="#tiet-kiem"><b>Tiết kiệm tháng →</b><span>Đặt mục tiêu và ghi khoản tích lũy cho từng tháng.</span></a><a class="card" href="#muc-tieu-lon"><b>Mục tiêu lớn →</b><span>Theo dõi riêng từng kế hoạch dài hạn.</span></a></div>
+    <div class="overview-shortcuts"><a class="card" href="#lich-chi"><b>Spending calendar →</b><span>Select a day to review its expenses.</span></a><a class="card" href="#thong-ke"><b>Reports & insights →</b><span>Weekly summaries, monthly trends and automatic insights.</span></a><a class="card" href="#tiet-kiem"><b>Monthly savings →</b><span>Set a target and log your savings each month.</span></a><a class="card" href="#muc-tieu-lon"><b>Long-term goals →</b><span>Track progress towards each long-term goal.</span></a></div>
   </div>
 
   <!-- ===== Trang: Chi tiêu cá nhân / gia đình (dùng chung bảng tuần) ===== -->
@@ -675,30 +675,30 @@
     <main>
       <section class="card">
         <div class="card-head">
-          <h2 id="board-title">Chi tiêu cá nhân</h2>
+          <h2 id="board-title">Personal expenses</h2>
           <div class="weeknav">
-            <button class="icon-btn w-prev" title="Tuần trước">◀</button>
+            <button class="icon-btn w-prev" title="Previous week">◀</button>
             <span class="range num" id="week-range" aria-live="polite"></span>
-            <button class="icon-btn w-next" title="Tuần sau">▶</button>
-            <button class="btn ghost go-today">Hôm nay</button>
-            <button class="btn" id="add-week-expense" type="button">+ Ghi khoản chi</button>
+            <button class="icon-btn w-next" title="Next week">▶</button>
+            <button class="btn ghost go-today">Today</button>
+            <button class="btn" id="add-week-expense" type="button">+ Add expense</button>
           </div>
         </div>
         <div class="budget" id="budget"></div>
-        <div class="week-scroll" role="region" aria-label="Chi tiêu theo ngày trong tuần" tabindex="0">
+        <div class="week-scroll" role="region" aria-label="Daily spending this week" tabindex="0">
           <div class="days" id="days"></div>
         </div>
-        <div class="week-foot"><span id="week-total-label">Tổng chi tuần</span><span class="v num" id="week-total"></span></div>
+        <div class="week-foot"><span id="week-total-label">Weekly spending</span><span class="v num" id="week-total"></span></div>
       </section>
     </main>
 
     <aside class="side">
       <section class="card tpl-card">
         <div class="card-head">
-          <h2>Khoản chi</h2>
-          <button class="btn soft" id="add-tpl">+ Tạo</button>
+          <h2>Expense templates</h2>
+          <button class="btn soft" id="add-tpl">+ Create</button>
         </div>
-        <p class="side-tip">Kéo một hoạt động lên ngày phía trên rồi điền tiền, hoặc bấm chọn hoạt động rồi bấm vào ngày.</p>
+        <p class="side-tip">Drag a template onto a day and enter the amount, or select a template and then a day.</p>
         <div class="tpls" id="tpls"></div>
       </section>
     </aside>
@@ -708,41 +708,41 @@
   <div class="view narrow" data-view="chi-lon">
     <section class="card">
       <div class="card-head">
-        <h2 id="big-title">Khoản chi lớn</h2>
+        <h2 id="big-title">Major expenses</h2>
         <div class="weeknav">
-          <button class="icon-btn m-prev" title="Tháng trước">◀</button>
-          <button class="icon-btn m-next" title="Tháng sau">▶</button>
+          <button class="icon-btn m-prev" title="Previous month">◀</button>
+          <button class="icon-btn m-next" title="Next month">▶</button>
         </div>
       </div>
-      <p class="muted" style="margin:-6px 0 12px">Bấm vào một mục để thêm khoản chi lớn.</p>
+      <p class="muted" style="margin:-6px 0 12px">Select a category to add a major expense.</p>
       <div class="cats" id="big-cats"></div>
-      <div class="section-label" id="big-list-label">Các khoản trong tháng</div>
+      <div class="section-label" id="big-list-label">Expenses this month</div>
       <div class="big-list" id="big-list"></div>
       <div class="stat-total" id="big-total"></div>
     </section>
   </div>
 
-  <!-- ===== Trang: Mục tiêu tiết kiệm (nội dung ở giữa + Góc tiết kiệm) ===== -->
+  <!-- ===== Trang: Mục tiêu tiết kiệm (nội dung ở giữa + Savings corner) ===== -->
   <div class="view page-grid" data-view="tiet-kiem">
     <div class="page-main">
       <!-- Tiết kiệm theo tháng -->
       <section class="card">
         <div class="card-head">
-          <h2 id="sv-month-title">🐷 Tiết kiệm tháng</h2>
+          <h2 id="sv-month-title">🐷 Monthly savings</h2>
           <div class="weeknav">
-            <button class="icon-btn m-prev" title="Tháng trước">◀</button>
-            <button class="icon-btn m-next" title="Tháng sau">▶</button>
-            <button class="btn" id="add-saving">+ Ghi tích lũy</button>
+            <button class="icon-btn m-prev" title="Previous month">◀</button>
+            <button class="icon-btn m-next" title="Next month">▶</button>
+            <button class="btn" id="add-saving">+ Log savings</button>
           </div>
         </div>
         <div class="sv-month" id="sv-month"></div>
-        <div class="section-label" id="sv-year-label">Các tháng trong năm</div>
+        <div class="section-label" id="sv-year-label">Months of the year</div>
         <div class="sv-year" id="sv-year"></div>
       </section>
 
       <!-- Lịch sử để dành trong tháng -->
       <section class="card">
-        <div class="card-head"><h2 id="dep-title">Nhật ký tích lũy trong tháng</h2><span class="muted" id="dep-count"></span></div>
+        <div class="card-head"><h2 id="dep-title">Monthly savings log</h2><span class="muted" id="dep-count"></span></div>
         <div class="deps" id="deps"></div>
       </section>
     </div>
@@ -753,8 +753,8 @@
       <!-- Mục tiêu lớn -->
       <section class="card">
         <div class="card-head">
-          <h2>🎯 Mục tiêu lớn</h2>
-          <button class="btn soft" id="add-goal">+ Mục tiêu lớn</button>
+          <h2>🎯 Long-term goals</h2>
+          <button class="btn soft" id="add-goal">+ New goal</button>
         </div>
         <div class="goals" id="goals"></div>
       </section>
@@ -766,22 +766,22 @@
     <div class="page-main">
       <section class="card">
         <div class="card-head">
-          <h2 id="income-title">Thu nhập tháng</h2>
+          <h2 id="income-title">Monthly income</h2>
           <div class="weeknav">
-            <button class="icon-btn m-prev" title="Tháng trước">◀</button>
-            <button class="icon-btn m-next" title="Tháng sau">▶</button>
-            <button class="btn soft" id="add-income">+ Thêm khoản thu</button>
+            <button class="icon-btn m-prev" title="Previous month">◀</button>
+            <button class="icon-btn m-next" title="Next month">▶</button>
+            <button class="btn soft" id="add-income">+ Add income</button>
           </div>
         </div>
         <div class="income-list" id="incomes"></div>
         <div class="sum-rows">
-          <div class="sum-row"><span>💰 Tổng thu</span><span class="num thu-t" id="income-total"></span></div>
-          <div class="sum-row"><span>🧾 Đã chi trong tháng</span><span class="num chi-t" id="income-spent"></span></div>
-          <div class="sum-row sub"><span>👤 Chi tiêu cá nhân</span><span class="num" id="income-spent-ca-nhan"></span></div>
-          <div class="sum-row sub"><span>🏠 Chi tiêu thiết yếu - gia đình</span><span class="num" id="income-spent-gia-dinh"></span></div>
-          <div class="sum-row sub"><span>💎 Khoản chi lớn</span><span class="num" id="income-spent-chi-lon"></span></div>
-          <div class="sum-row"><span>🐷 Để dành tiết kiệm trong tháng</span><span class="num" style="color:var(--accent)" id="income-saved"></span></div>
-          <div class="sum-row big"><span>✨ Còn lại</span><span class="num" id="income-left"></span></div>
+          <div class="sum-row"><span>💰 Total income</span><span class="num thu-t" id="income-total"></span></div>
+          <div class="sum-row"><span>🧾 Expenses this month</span><span class="num chi-t" id="income-spent"></span></div>
+          <div class="sum-row sub"><span>👤 Personal expenses</span><span class="num" id="income-spent-ca-nhan"></span></div>
+          <div class="sum-row sub"><span>🏠 Household essentials</span><span class="num" id="income-spent-gia-dinh"></span></div>
+          <div class="sum-row sub"><span>💎 Major expenses</span><span class="num" id="income-spent-chi-lon"></span></div>
+          <div class="sum-row"><span>🐷 Savings this month</span><span class="num" style="color:var(--accent)" id="income-saved"></span></div>
+          <div class="sum-row big"><span>✨ Remaining balance</span><span class="num" id="income-left"></span></div>
         </div>
       </section>
     </div>
@@ -792,10 +792,10 @@
   <div class="view" data-view="thang" style="margin-top:18px">
     <section class="card">
       <div class="card-head">
-        <h2 id="month-title">Chi tháng</h2>
+        <h2 id="month-title">Monthly expenses</h2>
         <div class="weeknav">
-          <button class="icon-btn m-prev" title="Tháng trước">◀</button>
-          <button class="icon-btn m-next" title="Tháng sau">▶</button>
+          <button class="icon-btn m-prev" title="Previous month">◀</button>
+          <button class="icon-btn m-next" title="Next month">▶</button>
         </div>
       </div>
       <div class="seg-row"><div class="seg kind-seg" data-target="month"></div></div>
@@ -810,26 +810,26 @@
   <!-- ===== Trang: Thống kê (biểu đồ cột) ===== -->
   <div class="view" data-view="thong-ke" style="max-width:1180px;margin:18px auto 0">
     <div class="r-module" id="finance-reports"></div>
-    <details class="r-advanced"><summary>Phân tích chi tiết theo khoản và so sánh kỳ</summary>
+    <details class="r-advanced"><summary>Expense breakdown and period comparison</summary>
     <section class="card">
       <div class="card-head">
-        <h2 id="stat-title">📊 Thống kê</h2>
+        <h2 id="stat-title">📊 Statistics</h2>
         <div class="weeknav">
-          <button class="icon-btn" id="stat-prev" title="Kỳ trước">◀</button>
+          <button class="icon-btn" id="stat-prev" title="Previous period">◀</button>
           <span class="range" id="stat-range"></span>
-          <button class="icon-btn" id="stat-next" title="Kỳ sau">▶</button>
-          <button class="btn ghost go-today">Hôm nay</button>
+          <button class="icon-btn" id="stat-next" title="Next period">▶</button>
+          <button class="btn ghost go-today">Today</button>
         </div>
       </div>
       <div class="stat-controls">
         <div class="seg kind-seg" data-target="stat"></div>
         <div class="seg" id="stat-seg">
-          <button data-range="week" class="on">📅 Theo tuần</button>
-          <button data-range="month">🗓️ Theo tháng</button>
+          <button data-range="week" class="on">📅 Weekly</button>
+          <button data-range="month">🗓️ Monthly</button>
         </div>
         <div class="seg" id="stat-compare">
-          <button data-n="1" class="on">1 kỳ</button>
-          <button data-n="3">So sánh 3 kỳ</button>
+          <button data-n="1" class="on">Single period</button>
+          <button data-n="3">Compare 3 periods</button>
         </div>
       </div>
       <div class="kpis" id="stat-kpis"></div>
@@ -840,13 +840,13 @@
         <div class="chart-tip" id="chart-tip"></div>
       </div>
       <details class="chart-table" id="chart-table-box">
-        <summary>Xem số liệu dạng bảng</summary>
+        <summary>View data table</summary>
         <table id="chart-table"></table>
       </details>
     </section>
 
     <section class="card" style="margin-top:18px">
-      <div class="card-head"><h2 id="items-title">Theo từng khoản</h2><span class="muted" id="items-sub"></span></div>
+      <div class="card-head"><h2 id="items-title">By category</h2><span class="muted" id="items-sub"></span></div>
       <div class="bars" id="bars"></div>
     </section>
     </details>
@@ -858,27 +858,27 @@
 <dialog id="dlg" aria-labelledby="dlg-title">
   <form class="dlg" id="dlg-form" method="dialog">
     <h3 id="dlg-title"></h3>
-    <label class="field" id="dlg-cat-field"><span id="dlg-cat-label">Mục</span>
+    <label class="field" id="dlg-cat-field"><span id="dlg-cat-label">Category</span>
       <select id="dlg-cat"></select>
     </label>
-    <label class="field" id="dlg-name-field"><span id="dlg-name-label">Tên</span>
+    <label class="field" id="dlg-name-field"><span id="dlg-name-label">Name</span>
       <input id="dlg-name" maxlength="60" autocomplete="off">
     </label>
-    <label class="field" id="dlg-amount-field"><span id="dlg-amount-label">Số tiền</span> <span class="help" id="dlg-amount-help">vd: 30k, 1.5tr, 200000</span>
+    <label class="field" id="dlg-amount-field"><span id="dlg-amount-label">Amount</span> <span class="help" id="dlg-amount-help">e.g. 30k, 1.5M, 200000</span>
       <input id="dlg-amount" inputmode="decimal" autocomplete="off">
     </label>
-    <label class="field" id="dlg-date-field"><span id="dlg-date-label">Ngày</span>
+    <label class="field" id="dlg-date-field"><span id="dlg-date-label">Day</span>
       <input id="dlg-date" type="date">
     </label>
-    <div class="field" id="dlg-icon-field">Biểu tượng
+    <div class="field" id="dlg-icon-field">Icon
       <div class="emojis" id="dlg-emojis"></div>
     </div>
     <div class="err" id="dlg-err"></div>
     <div class="dlg-actions">
-      <button type="button" class="btn danger" id="dlg-delete">Xóa</button>
+      <button type="button" class="btn danger" id="dlg-delete">Delete</button>
       <span class="spacer"></span>
-      <button type="button" class="btn ghost" id="dlg-cancel">Hủy</button>
-      <button type="submit" class="btn" id="dlg-ok">Lưu</button>
+      <button type="button" class="btn ghost" id="dlg-cancel">Cancel</button>
+      <button type="submit" class="btn" id="dlg-ok">Save</button>
     </div>
   </form>
 </dialog>
@@ -887,7 +887,7 @@
 <script type="module">
 import { ledgerSummary } from "./ledger-summary.mjs";
 import { createFinanceReports } from "./reports-ui.mjs";
-import { validDate as validLedgerDate } from "./finance-analysis.mjs";
+import { templateLabel, expenseLabel, validDate as validLedgerDate } from "./finance-analysis.mjs";
 'use strict';
 
 // ================= Dữ liệu (mỗi loại một API riêng) =================
@@ -905,31 +905,31 @@ let enhancedReports;
 
 // Hai bảng chi tiêu theo tuần dùng chung giao diện, khác API và dữ liệu
 const BOARDS = {
-  'ca-nhan': { title: 'Chi tiêu cá nhân', label: 'Cá nhân', icon: '👤', api: '/api/chi', key: 'personal' },
-  'gia-dinh': { title: 'Chi tiêu thiết yếu - gia đình', label: 'Gia đình', icon: '🏠', api: '/api/chi-gia-dinh', key: 'family' },
+  'ca-nhan': { title: 'Personal expenses', label: 'Personal', icon: '👤', api: '/api/chi', key: 'personal' },
+  'gia-dinh': { title: 'Household essentials', label: 'Household', icon: '🏠', api: '/api/chi-gia-dinh', key: 'family' },
 };
 // Các loại chi để xem ở Chi tháng / Thống kê
-const KINDS = { ...BOARDS, 'chi-lon': { title: 'Khoản chi lớn', label: 'Chi lớn', icon: '💎' } };
+const KINDS = { ...BOARDS, 'chi-lon': { title: 'Major expenses', label: 'Major expenses', icon: '💎' } };
 
 // Nhóm khoản chi lớn
 const BIG_CATS = [
-  { id: 'da-bong', name: 'Quỹ đá bóng', icon: '⚽' },
-  { id: 'spa', name: 'Đi spa', icon: '💆' },
-  { id: 'du-lich', name: 'Du lịch', icon: '✈️' },
-  { id: 'tien-nha', name: 'Đưa tiền cho gia đình', icon: '🏡' },
-  { id: 'hoc', name: 'Đi học', icon: '🎓' },
-  { id: 'thuoc', name: 'Mua thuốc', icon: '💊' },
+  { id: 'da-bong', name: 'Football fund', icon: '⚽' },
+  { id: 'spa', name: 'Spa', icon: '💆' },
+  { id: 'du-lich', name: 'Travel', icon: '✈️' },
+  { id: 'tien-nha', name: 'Family support', icon: '🏡' },
+  { id: 'hoc', name: 'Education', icon: '🎓' },
+  { id: 'thuoc', name: 'Medication', icon: '💊' },
   { id: 'skincare', name: 'Skincare', icon: '🧴' },
-  { id: 'quan-ao', name: 'Quần áo, giày dép', icon: '👟' },
-  { id: 'di-choi', name: 'Đi chơi', icon: '🎡' },
-  { id: 'khac', name: 'Khác', icon: '📦' },
+  { id: 'quan-ao', name: 'Clothing and footwear', icon: '👟' },
+  { id: 'di-choi', name: 'Leisure', icon: '🎡' },
+  { id: 'khac', name: 'Other', icon: '📦' },
 ];
 const ARCHIVED_BIG_CATS = [{ id: 'nbtea', name: 'nbtea', icon: '🍵' }];
 const catOf = id => BIG_CATS.find(c => c.id === id) || ARCHIVED_BIG_CATS.find(c => c.id === id) || BIG_CATS[BIG_CATS.length - 1];
 
 const VIEW_TITLES = {
-  'ca-nhan': 'Chi tiêu cá nhân', 'gia-dinh': 'Chi tiêu thiết yếu - gia đình', 'chi-lon': 'Khoản chi lớn', 'tiet-kiem': 'Tiết kiệm tháng',
-  thu: 'Thu nhập', thang: 'Chi tháng', 'thong-ke': 'Báo cáo & phân tích', 'lich-chi': 'Lịch chi tiêu', 'ngan-sach': 'Ngân sách', 'tong-quan': 'Tổng quan', 'muc-tieu-lon': 'Mục tiêu lớn',
+  'ca-nhan': 'Personal expenses', 'gia-dinh': 'Household essentials', 'chi-lon': 'Major expenses', 'tiet-kiem': 'Monthly savings',
+  thu: 'Income', thang: 'Monthly expenses', 'thong-ke': 'Reports & insights', 'lich-chi': 'Spending calendar', 'ngan-sach': 'Budgets', 'tong-quan': 'Overview', 'muc-tieu-lon': 'Long-term goals',
 };
 
 let selectedDate = (() => { const key = new URLSearchParams(location.hash.split('?')[1] || '').get('date'); return validLedgerDate(key) ? key : todayKey(); })();
@@ -947,8 +947,8 @@ function viewFromHash() {
   return v in VIEW_TITLES ? v : 'tong-quan';
 }
 
-const DAY_NAMES = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
-const DAY_SHORT = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const EMOJIS = ['🍵', '🍜', '🍱', '🍲', '☕', '🧋', '🍺', '🛒', '⛽', '🛵', '🚌', '🏠', '💡', '💧', '🔥', '📱', '🌐', '👕', '💊', '🎬', '🎁',
                 '📚', '🐶', '💇', '🧴', '🍼', '🎮', '🧻', '🔧', '🧾', '📦'];
 // Biểu tượng theo mùa cho 12 tháng
@@ -961,14 +961,14 @@ function emptyCute(title, text) {
 
 // Loại mục tiêu lớn (ít lựa chọn cho gọn)
 const GOAL_PRESETS = [
-  { id: 'du-lich', name: 'Đi du lịch', icon: '✈️' },
-  { id: 'xe', name: 'Mua xe', icon: '🏍️' },
-  { id: 'laptop', name: 'Laptop / điện thoại', icon: '💻' },
-  { id: 'du-phong', name: 'Quỹ dự phòng', icon: '🛡️' },
-  { id: 'hoc-phi', name: 'Học phí', icon: '🎓' },
-  { id: 'khac', name: 'Khác', icon: '🎯' },
+  { id: 'du-lich', name: 'Travel', icon: '✈️' },
+  { id: 'xe', name: 'Buy a vehicle', icon: '🏍️' },
+  { id: 'laptop', name: 'Laptop or phone', icon: '💻' },
+  { id: 'du-phong', name: 'Emergency fund', icon: '🛡️' },
+  { id: 'hoc-phi', name: 'Tuition', icon: '🎓' },
+  { id: 'khac', name: 'Other', icon: '🎯' },
 ];
-const money = new Intl.NumberFormat('vi-VN');
+const money = new Intl.NumberFormat('en-GB');
 
 // ================= Tiện ích =================
 const $ = id => document.getElementById(id);
@@ -982,8 +982,9 @@ function dm(d) { return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; }
 function dmy(d) { return `${dm(d)}/${d.getFullYear()}`; }
 function monthKeyOf(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
 function fmt(n) { return `${money.format(n)} ₫`; }
+const entryCount = n => `${n} ${n === 1 ? "entry" : "entries"}`;
 function short(n) {
-  if (n >= 1e6 && n % 1e5 === 0) return `${String(n / 1e6).replace('.', ',')}tr`;
+  if (n >= 1e6 && n % 1e5 === 0) return `${String(n / 1e6)}M`;
   if (n >= 1000 && n % 1000 === 0) return `${n / 1000}k`;
   return money.format(n);
 }
@@ -1049,22 +1050,22 @@ async function load() {
     data = { templates, personal, family, big, incomes, budgets, monthTargets, goals, deposits, monthlyBudgets, noSpendDays };
     setStatus('');
   } catch {
-    setStatus('Không tải được dữ liệu — app đã bật chưa?', true);
+    setStatus('Unable to load data. Check that Finance is running.', true);
   }
   render();
 }
 
 // Chạy một thao tác ghi; báo trạng thái, và nếu lỗi thì tải lại để khớp máy chủ.
 async function run(action) {
-  setStatus('Đang lưu…');
+  setStatus('Saving…');
   try {
     await action();
     const expenseDates = new Set([...data.personal, ...data.family, ...data.big].map(e => e.date));
     data.noSpendDays = data.noSpendDays.filter(day => !expenseDates.has(day.date));
-    setStatus('Đã lưu ✓');
+    setStatus('Saved ✓');
   } catch (err) {
     console.error(err);
-    setStatus('Lưu thất bại! Đã tải lại dữ liệu từ máy chủ', true);
+    setStatus('Save failed. Data reloaded from the server.', true);
     await load();
     throw err;
   }
@@ -1108,7 +1109,7 @@ function groupByItem(list, kind) {
     } else {
       const tpl = e.activityId && data.templates.find(t => t.id === e.activityId);
       key = tpl ? `t:${tpl.id}` : `n:${e.name.trim().toLowerCase()}`;
-      name = tpl ? tpl.name : e.name;
+      name = tpl ? templateLabel(tpl.name) : expenseLabel(e);
       icon = tpl ? tpl.icon : e.icon;
     }
     const g = map.get(key) || { name, icon, count: 0, total: 0 };
@@ -1121,26 +1122,26 @@ function groupByItem(list, kind) {
 // ================= Vẽ =================
 let overviewFrom = '', overviewTo = '', overviewMode = 'cumulative';
 const overviewFields = [
-  { key: 'income', label: 'Tổng thu nhập', color: 'var(--thu)' },
-  { key: 'expense', label: 'Tổng chi tiêu', color: 'var(--chi)' },
+  { key: 'income', label: 'Total income', color: 'var(--thu)' },
+  { key: 'expense', label: 'Total expenses', color: 'var(--chi)' },
 ];
 function renderOverview() {
   const { rows, totals } = ledgerSummary(data, overviewFrom, overviewTo);
-  let period = 'Chưa có dữ liệu trong khoảng này';
-  if (rows.length === 1) period = `Tháng ${monthLabelOf(rows[0].month)}`;
+  let period = 'No data for this period';
+  if (rows.length === 1) period = `Month ${monthLabelOf(rows[0].month)}`;
   else if (rows.length > 1) period = `${monthLabelOf(rows[0].month)} – ${monthLabelOf(rows.at(-1).month)}`;
   $('overview-kpis').replaceChildren(...overviewFields.map(f =>
     el('div', { class: 'overview-kpi', style: `--series:${f.color}` },
       el('span', { class: 'muted' }, f.label),
       el('strong', { class: 'num' }, fmt(totals[f.key])),
       el('small', { class: 'muted' }, period))));
-  $('overview-chart-title').textContent = overviewMode === 'cumulative' ? 'Thu và chi qua thời gian' : 'Dòng tiền từng tháng';
+  $('overview-chart-title').textContent = overviewMode === 'cumulative' ? 'Income and expenses over time' : 'Monthly cash flow';
   const table = $('overview-table');
-  table.replaceChildren(el('thead', {}, el('tr', {}, ...['Tháng', 'Thu nhập', 'Chi tiêu', 'Thu lũy kế', 'Chi lũy kế'].map(t => el('th', { scope: 'col' }, t)))),
+  table.replaceChildren(el('thead', {}, el('tr', {}, ...['Month', 'Income', 'Expenses', 'Cumulative income', 'Cumulative expenses'].map(t => el('th', { scope: 'col' }, t)))),
     el('tbody', {}, ...rows.map(r => el('tr', {}, el('th', { scope: 'row' }, monthLabelOf(r.month)), ...['income', 'expense'].map(k => el('td', { class: 'num' }, fmt(r[k]))), ...['income', 'expense'].map(k => el('td', { class: 'num' }, fmt(r.cumulative[k])))))));
   const chart = $('overview-chart');
   chart.replaceChildren();
-  if (!rows.length) { chart.append(el('div', { class: 'empty' }, 'Chưa có số liệu. Các khoản bạn ghi sẽ tự xuất hiện tại đây.')); return; }
+  if (!rows.length) { chart.append(el('div', { class: 'empty' }, 'No data yet. Your entries will appear here.')); return; }
   const width = Math.max(320, rows.length * 82 + 92), height = 300;
   const left = 68, right = 24, top = 28, bottom = 40;
   const value = (r, key) => overviewMode === 'cumulative' ? r.cumulative[key] : r[key];
@@ -1148,12 +1149,12 @@ function renderOverview() {
   const groupWidth = (width - left - right) / rows.length;
   const x = i => left + (i + 0.5) * groupWidth;
   const barWidth = Math.min(36, groupWidth * 0.2), barGap = 8;
-  const compactMoney = value => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(value / (value >= 1e6 ? 1e6 : value >= 1e3 ? 1e3 : 1)) + (value >= 1e6 ? 'tr' : value >= 1e3 ? 'k' : '');
+  const compactMoney = value => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(value / (value >= 1e6 ? 1e6 : value >= 1e3 ? 1e3 : 1)) + (value >= 1e6 ? 'M' : value >= 1e3 ? 'k' : '');
   const y = v => top + (1 - v / max) * (height - top - bottom);
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="overview-svg-title"><title id="overview-svg-title">${overviewMode === 'cumulative' ? 'Lũy kế' : 'Theo tháng'} bằng biểu đồ cột: thu nhập và chi tiêu. Số liệu đầy đủ ở bảng bên dưới.</title>`;
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="overview-svg-title"><title id="overview-svg-title">${overviewMode === 'cumulative' ? 'Cumulative' : 'Monthly'} bar chart of income and expenses. See the table below for details.</title>`;
   for (let i = 0; i <= 4; i++) {
     const v = max * i / 4, yy = y(v);
-    svg += `<line x1="${left}" y1="${yy}" x2="${width - right}" y2="${yy}" stroke="var(--line)"/><text x="${left - 10}" y="${yy + 4}" text-anchor="end" fill="var(--muted)" font-size="11">${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(v / (v >= 1e6 ? 1e6 : v >= 1e3 ? 1e3 : 1))}${v >= 1e6 ? "tr" : v >= 1e3 ? "k" : ""}</text>`;
+    svg += `<line x1="${left}" y1="${yy}" x2="${width - right}" y2="${yy}" stroke="var(--line)"/><text x="${left - 10}" y="${yy + 4}" text-anchor="end" fill="var(--muted)" font-size="11">${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 }).format(v / (v >= 1e6 ? 1e6 : v >= 1e3 ? 1e3 : 1))}${v >= 1e6 ? "M" : v >= 1e3 ? "k" : ""}</text>`;
   }
   const labelStep = Math.max(1, Math.ceil(rows.length / 10));
   rows.forEach((r, i) => { if (i % labelStep === 0 || i === rows.length - 1) svg += `<text x="${x(i)}" y="${height - 12}" text-anchor="middle" fill="var(--muted)" font-size="11">${monthLabelOf(r.month)}</text>`; });
@@ -1172,7 +1173,7 @@ function renderOverview() {
 $('overview-filter').addEventListener('submit', event => {
   event.preventDefault();
   const from = $('overview-from').value, to = $('overview-to').value;
-  if (from && to && from > to) { $('overview-error').textContent = 'Tháng bắt đầu phải trước hoặc bằng tháng kết thúc.'; return; }
+  if (from && to && from > to) { $('overview-error').textContent = 'The start month must be on or before the end month.'; return; }
   $('overview-error').textContent = '';
   overviewFrom = from; overviewTo = to; renderOverview();
 });
@@ -1193,7 +1194,7 @@ function render() {
   const monthLabel = `${first.getMonth() + 1}/${first.getFullYear()}`;
   const fromM = toKey(first), toM = toKey(last);
 
-  $('sub').textContent = `Tháng ${monthLabel}`;
+  $('sub').textContent = `Month ${monthLabel}`;
 
   switch (viewName) {
     case 'tong-quan': renderOverview(); break;
@@ -1219,7 +1220,7 @@ function render() {
     }
   }
   $('page-title').textContent = VIEW_TITLES[currentView];
-  document.title = `${VIEW_TITLES[currentView]} · Thu Chi`;
+  document.title = `${VIEW_TITLES[currentView]} · Finance`;
   document.body.classList.toggle('armed', !!armedTemplateId);
   document.body.dataset.page = currentView; // để căn giữa tiêu đề ở các trang hẹp
 }
@@ -1244,7 +1245,7 @@ function renderBoard(monday, sunday) {
     const total = sum(list);
     const drop = el('div', { class: 'drop' },
       ...list.map(chipFor),
-      list.length === 0 ? el('span', { class: 'ph' }, 'Kéo vào đây') : null,
+      list.length === 0 ? el('span', { class: 'ph' }, 'Drop here') : null,
     );
     bindDrop(drop, key);
     days.append(el('div', {
@@ -1256,39 +1257,39 @@ function renderBoard(monday, sunday) {
           el('div', { class: 'dname', title: DAY_NAMES[i] },
             el('span', { class: 'long' }, DAY_NAMES[i]), el('span', { class: 'short' }, DAY_SHORT[i])),
           el('div', { class: 'ddate' }, dm(d)),
-          key === today ? el('span', { class: 'today-tag' }, '● Hôm nay') : null,
+          key === today ? el('span', { class: 'today-tag' }, '● Today') : null,
         ),
-        el('button', { class: 'icon-btn add', title: 'Thêm khoản chi khác cho ngày này', onclick: () => openCustomExpense(key) }, '+'),
+        el('button', { class: 'icon-btn add', title: 'Add another expense for this day', onclick: () => openCustomExpense(key) }, '+'),
       ),
       drop,
       el('div', { class: 'day-total' },
         el('div', { class: `v num${total ? '' : ' zero'}` }, total ? fmt(total) : '0 ₫'),
-        el('div', { class: 'c' }, list.length ? `${list.length} khoản` : ' '),
+        el('div', { class: 'c' }, list.length ? `${entryCount(list.length)}` : ' '),
       ),
     ));
   }
-  $('week-total-label').textContent = `Tổng ${board.title.toLowerCase()} tuần`;
+  $('week-total-label').textContent = `Weekly total · ${board.title}`;
   $('week-total').textContent = fmt(sum(weekList));
 
   // Hoạt động bên phải (riêng cho cá nhân / gia đình)
   const tpls = $('tpls');
   tpls.replaceChildren();
   const myTemplates = data.templates.filter(t => t.scope === boardScope);
-  if (myTemplates.length === 0) tpls.append(el('div', { class: 'empty' }, 'Bấm "+ Tạo" để thêm hoạt động'));
+  if (myTemplates.length === 0) tpls.append(el('div', { class: 'empty' }, 'Select “+ Create” to add a template'));
   for (const t of myTemplates) {
 
     const card = el('div', {
       class: `tpl${armedTemplateId === t.id ? ' armed' : ''}`, draggable: 'true',
-      title: 'Kéo vào một ngày, hoặc bấm để chọn rồi bấm vào ngày',
+      title: 'Drag onto a date or select a template and then a day',
       onclick: ev => { if (!ev.target.closest('.edit, .x-del')) toggleArm(t.id); },
       ondragstart: ev => startDrag(ev, `tpl:${t.id}`, card),
       ondragend: endDrag,
     },
       el('div', { class: 'ic' }, t.icon === '🍵' ? el('img', { src: './tea-plant.svg', alt: '', width: '30', height: '30' }) : t.icon),
-      el('div', { class: 'n', title: t.name }, t.name),
+      el('div', { class: 'n', title: templateLabel(t.name) }, templateLabel(t.name)),
 
-      el('button', { class: 'edit', title: 'Sửa', onclick: () => openTemplate(t) }, '✎'),
-      delButton('Xóa hoạt động này', () => deleteTemplate(t)),
+      el('button', { class: 'edit', title: 'Edit', onclick: () => openTemplate(t) }, '✎'),
+      delButton('Delete this template', () => deleteTemplate(t)),
     );
     tpls.append(card);
   }
@@ -1297,14 +1298,14 @@ function renderBoard(monday, sunday) {
 function chipFor(e) {
   const chip = el('span', {
     class: `chip${e.amount ? '' : ' pending'}`, draggable: 'true',
-    title: e.amount ? 'Bấm để sửa · kéo sang ngày khác để chuyển' : 'Chưa có số tiền — bấm để điền',
+    title: e.amount ? 'Select to edit or drag to another day' : 'Amount missing. Select to enter it.',
     onclick: ev => { ev.stopPropagation(); openExpense(e); },
     ondragstart: ev => startDrag(ev, `exp:${e.id}`, chip),
     ondragend: endDrag,
   },
-    el('span', { class: 'ic' }, e.icon), el('span', { class: 'nm' }, e.name),
-    el('span', { class: 'amt num' }, e.amount ? fmt(e.amount) : 'nhập tiền'),
-    delButton('Xóa khoản chi này', () => deleteExpense(e)),
+    el('span', { class: 'ic' }, e.icon), el('span', { class: 'nm' }, expenseLabel(e)),
+    el('span', { class: 'amt num' }, e.amount ? fmt(e.amount) : 'enter amount'),
+    delButton('Delete this expense', () => deleteExpense(e)),
   );
   return chip;
 }
@@ -1323,12 +1324,12 @@ function renderBudget(monday, sunday, spent) {
     box.replaceChildren(
       el('div', { class: 'b-ic' }, '🎯'),
       el('div', { class: 'b-main' },
-        el('div', { class: 'b-title' }, `Chưa lập quỹ ${BOARDS[boardScope].label.toLowerCase()} cho tuần ${range}`),
-        el('div', { class: 'b-meta' }, `Đặt số tiền được tiêu trong tuần này để biết còn bao nhiêu. Đã chi: ${fmt(spent)}`),
+        el('div', { class: 'b-title' }, `No ${BOARDS[boardScope].label.toLowerCase()} budget for ${range}`),
+        el('div', { class: 'b-meta' }, `Set a weekly spending limit to track what’s left. Spent so far: ${fmt(spent)}`),
       ),
       el('div', { class: 'b-actions' },
-        prev ? el('button', { class: 'btn soft', onclick: () => run(() => saveBudget(wKey, null, prev.amount)) }, `Dùng lại ${fmt(prev.amount)}`) : null,
-        el('button', { class: 'btn', onclick: () => openBudget(wKey, null) }, 'Lập quỹ tuần'),
+        prev ? el('button', { class: 'btn soft', onclick: () => run(() => saveBudget(wKey, null, prev.amount)) }, `Reuse ${fmt(prev.amount)}`) : null,
+        el('button', { class: 'btn', onclick: () => openBudget(wKey, null) }, 'Set weekly budget'),
       ),
     );
     return;
@@ -1339,27 +1340,27 @@ function renderBudget(monday, sunday, spent) {
   const barClass = ratio > 1 ? 'over' : ratio >= 0.8 ? 'warn' : '';
   const today = fromKey(todayKey());
   let meta;
-  if (left < 0) meta = `Đã vượt quỹ ${fmt(-left)}`;
-  else if (today > sunday) meta = `Tuần đã qua · quỹ còn dư ${fmt(left)} (chưa tính là tiết kiệm)`;
+  if (left < 0) meta = `Over budget by ${fmt(-left)}`;
+  else if (today > sunday) meta = `Week ended · Unspent budget ${fmt(left)} (excluded from savings)`;
   else {
     const daysLeft = today < monday ? 7 : Math.round((sunday - today) / 86400000) + 1;
-    meta = `Còn ${daysLeft} ngày${today < monday ? '' : ' (tính cả hôm nay)'} · trung bình được tiêu ~${fmt(Math.floor(left / daysLeft / 1000) * 1000)}/ngày`;
+    meta = `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left${today < monday ? '' : ' (including today)'} · Average available ≈${fmt(Math.floor(left / daysLeft / 1000) * 1000)}/day`;
   }
 
   box.replaceChildren(
     el('div', { class: 'b-ic' }, '🎯'),
     el('div', { class: 'b-main' },
       el('div', { class: 'b-nums' },
-        el('div', {}, el('div', { class: 'b-k' }, `Quỹ tuần ${range}`), el('div', { class: 'b-v num' }, fmt(budget.amount))),
-        el('div', {}, el('div', { class: 'b-k' }, 'Đã chi'), el('div', { class: 'b-v num', style: 'color:var(--chi)' }, fmt(spent))),
-        el('div', {}, el('div', { class: 'b-k' }, left < 0 ? 'Vượt quỹ' : 'Còn được tiêu'),
+        el('div', {}, el('div', { class: 'b-k' }, `Weekly budget ${range}`), el('div', { class: 'b-v num' }, fmt(budget.amount))),
+        el('div', {}, el('div', { class: 'b-k' }, 'Spent'), el('div', { class: 'b-v num', style: 'color:var(--chi)' }, fmt(spent))),
+        el('div', {}, el('div', { class: 'b-k' }, left < 0 ? 'Over budget' : 'Available to spend'),
           el('div', { class: `b-v big num${left < 0 ? ' over' : ''}` }, fmt(Math.abs(left)))),
       ),
       el('div', { class: 'b-bar' }, el('i', { class: barClass, style: `width:${Math.min(100, Math.round(ratio * 100))}%` })),
-      el('div', { class: 'b-meta' }, `${Math.round(ratio * 100)}% quỹ · ${meta}`),
+      el('div', { class: 'b-meta' }, `${Math.round(ratio * 100)}% of budget · ${meta}`),
     ),
     el('div', { class: 'b-actions' },
-      el('button', { class: 'btn ghost', onclick: () => openBudget(wKey, budget) }, 'Sửa quỹ'),
+      el('button', { class: 'btn ghost', onclick: () => openBudget(wKey, budget) }, 'Edit budget'),
     ),
   );
 }
@@ -1367,33 +1368,33 @@ function renderBudget(monday, sunday, spent) {
 // ---------- Khoản chi lớn ----------
 function renderBig(fromM, toM, monthLabel) {
   const list = between(data.big, fromM, toM).sort((a, b) => b.date.localeCompare(a.date));
-  $('big-title').textContent = `💎 Khoản chi lớn tháng ${monthLabel}`;
+  $('big-title').textContent = `💎 Major expenses · ${monthLabel}`;
 
   $('big-cats').replaceChildren(...BIG_CATS.map(c => {
 
-    return el('button', { class: 'cat', type: 'button', title: `Thêm khoản "${c.name}"`, onclick: () => openBig(null, c.id) },
+    return el('button', { class: 'cat', type: 'button', title: `Add expense "${c.name}"`, onclick: () => openBig(null, c.id) },
       el('span', { class: 'ic' }, c.id === 'nbtea' ? el('img', { src: './tea-plant.svg', alt: '', width: '36', height: '36' }) : c.icon),
       el('span', { class: 'n' }, c.name),
-      el('span', { class: 'plus' }, '+ Thêm'),
+      el('span', { class: 'plus' }, '+ Add'),
     );
   }));
 
-  $('big-list-label').textContent = `Các khoản trong tháng ${monthLabel}`;
+  $('big-list-label').textContent = `Expenses · ${monthLabel}`;
   const box = $('big-list');
   box.replaceChildren();
-  if (list.length === 0) box.append(emptyCute('Chưa có khoản chi lớn nào trong tháng này', 'Bấm vào một mục phía trên khi có khoản lớn cần ghi 💎'));
+  if (list.length === 0) box.append(emptyCute('No major expenses this month', 'Choose a category above to record an expense 💎'));
   for (const x of list) {
     const c = catOf(x.category);
-    box.append(el('div', { class: 'bx', title: 'Bấm để sửa', onclick: () => openBig(x) },
+    box.append(el('div', { class: 'bx', title: 'Select to edit', onclick: () => openBig(x) },
       el('span', { class: 'd' }, dm(fromKey(x.date))),
       el('span', { class: 'ic' }, c.icon),
       el('div', { style: 'min-width:0' }, el('div', { class: 'n' }, x.name), x.name !== c.name ? el('div', { class: 'k' }, c.name) : null),
       el('span', { class: 'v num' }, fmt(x.amount)),
-      delButton('Xóa khoản chi lớn này', () => deleteBig(x)),
+      delButton('Delete this major expense', () => deleteBig(x)),
     ));
   }
   $('big-total').replaceChildren(
-    el('span', {}, `Tổng khoản chi lớn · ${list.length} khoản`),
+    el('span', {}, `Total major expenses · ${entryCount(list.length)}`),
     el('span', { class: 'num chi-t' }, fmt(sum(list))),
   );
 }
@@ -1413,7 +1414,7 @@ function renderSavings() {
   const thisMonth = monthKeyOf(new Date());
 
   // ===== Tiết kiệm tháng đang xem =====
-  $('sv-month-title').textContent = `🐷 Tiết kiệm tháng ${label}`;
+  $('sv-month-title').textContent = `🐷 Monthly savings ${label}`;
   const target = monthTargetOf(mKey);
   const saved = savedInMonth(mKey);
   const box = $('sv-month');
@@ -1424,64 +1425,64 @@ function renderSavings() {
     box.replaceChildren(
       el('div', { class: 'check off', html: piggySvg(40, { coin: false }) }),
       el('div', { class: 'main' },
-        el('div', { class: 'title' }, `Chưa đặt mục tiêu tiết kiệm cho tháng ${label}`),
-        el('div', { class: 'meta' }, 'Đặt số tiền muốn để dành trong tháng, đạt được sẽ có dấu ✓. Đã để dành: ',
+        el('div', { class: 'title' }, `No savings target for ${label}`),
+        el('div', { class: 'meta' }, 'Set a monthly target. A ✓ appears when you reach it. Saved so far: ',
           el('b', { class: 'num' }, fmt(saved))),
       ),
       el('div', { class: 'b-actions', style: 'display:flex;gap:8px;flex-wrap:wrap' },
-        prev ? el('button', { class: 'btn soft', onclick: () => run(() => saveMonthTarget(mKey, null, prev.amount)) }, `Dùng lại ${fmt(prev.amount)}`) : null,
-        el('button', { class: 'btn', onclick: () => openMonthTarget(mKey, null) }, 'Đặt mục tiêu tháng'),
+        prev ? el('button', { class: 'btn soft', onclick: () => run(() => saveMonthTarget(mKey, null, prev.amount)) }, `Reuse ${fmt(prev.amount)}`) : null,
+        el('button', { class: 'btn', onclick: () => openMonthTarget(mKey, null) }, 'Set monthly target'),
       ),
     );
   } else {
     const done = saved >= target.amount;
     const ratio = Math.min(1, saved / target.amount);
     let meta;
-    if (done) meta = saved > target.amount ? `🎉 Đạt mục tiêu, còn vượt ${fmt(saved - target.amount)}!` : '🎉 Đã đạt mục tiêu tháng!';
-    else if (mKey < thisMonth) meta = `Tháng đã qua · thiếu ${fmt(target.amount - saved)}`;
+    if (done) meta = saved > target.amount ? `🎉 Target exceeded by ${fmt(saved - target.amount)}!` : '🎉 Monthly target reached!';
+    else if (mKey < thisMonth) meta = `Month ended · Shortfall ${fmt(target.amount - saved)}`;
     else {
       const from = mKey === thisMonth ? fromKey(todayK) : first;
       const daysLeft = Math.round((last - from) / 86400000) + 1;
       const weeksLeft = Math.max(1, Math.ceil(daysLeft / 7));
-      meta = `Còn ${daysLeft} ngày · mỗi tuần để dành ~${fmt(Math.ceil((target.amount - saved) / weeksLeft / 1000) * 1000)} là kịp`;
+      meta = `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left · Save about ${fmt(Math.ceil((target.amount - saved) / weeksLeft / 1000) * 1000)} per week to reach your target`;
     }
     box.className = `sv-month${done ? ' done' : ''}`;
     box.replaceChildren(
-      el('div', { class: `check${done ? '' : ' off'}`, title: done ? 'Đã đạt' : 'Chưa đạt' }, done ? '✓' : '🐷'),
+      el('div', { class: `check${done ? '' : ' off'}`, title: done ? 'Reached' : 'Below target' }, done ? '✓' : '🐷'),
       el('div', { class: 'main' },
         el('div', { class: 'nums' },
-          el('div', {}, el('div', { class: 'k' }, 'Đã để dành'), el('div', { class: 'v big num' }, fmt(saved))),
-          el('div', {}, el('div', { class: 'k' }, `Mục tiêu tháng ${label}`), el('div', { class: 'v num' }, fmt(target.amount))),
-          el('div', {}, el('div', { class: 'k' }, done ? 'Trạng thái' : 'Còn thiếu'),
-            el('div', { class: 'v num', style: done ? 'color:var(--thu)' : '' }, done ? '✓ Đạt' : fmt(target.amount - saved))),
+          el('div', {}, el('div', { class: 'k' }, 'Saved'), el('div', { class: 'v big num' }, fmt(saved))),
+          el('div', {}, el('div', { class: 'k' }, `Monthly target ${label}`), el('div', { class: 'v num' }, fmt(target.amount))),
+          el('div', {}, el('div', { class: 'k' }, done ? 'Status' : 'Still needed'),
+            el('div', { class: 'v num', style: done ? 'color:var(--thu)' : '' }, done ? '✓ Reached' : fmt(target.amount - saved))),
         ),
         el('div', { class: 'bar' }, el('i', { style: `width:${Math.round(ratio * 100)}%` })),
         el('div', { class: 'meta' }, `${Math.round(ratio * 100)}% · ${meta}`),
       ),
-      el('button', { class: 'btn ghost', onclick: () => openMonthTarget(mKey, target) }, 'Sửa mục tiêu'),
+      el('button', { class: 'btn ghost', onclick: () => openMonthTarget(mKey, target) }, 'Edit target'),
     );
   }
 
   // ===== 12 tháng trong năm: để dành được bao nhiêu, tháng nào đạt ✓ =====
   const year = first.getFullYear();
-  $('sv-year-label').textContent = `Các tháng năm ${year}`;
+  $('sv-year-label').textContent = `Months in ${year}`;
   $('sv-year').replaceChildren(...Array.from({ length: 12 }, (_, i) => {
     const k = `${year}-${pad(i + 1)}`;
     const t = monthTargetOf(k);
     const s = savedInMonth(k);
     let st;
-    if (!t) st = el('span', { class: 'st none', title: 'Chưa đặt mục tiêu' }, '–');
-    else if (s >= t.amount) st = el('span', { class: 'st ok', title: 'Đã đạt' }, '✓');
-    else if (k < thisMonth) st = el('span', { class: 'st miss', title: 'Không đạt' }, '✗');
-    else st = el('span', { class: 'st wip', title: 'Đang để dành' }, '…');
+    if (!t) st = el('span', { class: 'st none', title: 'No target set' }, '–');
+    else if (s >= t.amount) st = el('span', { class: 'st ok', title: 'Reached' }, '✓');
+    else if (k < thisMonth) st = el('span', { class: 'st miss', title: 'Missed' }, '✗');
+    else st = el('span', { class: 'st wip', title: 'In progress' }, '…');
     const ok = t && s >= t.amount;
     return el('div', {
       class: `mo${k === mKey ? ' current' : ''}${ok ? ' ok' : ''}`,
-      title: `Tháng ${i + 1}: để dành ${fmt(s)}${t ? ` / mục tiêu ${fmt(t.amount)}` : ''}`,
+      title: `Month ${i + 1}: saved ${fmt(s)}${t ? ` / target ${fmt(t.amount)}` : ''}`,
       onclick: () => setDate(`${k}-01`),
     },
       el('span', { class: 'ss', 'aria-hidden': 'true' }, MONTH_ICONS[i]),
-      el('span', { class: 'm' }, `T${i + 1}`),
+      el('span', { class: 'm' }, new Intl.DateTimeFormat("en-GB", { month: "short" }).format(new Date(year, i, 1))),
       el('span', { class: 'a num' }, s ? short(s) : '–'),
       st,
     );
@@ -1491,8 +1492,8 @@ function renderSavings() {
   const goalsBox = $('goals');
   goalsBox.replaceChildren();
   if (data.goals.length === 0) {
-    goalsBox.append(emptyCute('Chưa có mục tiêu lớn nào',
-      'Bấm "+ Mục tiêu lớn" để thêm, ví dụ: ✈️ Đi du lịch 5tr, 💻 Mua laptop 15tr — dự kiến tháng nào đạt.'));
+    goalsBox.append(emptyCute('No long-term goals yet',
+      'Select “+ New goal” to plan a trip or save for a laptop. Set a target amount and an optional target month.'));
   }
   for (const g of data.goals) {
     const gSaved = savedOf(g.id);
@@ -1502,16 +1503,16 @@ function renderSavings() {
     const count = data.deposits.filter(d => d.goalId === g.id).length;
 
     const meta = [];
-    if (done) meta.push(el('span', { class: 'ok' }, '🎉 Đã đạt mục tiêu!'));
-    else meta.push(el('span', {}, 'Còn thiếu ', el('b', { class: 'num' }, fmt(left))));
+    if (done) meta.push(el('span', { class: 'ok' }, '🎉 Goal reached!'));
+    else meta.push(el('span', {}, 'Still needed ', el('b', { class: 'num' }, fmt(left))));
     if (g.expectedMonth) {
       const monthsLeft = monthIndex(g.expectedMonth) - monthIndex(thisMonth) + 1; // tính cả tháng này
       meta.push(el('br'));
-      if (done) meta.push(el('span', {}, `Dự kiến tháng ${monthLabelOf(g.expectedMonth)}`));
-      else if (monthsLeft <= 0) meta.push(el('span', { class: 'late' }, `Đã qua tháng dự kiến ${monthLabelOf(g.expectedMonth)}`));
+      if (done) meta.push(el('span', {}, `Target month ${monthLabelOf(g.expectedMonth)}`));
+      else if (monthsLeft <= 0) meta.push(el('span', { class: 'late' }, `Past target month ${monthLabelOf(g.expectedMonth)}`));
       else {
-        meta.push(el('span', {}, `Dự kiến tháng ${monthLabelOf(g.expectedMonth)} · còn ${monthsLeft} tháng`), el('br'),
-          el('span', {}, 'Cần để dành ~', el('b', { class: 'num' }, fmt(Math.ceil(left / monthsLeft / 1000) * 1000)), '/tháng'));
+        meta.push(el('span', {}, `Target month ${monthLabelOf(g.expectedMonth)} · ${monthsLeft} ${monthsLeft === 1 ? "month" : "months"} left`), el('br'),
+          el('span', {}, 'Save about ', el('b', { class: 'num' }, fmt(Math.ceil(left / monthsLeft / 1000) * 1000)), '/month'));
       }
     }
 
@@ -1520,37 +1521,37 @@ function renderSavings() {
         el('div', { class: 'ic' }, g.icon),
         el('div', { style: 'min-width:0' },
           el('div', { class: 'n', title: g.name }, g.name),
-          done ? el('span', { class: 'badge-ok' }, '✓ Đã đạt') : el('div', { class: 'd' }, `${count} lần góp · ${Math.round(ratio * 100)}%`)),
+          done ? el('span', { class: 'badge-ok' }, '✓ Reached') : el('div', { class: 'd' }, `${count} contributions · ${Math.round(ratio * 100)}%`)),
       ),
       el('div', { class: 'g-amounts' },
         el('span', { class: 's num' }, fmt(gSaved)), el('span', { class: 't num' }, `/ ${fmt(g.target)}`)),
       el('div', { class: 'g-bar' }, el('i', { style: `width:${Math.round(ratio * 100)}%` })),
       el('div', { class: 'g-meta' }, ...meta),
       done ? null : el('div', { class: 'g-actions' },
-        el('button', { class: 'btn soft', onclick: () => openDeposit(g.id) }, '+ Góp vào mục tiêu này'),
+        el('button', { class: 'btn soft', onclick: () => openDeposit(g.id) }, '+ Contribute to goal'),
       ),
-      el('button', { class: 'g-edit', title: 'Sửa mục tiêu', onclick: () => openGoal(g) }, '✎'),
-      delButton('Xóa mục tiêu này', () => deleteGoal(g)),
+      el('button', { class: 'g-edit', title: 'Edit target', onclick: () => openGoal(g) }, '✎'),
+      delButton('Delete this goal', () => deleteGoal(g)),
     ));
   }
 
   // ===== Nhật ký tích lũy trong tháng đang xem =====
   const deps = data.deposits.filter(d => d.date.startsWith(mKey)).sort((a, b) => b.date.localeCompare(a.date));
-  $('dep-title').textContent = `Nhật ký tích lũy trong tháng ${label}`;
-  $('dep-count').textContent = deps.length ? `${deps.length} lần · ${fmt(saved)}` : '';
+  $('dep-title').textContent = `Monthly savings log ${label}`;
+  $('dep-count').textContent = deps.length ? `${entryCount(deps.length)} · ${fmt(saved)}` : '';
   const list = $('deps');
   list.replaceChildren();
-  if (deps.length === 0) list.append(emptyCute('Chưa có khoản tích lũy trong tháng', 'Bấm "+ Ghi tích lũy" để lưu số tiền bạn đã tiết kiệm.'));
+  if (deps.length === 0) list.append(emptyCute('No savings recorded this month', 'Select “+ Log savings” to record how much you’ve set aside.'));
   for (const d of deps) {
     const g = d.goalId && data.goals.find(x => x.id === d.goalId);
     list.append(el('div', { class: 'dep' },
       el('span', { class: 'd' }, dmy(fromKey(d.date))),
       el('span', { class: 'ic' }, g ? g.icon : '🐷'),
       el('div', { style: 'min-width:0' },
-        el('div', { class: 'n' }, g ? g.name : 'Tiết kiệm chung'),
+        el('div', { class: 'n' }, g ? g.name : 'General savings'),
         d.note ? el('div', { class: 'k' }, d.note) : null),
       el('span', { class: 'v num' }, `+${fmt(d.amount)}`),
-      delButton('Xóa lần để dành này', () => deleteDeposit(d)),
+      delButton('Delete this contribution', () => deleteDeposit(d)),
     ));
   }
 }
@@ -1564,12 +1565,12 @@ function renderIncome(fromM, toM, monthLabel, mKey) {
   const saved = sum(between(data.deposits, fromM, toM));
   const net = thu - chi - saved;
 
-  $('income-title').textContent = `Thu nhập tháng ${monthLabel}`;
+  $('income-title').textContent = `Monthly income ${monthLabel}`;
   const inc = $('incomes');
   inc.replaceChildren();
-  if (monthIncomes.length === 0) inc.append(emptyCute('Chưa có khoản thu nào trong tháng này', 'Bấm "+ Thêm khoản thu" để ghi lương, tiền làm thêm, học bổng… 💰'));
+  if (monthIncomes.length === 0) inc.append(emptyCute('No income recorded this month', 'Select “+ Add income” to record a salary, freelance earnings or a scholarship 💰'));
   for (const i of monthIncomes) {
-    inc.append(el('div', { class: 'income', title: 'Bấm để sửa', onclick: () => openIncome(i) },
+    inc.append(el('div', { class: 'income', title: 'Select to edit', onclick: () => openIncome(i) },
       el('span', {}, '💰'), el('span', { class: 'n' }, i.name), el('span', { class: 'v num' }, fmt(i.amount)),
     ));
   }
@@ -1583,7 +1584,7 @@ function renderIncome(fromM, toM, monthLabel, mKey) {
 
 // ---------- Chi tháng: mỗi tuần một khối, từng khoản tốn bao nhiêu ----------
 // Ô chọn loại chi. Trang Thống kê có thêm "Tất cả".
-const STAT_KINDS = { ...KINDS, 'tat-ca': { title: 'Tất cả chi tiêu', label: 'Tất cả', icon: '🧮' } };
+const STAT_KINDS = { ...KINDS, 'tat-ca': { title: 'All expenses', label: 'All', icon: '🧮' } };
 function renderKindSegs() {
   for (const seg of document.querySelectorAll('.kind-seg')) {
     const isMonth = seg.dataset.target === 'month';
@@ -1599,7 +1600,7 @@ function renderMonth(first, last, monday, monthLabel) {
   renderKindSegs();
   const kind = monthKind;
   const all = listOf(kind);
-  $('month-title').textContent = `Chi tháng ${monthLabel}`;
+  $('month-title').textContent = `Monthly expenses ${monthLabel}`;
   const weeksBox = $('month-weeks');
   weeksBox.replaceChildren();
   let n = 1;
@@ -1617,7 +1618,7 @@ function renderMonth(first, last, monday, monthLabel) {
     // Mỗi tuần một cột dọc: đầu cột → các khoản xếp dọc → tổng tuần ở cuối
     weeksBox.append(el('div', { class: `wk${toKey(start) === toKey(monday) ? ' current' : ''}` },
       el('div', { class: 'wk-head' },
-        el('span', { class: 't' }, `Tuần ${n}`),
+        el('span', { class: 't' }, `Week ${n}`),
         el('span', { class: 'r' }, `${dm(from)} – ${dm(to)}`),
       ),
       groups.length
@@ -1625,20 +1626,20 @@ function renderMonth(first, last, monday, monthLabel) {
             el('span', { class: 'ic' }, g.icon),
             el('div', { style: 'min-width:0' },
               el('div', { class: 'n' }, g.name, el('span', { class: 'c' }, ` ×${g.count}`)),
-              el('div', { class: `v num${g.total ? '' : ' zero-t'}` }, g.total ? fmt(g.total) : 'chưa điền')),
+              el('div', { class: `v num${g.total ? '' : ' zero-t'}` }, g.total ? fmt(g.total) : 'missing amounts')),
           )))
-        : el('div', { class: 'wk-empty' }, 'Chưa có khoản chi'),
+        : el('div', { class: 'wk-empty' }, 'No expenses recorded'),
       el('div', { class: 'wk-foot' },
         el('div', { class: `sum num${list.length ? '' : ' zero-t'}` }, fmt(sum(list))),
-        el('div', { class: 'c' }, list.length ? `${list.length} khoản` : ' '),
-        kind === 'chi-lon' ? null : el('button', { class: 'btn ghost sm', title: 'Mở tuần này', onclick: openWeek }, 'Mở tuần →'),
+        el('div', { class: 'c' }, list.length ? `${entryCount(list.length)}` : ' '),
+        kind === 'chi-lon' ? null : el('button', { class: 'btn ghost sm', title: 'Open this week', onclick: openWeek }, 'Open week →'),
       ),
     ));
   }
   weeksBox.style.gridTemplateColumns = `repeat(${n - 1}, minmax(0, 1fr))`;
   const monthList = between(all, toKey(first), toKey(last));
   $('month-total').replaceChildren(
-    el('span', {}, `Tổng ${KINDS[kind].title.toLowerCase()} tháng ${monthLabel} · ${monthList.length} khoản`),
+    el('span', {}, `${KINDS[kind].title} · ${monthLabel} · ${entryCount(monthList.length)}`),
     el('span', { class: 'num chi-t' }, fmt(sum(monthList))),
   );
 }
@@ -1679,7 +1680,7 @@ function statPeriods(isWeek, count) {
         const e = addDays(s, 6);
         buckets.push({ from: toKey(s < first ? first : s), to: toKey(e > last ? last : e) });
       }
-      list.push({ offset: i, from: toKey(first), to: toKey(last), label: `Tháng ${first.getMonth() + 1}/${first.getFullYear()}`, buckets });
+      list.push({ offset: i, from: toKey(first), to: toKey(last), label: `Month ${first.getMonth() + 1}/${first.getFullYear()}`, buckets });
     }
   }
   return list;
@@ -1696,8 +1697,8 @@ function niceTicks(maxValue) {
 }
 // Số gọn cho trục và nhãn cột: 1,5tr · 250k · 0
 function compact(n) {
-  if (n >= 1e6) return `${(n / 1e6).toFixed(n % 1e6 ? 1 : 0).replace('.', ',')}tr`;
-  if (n >= 1e3) return `${(n / 1e3).toFixed(n % 1e3 ? 1 : 0).replace('.', ',')}k`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(n % 1e6 ? 1 : 0)}M`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(n % 1e3 ? 1 : 0)}k`;
   return money.format(n);
 }
 
@@ -1717,34 +1718,34 @@ function renderStats() {
     p.total = sum(between(all, p.from, p.to));
   }
   const prevTotal = sum(between(all, prev.from, prev.to));
-  const cats = isWeek ? DAY_NAMES : Array.from({ length: Math.max(...periods.map(p => p.buckets.length)) }, (_, i) => `Tuần ${i + 1}`);
+  const cats = isWeek ? DAY_NAMES : Array.from({ length: Math.max(...periods.map(p => p.buckets.length)) }, (_, i) => `Week ${i + 1}`);
   const catsShort = isWeek ? DAY_SHORT : cats;
 
-  $('stat-title').textContent = `📊 Thống kê ${kindInfo.title.toLowerCase()}`;
+  $('stat-title').textContent = `📊 Statistics ${kindInfo.title.toLowerCase()}`;
   $('stat-range').textContent = isWeek ? `${dm(fromKey(current.from))} – ${dmy(fromKey(current.to))}` : current.label;
 
   // --- Ô số liệu nhanh ---
   const days = Math.round((fromKey(current.to) - fromKey(current.from)) / 86400000) + 1;
   const peakIdx = current.values.indexOf(Math.max(...current.values));
   const diff = current.total - prevTotal;
-  const diffText = !prevTotal ? (current.total ? 'Kỳ trước chưa ghi chi' : '–')
+  const diffText = !prevTotal ? (current.total ? 'No expenses recorded last period' : '–')
     : `${diff > 0 ? '▲' : diff < 0 ? '▼' : ''} ${Math.abs(Math.round((diff / prevTotal) * 100))}%`;
   const kpi = (k, v, s) => el('div', { class: 'kpi' }, el('div', { class: 'k' }, k), el('div', { class: 'v num', title: v }, v), s ? el('div', { class: 's' }, s) : null);
   $('stat-kpis').replaceChildren(
-    kpi(isWeek ? 'Tổng chi tuần này' : 'Tổng chi tháng này', fmt(current.total), `${between(all, current.from, current.to).length} khoản`),
-    kpi('Trung bình mỗi ngày', fmt(Math.round(current.total / days)), `${days} ngày`),
-    kpi(isWeek ? 'So với tuần trước' : 'So với tháng trước', diffText, prevTotal ? `Kỳ trước: ${fmt(prevTotal)}` : ''),
-    kpi(isWeek ? 'Ngày chi nhiều nhất' : 'Tuần chi nhiều nhất', current.total ? cats[peakIdx] : '–', current.total ? fmt(current.values[peakIdx]) : ''),
+    kpi(isWeek ? 'Total spending this week' : 'Total spending this month', fmt(current.total), `${entryCount(between(all, current.from, current.to).length)}`),
+    kpi('Daily average', fmt(Math.round(current.total / days)), `${days} days`),
+    kpi(isWeek ? 'Compared with last week' : 'Compared with last month', diffText, prevTotal ? `Previous period: ${fmt(prevTotal)}` : ''),
+    kpi(isWeek ? 'Highest spending day' : 'Highest spending week', current.total ? cats[peakIdx] : '–', current.total ? fmt(current.values[peakIdx]) : ''),
   );
 
   // --- Tiêu đề + chú thích (màu theo kỳ: kỳ đang xem luôn là màu 1) ---
   const colorOf = p => `var(--series-${p.offset + 1})`;
   $('chart-cap').textContent = isWeek
-    ? `Chi theo từng ngày${statCompare > 1 ? ' — so sánh 3 tuần' : ''}`
-    : `Chi theo từng tuần trong tháng${statCompare > 1 ? ' — so sánh 3 tháng' : ''}`;
+    ? `Daily spending${statCompare > 1 ? ' — 3-week comparison' : ''}`
+    : `Weekly spending by month${statCompare > 1 ? ' — 3-month comparison' : ''}`;
   $('chart-legend').replaceChildren(...(periods.length > 1 ? periods.map(p => el('span', { class: 'it' },
     el('span', { class: 'sw', style: `background:${colorOf(p)}` }),
-    `${p.label}${p.offset === 0 ? ' (đang xem)' : ''}: `, el('b', { class: 'num' }, fmt(p.total)),
+    `${p.label}${p.offset === 0 ? ' (selected)' : ''}: `, el('b', { class: 'num' }, fmt(p.total)),
   )) : []));
 
   // --- Biểu đồ cột ---
@@ -1758,7 +1759,7 @@ function renderStats() {
         const v = p.values[ci];
         const has = ci < p.buckets.length;
         const range = has ? (p.buckets[ci].from === p.buckets[ci].to ? dmy(fromKey(p.buckets[ci].from)) : `${dm(fromKey(p.buckets[ci].from))} – ${dm(fromKey(p.buckets[ci].to))}`) : '';
-        const tip = has ? `${cat} · ${range}: ${fmt(v ?? 0)}` : `${p.label}: không có ${cat.toLowerCase()}`;
+        const tip = has ? `${cat} · ${range}: ${fmt(v ?? 0)}` : `${p.label}: no ${cat.toLowerCase()}`;
         const h = has && v ? Math.max(1.5, (v / top) * 100) : 0;
         return el('div', { class: 'hit', 'data-tip': tip },
           el('div', { class: 'cbar', style: `height:${h}%;background:${colorOf(p)}` }),
@@ -1785,30 +1786,30 @@ function renderStats() {
 
   // --- Bảng số liệu (để đọc chính xác từng con số) ---
   $('chart-table').replaceChildren(
-    el('thead', {}, el('tr', {}, el('th', {}, isWeek ? 'Ngày' : 'Tuần'), ...periods.map(p => el('th', {}, p.label)))),
+    el('thead', {}, el('tr', {}, el('th', {}, isWeek ? 'Day' : 'Week'), ...periods.map(p => el('th', {}, p.label)))),
     el('tbody', {}, ...cats.map((cat, ci) => el('tr', {}, el('td', {}, cat),
       ...periods.map(p => el('td', {}, ci < p.buckets.length ? fmt(p.values[ci]) : '–'))))),
-    el('tfoot', {}, el('tr', {}, el('td', {}, 'Tổng'), ...periods.map(p => el('td', {}, fmt(p.total))))),
+    el('tfoot', {}, el('tr', {}, el('td', {}, 'Total'), ...periods.map(p => el('td', {}, fmt(p.total))))),
   );
 
   // --- Theo từng khoản (kỳ đang xem), kèm so sánh với kỳ trước ---
   const curList = between(all, current.from, current.to);
   const groups = statGroups(curList, statKind);
   const prevGroups = statGroups(between(all, prev.from, prev.to), statKind);
-  $('items-title').textContent = statKind === 'tat-ca' ? 'Theo loại chi' : 'Theo từng khoản';
-  $('items-sub').textContent = `${isWeek ? 'Tuần' : ''} ${current.label}`.trim();
+  $('items-title').textContent = statKind === 'tat-ca' ? 'By expense type' : 'By category';
+  $('items-sub').textContent = `${isWeek ? 'Week' : ''} ${current.label}`.trim();
   const max = Math.max(1, ...groups.map(g => g.total));
   const bars = $('bars');
   bars.replaceChildren();
-  if (groups.length === 0) bars.append(emptyCute(`${isWeek ? 'Tuần' : 'Tháng'} này chưa có khoản chi nào`, 'Chưa có khoản được ghi cho kỳ này; chưa kết luận là không chi.'));
+  if (groups.length === 0) bars.append(emptyCute(`${isWeek ? 'Week' : 'Month'} has no recorded expenses`, 'A blank period means no entries have been recorded. Spending may still have occurred.'));
   for (const g of groups) {
     const pct = current.total ? Math.round((g.total / current.total) * 100) : 0;
     const before = prevGroups.find(x => x.name === g.name)?.total || 0;
     const d = before ? Math.round(((g.total - before) / before) * 100) : null;
-    const dText = before ? `${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${Math.abs(d)}% so với kỳ trước` : 'mới so với kỳ trước';
+    const dText = before ? `${d > 0 ? '▲' : d < 0 ? '▼' : '='} ${Math.abs(d)}% vs previous period` : 'new this period';
     bars.append(el('div', { class: 'bar-row' },
       el('div', { class: 'line1' },
-        el('span', { class: 'n' }, `${g.icon} ${g.name}`, el('span', { class: 'c' }, `${g.count} lần`), el('span', { class: 'delta' }, dText)),
+        el('span', { class: 'n' }, `${g.icon} ${g.name}`, el('span', { class: 'c' }, `${entryCount(g.count)}`), el('span', { class: 'delta' }, dText)),
         el('span', { class: 'num', style: 'font-weight:600' }, fmt(g.total), el('span', { class: 'pct' }, `${pct}%`)),
       ),
       el('div', { class: 'bar' }, el('i', { style: `width:${Math.max(3, (g.total / max) * 100)}%` })),
@@ -1816,7 +1817,7 @@ function renderStats() {
   }
   if (groups.length) {
     bars.append(el('div', { class: 'stat-total' },
-      el('span', {}, `Tổng · ${curList.length} khoản`),
+      el('span', {}, `Total · ${entryCount(curList.length)}`),
       el('span', { class: 'num chi-t' }, fmt(current.total)),
     ));
   }
@@ -1882,7 +1883,7 @@ async function moveExpense(id, dateKey) {
 
 async function deleteExpense(e) {
   const board = BOARDS[boardScope];
-  if (!confirm(`Xóa "${e.name}"${e.amount ? ` ${fmt(e.amount)}` : ''} ngày ${dmy(fromKey(e.date))}?`)) return;
+  if (!confirm(`Delete "${expenseLabel(e)}"${e.amount ? ` ${fmt(e.amount)}` : ''} on ${dmy(fromKey(e.date))}?`)) return;
   await run(async () => {
     await api('DELETE', `${board.api}/${e.id}`);
     removeFrom(board.key, e.id);
@@ -1892,18 +1893,18 @@ async function deleteExpense(e) {
 function openExpense(e) {
   const board = BOARDS[boardScope];
   openDialog({
-    title: `${e.amount ? 'Sửa' : 'Điền tiền'} · ${e.name} · ${dmy(fromKey(e.date))}`,
-    name: e.name, amount: e.amount, icon: e.icon, withIcon: true, allowEmptyAmount: true,
-    onSave: async v => replaceIn(data[board.key], await api('PUT', `${board.api}/${e.id}`, { name: v.name, amount: v.amount, icon: v.icon })),
+    title: `${e.amount ? 'Edit' : 'Enter amount'} · ${expenseLabel(e)} · ${dmy(fromKey(e.date))}`,
+    name: expenseLabel(e), amount: e.amount, icon: e.icon, withIcon: true, allowEmptyAmount: true,
+    onSave: async v => replaceIn(data[board.key], await api('PUT', `${board.api}/${e.id}`, { name: v.name === expenseLabel(e) ? e.name : v.name, amount: v.amount, icon: v.icon })),
     onDelete: async () => { await api('DELETE', `${board.api}/${e.id}`); removeFrom(board.key, e.id); },
-    deleteConfirm: `Xóa "${e.name}" ${fmt(e.amount)} ngày ${dmy(fromKey(e.date))}?`,
+    deleteConfirm: `Delete "${expenseLabel(e)}" ${fmt(e.amount)} on ${dmy(fromKey(e.date))}?`,
   });
 }
 
 function openCustomExpense(dateKey) {
   const board = BOARDS[boardScope];
   openDialog({
-    title: `Thêm khoản chi · ${dmy(fromKey(dateKey))}`,
+    title: `Add expense · ${dmy(fromKey(dateKey))}`,
     withIcon: true, icon: '🧾', allowEmptyAmount: true,
     onSave: async v => replaceIn(data[board.key], await api('POST', board.api, {
       date: dateKey, activityId: null, name: v.name, amount: v.amount, icon: v.icon,
@@ -1915,12 +1916,12 @@ function openCustomExpense(dateKey) {
 function openTemplate(t) {
   const isNew = !t;
   openDialog({
-    title: isNew ? `Tạo hoạt động ${BOARDS[boardScope].label.toLowerCase()}` : 'Sửa hoạt động',
-    name: t?.name, icon: t?.icon, withIcon: true, noAmount: true,
+    title: isNew ? `New ${BOARDS[boardScope].label.toLowerCase()} expense template` : 'Edit activity',
+    name: templateLabel(t?.name), icon: t?.icon, withIcon: true, noAmount: true,
     onSave: async ({ name, icon }) => {
       const saved = isNew
         ? await api('POST', '/api/hoat-dong', { name, icon, scope: boardScope })
-        : await api('PUT', `/api/hoat-dong/${t.id}`, { name, icon });
+        : await api('PUT', `/api/hoat-dong/${t.id}`, { name: name === templateLabel(t.name) ? t.name : name, icon });
       replaceIn(data.templates, saved);
     },
     onDelete: isNew ? null : async () => {
@@ -1928,12 +1929,12 @@ function openTemplate(t) {
       removeFrom('templates', t.id);
       if (armedTemplateId === t.id) armedTemplateId = null;
     },
-    deleteConfirm: `Xóa hoạt động "${t?.name}" khỏi danh sách? Các khoản đã ghi vào ngày vẫn được giữ.`,
+    deleteConfirm: `Delete template "${templateLabel(t?.name)}" from the list? Existing expenses will be kept.`,
   });
 }
 
 async function deleteTemplate(t) {
-  if (!confirm(`Xóa hoạt động "${t.name}" khỏi danh sách? Các khoản đã ghi vào ngày vẫn được giữ.`)) return;
+  if (!confirm(`Delete template "${templateLabel(t.name)}" from the list? Existing expenses will be kept.`)) return;
   await run(async () => {
     await api('DELETE', `/api/hoat-dong/${t.id}`);
     removeFrom('templates', t.id);
@@ -1953,12 +1954,12 @@ function openBudget(weekKey, budget) {
   const monday = fromKey(weekKey);
   const range = `${dm(monday)} – ${dmy(addDays(monday, 6))}`;
   openDialog({
-    title: `${budget ? 'Sửa' : 'Lập'} quỹ ${BOARDS[boardScope].label.toLowerCase()} tuần ${range}`,
+    title: `${budget ? 'Edit' : 'Set'} ${BOARDS[boardScope].label.toLowerCase()} budget · ${range}`,
     amount: budget?.amount, noName: true,
-    amountLabel: 'Số tiền được tiêu trong tuần này',
+    amountLabel: 'Weekly spending limit',
     onSave: ({ amount }) => saveBudget(weekKey, budget, amount),
     onDelete: budget ? async () => { await api('DELETE', `/api/quy-tuan/${budget.id}`); removeFrom('budgets', budget.id); } : null,
-    deleteConfirm: `Xóa quỹ của tuần ${range}?`,
+    deleteConfirm: `Delete budget for the week of ${range}?`,
   });
 }
 
@@ -1978,11 +1979,11 @@ function openBig(x, categoryId, dateOverride) {
   // Thêm mới: mặc định hôm nay nếu đang xem tháng này, nếu không thì ngày 1 của tháng đang xem
   const defaultDate = today >= toKey(first) && today <= toKey(last) ? today : toKey(first);
   openDialog({
-    title: isNew ? `Thêm: ${cat.icon} ${cat.name}` : 'Sửa khoản chi lớn',
-    nameLabel: 'Ghi chú', name: isNew ? cat.name : x.name,
+    title: isNew ? `Add: ${cat.icon} ${cat.name}` : 'Edit major expense',
+    nameLabel: 'Notes', name: isNew ? cat.name : x.name,
     amount: x?.amount, withDate: true, date: x?.date || dateOverride || defaultDate,
     select: {
-      label: 'Mục', value: cat.id,
+      label: 'Category', value: cat.id,
       options: categoryOptions.map(c => ({ value: c.id, label: `${c.icon} ${c.name}` })),
       onChange: v => syncNameWith(categoryOptions, v),
     },
@@ -1992,12 +1993,12 @@ function openBig(x, categoryId, dateOverride) {
       replaceIn(data.big, isNew ? await api('POST', '/api/chi-lon', body) : await api('PUT', `/api/chi-lon/${x.id}`, body));
     },
     onDelete: isNew ? null : async () => { await api('DELETE', `/api/chi-lon/${x.id}`); removeFrom('big', x.id); },
-    deleteConfirm: `Xóa khoản "${x?.name}" ${x ? fmt(x.amount) : ''}?`,
+    deleteConfirm: `Delete expense "${x?.name}" ${x ? fmt(x.amount) : ''}?`,
   });
 }
 
 async function deleteBig(x) {
-  if (!confirm(`Xóa khoản "${x.name}" ${fmt(x.amount)} ngày ${dmy(fromKey(x.date))}?`)) return;
+  if (!confirm(`Delete expense "${x.name}" ${fmt(x.amount)} on ${dmy(fromKey(x.date))}?`)) return;
   await run(async () => { await api('DELETE', `/api/chi-lon/${x.id}`); removeFrom('big', x.id); });
 }
 
@@ -2011,11 +2012,11 @@ async function saveMonthTarget(mKey, target, amount) {
 
 function openMonthTarget(mKey, target) {
   openDialog({
-    title: `${target ? 'Sửa' : 'Đặt'} mục tiêu tiết kiệm tháng ${monthLabelOf(mKey)}`,
-    amount: target?.amount, noName: true, amountLabel: 'Muốn để dành trong tháng này',
+    title: `${target ? 'Edit' : 'Set'} monthly savings target ${monthLabelOf(mKey)}`,
+    amount: target?.amount, noName: true, amountLabel: 'Amount to save this month',
     onSave: ({ amount }) => saveMonthTarget(mKey, target, amount),
     onDelete: target ? async () => { await api('DELETE', `/api/muc-tieu-thang/${target.id}`); removeFrom('monthTargets', target.id); } : null,
-    deleteConfirm: `Xóa mục tiêu tiết kiệm tháng ${monthLabelOf(mKey)}? (các lần để dành vẫn được giữ)`,
+    deleteConfirm: `Delete savings target for ${monthLabelOf(mKey)}? Your savings entries will be kept.`,
   });
 }
 
@@ -2024,15 +2025,15 @@ function openGoal(g) {
   const isNew = !g;
   const preset = GOAL_PRESETS.find(p => p.icon === g?.icon) || GOAL_PRESETS[0];
   openDialog({
-    title: isNew ? 'Mục tiêu lớn mới' : 'Sửa mục tiêu lớn',
+    title: isNew ? 'New long-term goal' : 'Edit long-term goal',
     select: {
-      label: 'Loại', value: preset.id,
+      label: 'Type', value: preset.id,
       options: GOAL_PRESETS.map(p => ({ value: p.id, label: `${p.icon} ${p.name}` })),
       onChange: v => syncNameWith(GOAL_PRESETS, v),
     },
-    nameLabel: 'Tên mục tiêu', name: g?.name || preset.name,
-    amount: g?.target, amountLabel: 'Số tiền cần',
-    withMonth: true, month: g?.expectedMonth || '', monthLabel: 'Dự kiến đạt vào tháng (không bắt buộc)',
+    nameLabel: 'Goal name', name: g?.name || preset.name,
+    amount: g?.target, amountLabel: 'Target amount',
+    withMonth: true, month: g?.expectedMonth || '', monthLabel: 'Target month (optional)',
     focusAmount: true,
     onSave: async v => {
       const p = GOAL_PRESETS.find(x => x.id === v.select);
@@ -2040,7 +2041,7 @@ function openGoal(g) {
       replaceIn(data.goals, isNew ? await api('POST', '/api/muc-tieu', body) : await api('PUT', `/api/muc-tieu/${g.id}`, body));
     },
     onDelete: isNew ? null : () => removeGoal(g),
-    deleteConfirm: `Xóa mục tiêu "${g?.name}"? Các khoản tích lũy được giữ trong tiết kiệm chung.`,
+    deleteConfirm: `Delete goal "${g?.name}"? Contributions will move to general savings.`,
   });
 }
 
@@ -2051,7 +2052,7 @@ async function removeGoal(g) {
 }
 
 async function deleteGoal(g) {
-  if (!confirm(`Xóa mục tiêu "${g.name}"? Các khoản tích lũy vẫn được giữ trong tiết kiệm chung.`)) return;
+  if (!confirm(`Delete goal "${g.name}"? Contributions will move to general savings.`)) return;
   await run(() => removeGoal(g));
 }
 
@@ -2062,13 +2063,13 @@ function openDeposit(goalId = null) {
   const defaultDate = today >= toKey(first) && today <= toKey(last) ? today : toKey(first);
   const open = data.goals.filter(g => savedOf(g.id) < g.target || g.id === goalId);
   openDialog({
-    title: '🐷 Để dành tiền',
+    title: '🐷 Log savings',
     select: {
-      label: 'Để dành cho', value: goalId || '',
-      options: [{ value: '', label: '🐷 Tiết kiệm chung' }, ...open.map(g => ({ value: g.id, label: `${g.icon} ${g.name}` }))],
+      label: 'Save towards', value: goalId || '',
+      options: [{ value: '', label: '🐷 General savings' }, ...open.map(g => ({ value: g.id, label: `${g.icon} ${g.name}` }))],
     },
-    amountLabel: 'Số tiền', withDate: true, date: defaultDate,
-    nameLabel: 'Ghi chú (không bắt buộc)', name: '', nameOptional: true,
+    amountLabel: 'Amount', withDate: true, date: defaultDate,
+    nameLabel: 'Notes (optional)', name: '', nameOptional: true,
     focusAmount: true,
     onSave: async v => replaceIn(data.deposits, await api('POST', '/api/gop-tiet-kiem', {
       goalId: v.select || null, date: v.date, amount: v.amount, note: v.name,
@@ -2077,7 +2078,7 @@ function openDeposit(goalId = null) {
 }
 
 async function deleteDeposit(d) {
-  if (!confirm(`Xóa lần để dành ${fmt(d.amount)} ngày ${dmy(fromKey(d.date))}?`)) return;
+  if (!confirm(`Delete savings entry ${fmt(d.amount)} on ${dmy(fromKey(d.date))}?`)) return;
   await run(async () => { await api('DELETE', `/api/gop-tiet-kiem/${d.id}`); removeFrom('deposits', d.id); });
 }
 
@@ -2085,7 +2086,7 @@ async function deleteDeposit(d) {
 function openIncome(i) {
   const mKey = monthKeyOf(monthBounds().first);
   openDialog({
-    title: i ? 'Sửa khoản thu' : `Thêm khoản thu · tháng ${Number(mKey.slice(5))}/${mKey.slice(0, 4)}`,
+    title: i ? 'Edit income' : `Add income · ${Number(mKey.slice(5))}/${mKey.slice(0, 4)}`,
     name: i?.name, amount: i?.amount,
     onSave: async ({ name, amount }) => {
       const saved = i
@@ -2094,7 +2095,7 @@ function openIncome(i) {
       replaceIn(data.incomes, saved);
     },
     onDelete: i ? async () => { await api('DELETE', `/api/thu/${i.id}`); removeFrom('incomes', i.id); } : null,
-    deleteConfirm: `Xóa khoản thu "${i?.name}" ${i ? fmt(i.amount) : ''}?`,
+    deleteConfirm: `Delete income entry "${i?.name}" ${i ? fmt(i.amount) : ''}?`,
   });
 }
 
@@ -2116,17 +2117,17 @@ function openDialog(cfg) {
   $('dlg-icon-field').hidden = !cfg.withIcon;
   $('dlg-amount-field').hidden = !!cfg.noAmount;
   $('dlg-name-field').hidden = !!cfg.noName;
-  $('dlg-name-label').textContent = cfg.nameLabel || 'Tên';
-  $('dlg-amount-label').textContent = cfg.amountLabel || 'Số tiền';
+  $('dlg-name-label').textContent = cfg.nameLabel || 'Name';
+  $('dlg-amount-label').textContent = cfg.amountLabel || 'Amount';
   $('dlg-amount-help').textContent = cfg.allowEmptyAmount
-    ? 'vd: 30k, 1.5tr — để trống nếu muốn điền sau'
-    : 'vd: 30k, 1.5tr, 200000';
+    ? 'e.g. 30k, 1.5M or leave blank to enter later'
+    : 'e.g. 30k, 1.5M, 200000';
 
   // Ô ngày dùng chung cho "ngày" và "tháng"
   const dateInput = $('dlg-date');
   $('dlg-date-field').hidden = !(cfg.withDate || cfg.withMonth);
   dateInput.type = cfg.withMonth ? 'month' : 'date';
-  $('dlg-date-label').textContent = cfg.withMonth ? (cfg.monthLabel || 'Tháng') : (cfg.dateLabel || 'Ngày');
+  $('dlg-date-label').textContent = cfg.withMonth ? (cfg.monthLabel || 'Month') : (cfg.dateLabel || 'Day');
   dateInput.value = cfg.withMonth ? (cfg.month || '') : (cfg.date || '');
 
   // Ô chọn
@@ -2160,11 +2161,11 @@ $('dlg-form').addEventListener('submit', async ev => {
   const rawAmount = $('dlg-amount').value.trim();
   const amount = cfg.noAmount || (cfg.allowEmptyAmount && !rawAmount) ? 0 : parseAmount(rawAmount);
   const when = $('dlg-date').value;
-  if (!name && !cfg.noName && !cfg.nameOptional) { $('dlg-err').textContent = 'Nhập tên'; $('dlg-name').focus(); return; }
-  if (cfg.positiveAmount && amount !== null && amount <= 0) { $('dlg-err').textContent = 'Hạn mức phải lớn hơn 0'; $('dlg-amount').focus(); return; }
-  if (amount === null) { $('dlg-err').textContent = 'Số tiền chưa đúng. Ví dụ: 30k, 1.5tr, 200000'; $('dlg-amount').focus(); return; }
-  if (cfg.withDate && !/^\d{4}-\d{2}-\d{2}$/.test(when)) { $('dlg-err').textContent = 'Chọn ngày'; $('dlg-date').focus(); return; }
-  if (cfg.withMonth && ((cfg.requireMonth && !when) || (when && !/^\d{4}-(0[1-9]|1[0-2])$/.test(when)))) { $('dlg-err').textContent = 'Chọn tháng'; $('dlg-date').focus(); return; }
+  if (!name && !cfg.noName && !cfg.nameOptional) { $('dlg-err').textContent = 'Enter a name'; $('dlg-name').focus(); return; }
+  if (cfg.positiveAmount && amount !== null && amount <= 0) { $('dlg-err').textContent = 'The limit must be greater than zero'; $('dlg-amount').focus(); return; }
+  if (amount === null) { $('dlg-err').textContent = 'Enter a valid amount, such as 30k, 1.5M or 200000'; $('dlg-amount').focus(); return; }
+  if (cfg.withDate && !/^\d{4}-\d{2}-\d{2}$/.test(when)) { $('dlg-err').textContent = 'Choose dates'; $('dlg-date').focus(); return; }
+  if (cfg.withMonth && ((cfg.requireMonth && !when) || (when && !/^\d{4}-(0[1-9]|1[0-2])$/.test(when)))) { $('dlg-err').textContent = 'Choose a month'; $('dlg-date').focus(); return; }
   dlg.close();
   await run(() => cfg.onSave({
     name, amount, icon: cfg.icon,
@@ -2213,8 +2214,8 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && armedTem
 function showThemeButton() {
   const dark = document.documentElement.dataset.theme === 'dark';
   $('theme-icon').textContent = dark ? '☀️' : '🌙';
-  $('theme-label').textContent = dark ? 'Nền sáng' : 'Nền tối';
-  $('theme-btn').title = dark ? 'Chuyển sang nền sáng' : 'Chuyển sang nền tối';
+  $('theme-label').textContent = dark ? 'Light theme' : 'Dark theme';
+  $('theme-btn').title = dark ? 'Switch to light theme' : 'Switch to dark theme';
 }
 $('theme-btn').addEventListener('click', () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -2284,7 +2285,7 @@ document.querySelector('link[rel="icon"]').href = `data:image/svg+xml;charset=ut
 // ================= Góc tiết kiệm: câu nói nổi tiếng / tục ngữ / meme / mẹo =================
 // Tự đổi mỗi 60 giây, hoặc khi bấm vào câu / nút ◀ ▶.
 const QUOTE_KINDS = {
-  'danh-ngon': '💬 Danh ngôn', 'tuc-ngu': '📜 Tục ngữ', meme: '😂 Meme', meo: '💡 Mẹo tiết kiệm',
+  'danh-ngon': '💬 Quotes', 'tuc-ngu': '📜 Proverbs', meme: '😂 Meme', meo: '💡 Savings tips',
 };
 const QUOTES = window.QUOTES || [];
 let quoteHistory = [];
@@ -2311,7 +2312,7 @@ function showQuote() {
     box.querySelector('.chip2').textContent = QUOTE_KINDS[kind] || '💬';
     box.querySelector('.qt').textContent = text;
     box.querySelector('.qa').textContent = author ? `— ${author}` : '';
-    box.querySelector('.cnt').textContent = `Câu ${i + 1} / ${QUOTES.length}`;
+    box.querySelector('.cnt').textContent = `Quote ${i + 1} / ${QUOTES.length}`;
     box.querySelector('.q-prev').disabled = quotePos <= 0;
     // Thanh đếm 60 giây chạy lại từ đầu
     const bar = box.querySelector('.q-timer i');
@@ -2324,16 +2325,16 @@ function showQuote() {
 for (const box of document.querySelectorAll('[data-inspire]')) {
   box.innerHTML = `
     <span class="deco d1">💰</span><span class="deco d2">🪙</span><span class="deco d3">✨</span><span class="deco d4">💸</span>
-    <div class="hero">${piggySvg(132)}<h3>Góc tiết kiệm</h3><div class="sub2">Heo đất nhắc bạn mỗi ngày 🐷</div></div>
-    <div class="q-card" title="Bấm để xem câu khác">
-      <span class="chip2"></span><div class="qt"></div><div class="qa"></div>
+    <div class="hero">${piggySvg(132)}<h3>Góc tiết kiệm</h3><div class="sub2">Daily reminders 🐷</div></div>
+    <div class="q-card" title="Show another quote">
+      <span class="chip2"></span><div class="qt" lang="vi"></div><div class="qa"></div>
     </div>
     <div class="q-foot">
-      <button class="icon-btn q-prev" type="button" title="Câu trước">◀</button>
+      <button class="icon-btn q-prev" type="button" title="Previous quote">◀</button>
       <span class="cnt"></span>
-      <button class="icon-btn q-next" type="button" title="Câu khác">▶</button>
+      <button class="icon-btn q-next" type="button" title="Next quote">▶</button>
     </div>
-    <div class="q-timer" title="Tự đổi câu sau mỗi 60 giây"><i></i></div>`;
+    <div class="q-timer" title="Quotes change every 60 seconds"><i></i></div>`;
   box.querySelector('.q-card').addEventListener('click', nextQuote);
   box.querySelector('.q-next').addEventListener('click', nextQuote);
   box.querySelector('.q-prev').addEventListener('click', prevQuote);
@@ -2362,19 +2363,19 @@ showTip();
 function openMonthlyBudget(item) {
   const catalog = enhancedReports.catalog();
   openDialog({
-    title: item ? 'Sửa ngân sách tháng' : 'Đặt ngân sách tháng', noName: true,
-    withMonth: true, requireMonth: true, positiveAmount: true, month: item?.month || selectedDate.slice(0, 7), monthLabel: 'Tháng áp dụng',
-    amountLabel: 'Hạn mức chi', amount: item?.amount,
-    select: { label: 'Nhóm hoặc hoạt động cần đặt ngân sách', value: item?.categoryKey || 'all', options: catalog.map(c => ({ value: c.key, label: c.name })) },
+    title: item ? 'Edit monthly budget' : 'Set monthly budget', noName: true,
+    withMonth: true, requireMonth: true, positiveAmount: true, month: item?.month || selectedDate.slice(0, 7), monthLabel: 'Budget month',
+    amountLabel: 'Spending limit', amount: item?.amount,
+    select: { label: 'Expense group or activity', value: item?.categoryKey || 'all', options: catalog.map(c => ({ value: c.key, label: c.name })) },
     onSave: async v => {
-      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(v.month || '')) throw Error('Chọn tháng áp dụng');
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(v.month || '')) throw Error('Select a budget month');
       const category = catalog.find(c => c.key === v.select);
       const existing = item || data.monthlyBudgets.find(b => b.month === v.month && b.categoryKey === v.select);
       const body = { month: v.month, categoryKey: v.select, name: category.name, amount: v.amount };
       replaceIn(data.monthlyBudgets, existing ? await api('PUT', '/api/ngan-sach-thang/' + existing.id, body) : await api('POST', '/api/ngan-sach-thang', body));
     },
     onDelete: item ? async () => { await api('DELETE', '/api/ngan-sach-thang/' + item.id); removeFrom('monthlyBudgets', item.id); } : null,
-    deleteConfirm: 'Xóa hạn mức ngân sách này? Các khoản chi vẫn được giữ.',
+    deleteConfirm: 'Delete this budget limit? Your expenses will be kept.',
   });
 }
 enhancedReports = createFinanceReports({

@@ -55,13 +55,13 @@ export function FocusSessionEditor({
       .filter((b) => b.taskId === t.id)
       .map((b) => +new Date(b.startTime));
     return starts.length
-      ? new Intl.DateTimeFormat("vi", {
+      ? new Intl.DateTimeFormat("en-GB", {
           timeZone: user?.timezone || undefined,
           hour: "2-digit",
           minute: "2-digit",
           hourCycle: "h23",
         }).format(new Date(Math.min(...starts)))
-      : "Chưa xếp giờ";
+      : "No time set";
   };
   const [drafts, setDrafts] = React.useState<Record<string, string>>({});
   const sessions = useQuery({
@@ -99,7 +99,7 @@ export function FocusSessionEditor({
     onError: (e: Error) =>
       toast({
         variant: "destructive",
-        title: "Chưa tạm dừng được",
+        title: "Unable to pause",
         description: e.message,
       }),
   });
@@ -116,7 +116,7 @@ export function FocusSessionEditor({
       const durationSeconds = parseSessionDuration(text);
       if (durationSeconds === null)
         throw new Error(
-          "Nhập số phút hoặc giờ:phút:giây, ví dụ 45 hoặc 1:00:00."
+          "Enter minutes or hours:minutes:seconds, such as 45 or 1:00:00."
         );
       return getApiClient().patch<{ data: { task: Task; movedTask?: Task } }>(
         "work-sessions/" + id,
@@ -137,17 +137,17 @@ export function FocusSessionEditor({
         return next;
       });
       await refresh();
-      toast({ title: "Đã sửa phiên và cập nhật các tổng" });
+      toast({ title: "Session updated and totals recalculated" });
     },
     onError: (e: Error) =>
       toast({
         variant: "destructive",
-        title: "Chưa sửa được thời gian",
+        title: "Unable to edit time",
         description: e.message,
       }),
   });
   const dateTime = (value: Date) =>
-    new Intl.DateTimeFormat("vi", {
+    new Intl.DateTimeFormat("en-GB", {
       timeZone:
         user?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
       dateStyle: "short",
@@ -156,15 +156,14 @@ export function FocusSessionEditor({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85dvh] max-w-lg overflow-y-auto">
-        <DialogTitle>Sửa thời gian tập trung</DialogTitle>
+        <DialogTitle>Edit focus time</DialogTitle>
         <DialogDescription>
-          {task.title} · Sửa thời lượng hoặc chuyển phiên sang đúng ca. Tổng ca,
-          ngày và báo cáo sẽ được cập nhật.
+          {task.title} · Adjust the duration or move the session to the correct task. Task totals, daily totals and reports will update.
         </DialogDescription>
         {task.timerStartedAt ? (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Tạm dừng để lưu phiên đang chạy trước khi sửa.
+              Pause the active session to save it before editing.
             </p>
             <button
               type="button"
@@ -172,19 +171,19 @@ export function FocusSessionEditor({
               onClick={() => pause.mutate()}
               className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground"
             >
-              {pause.isPending ? "Đang lưu phiên…" : "Tạm dừng và sửa"}
+              {pause.isPending ? "Saving session…" : "Pause and edit"}
             </button>
           </div>
         ) : sessions.isLoading ? (
-          <p role="status">Đang tải các phiên…</p>
+          <p role="status">Loading sessions…</p>
         ) : sessions.isError ? (
           <p role="alert">
-            Chưa tải được phiên.{" "}
-            <button onClick={() => void sessions.refetch()}>Thử lại</button>
+            Unable to load sessions.{" "}
+            <button onClick={() => void sessions.refetch()}>Try again</button>
           </p>
         ) : !sessions.data?.length ? (
           <p className="text-sm text-muted-foreground">
-            Mục việc này chưa có phiên tập trung đã lưu.
+            No saved focus sessions for this task.
           </p>
         ) : (
           <div className="space-y-3">
@@ -215,10 +214,10 @@ export function FocusSessionEditor({
                   </p>
                   {candidates.length > 1 && (
                     <label className="mb-2 block text-xs">
-                      Ghi cho ca
+                      Assign to task
                       <select
                         aria-label={
-                          "Ca của phiên " + dateTime(session.startedAt)
+                          "Assigned task " + dateTime(session.startedAt)
                         }
                         value={destinations[session.id] ?? task.id}
                         onChange={(e) =>
@@ -239,10 +238,10 @@ export function FocusSessionEditor({
                   )}
                   <div className="flex items-end gap-2">
                     <label className="min-w-0 flex-1 text-xs">
-                      Thời gian thực sự tập trung
+                      Actual focus time
                       <input
                         aria-label={
-                          "Thời gian phiên " + dateTime(session.startedAt)
+                          "Session duration " + dateTime(session.startedAt)
                         }
                         value={value}
                         onChange={(e) =>
@@ -263,15 +262,14 @@ export function FocusSessionEditor({
                       }
                       className="rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-50"
                     >
-                      Lưu
+                      Save
                     </button>
                   </div>
                 </form>
               );
             })}
             <p className="text-xs text-muted-foreground">
-              Nhập 45 = 45 phút; 1:00 hoặc 1:00:00 = 1 giờ; 0 = bỏ thời gian của
-              phiên. Giờ bắt đầu được giữ nguyên.
+              Enter 45 for 45 minutes, 1:00 or 1:00:00 for an hour, or 0 to clear the duration. The start time stays the same.
             </p>
           </div>
         )}

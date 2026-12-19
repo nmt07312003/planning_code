@@ -53,8 +53,8 @@ export function useUpdateNotificationPreferences() {
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Cập nhật tùy chọn thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to update preferences",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -67,8 +67,8 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   if (!("Notification" in window)) {
     toast({
       variant: "destructive",
-      title: "Không hỗ trợ",
-      description: "Trình duyệt này không hỗ trợ thông báo.",
+      title: "Unsupported",
+      description: "This browser doesn’t support notifications.",
     });
     return "denied";
   }
@@ -80,8 +80,8 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   if (Notification.permission === "denied") {
     toast({
       variant: "destructive",
-      title: "Bị từ chối quyền",
-      description: "Vui lòng bật thông báo trong cài đặt trình duyệt.",
+      title: "Permission denied",
+      description: "Enable notifications in your browser settings.",
     });
     return "denied";
   }
@@ -264,25 +264,25 @@ export async function subscribeToPush(): Promise<{
 }> {
   // Check browser support
   if (!isPushSupported()) {
-    return { success: false, error: "Trình duyệt này không hỗ trợ thông báo đẩy" };
+    return { success: false, error: "This browser doesn’t support push notifications" };
   }
 
   // Request permission
   const permission = await requestNotificationPermission();
   if (permission !== "granted") {
-    return { success: false, error: "Quyền thông báo bị từ chối" };
+    return { success: false, error: "Notification permission denied" };
   }
 
   // Register service worker
   const registration = await registerServiceWorker();
   if (!registration) {
-    return { success: false, error: "Không đăng ký được service worker" };
+    return { success: false, error: "Unable to register service worker" };
   }
 
   // Get VAPID public key
   const vapidPublicKey = await getVapidPublicKey();
   if (!vapidPublicKey) {
-    return { success: false, error: "Máy chủ chưa cấu hình thông báo đẩy" };
+    return { success: false, error: "Push notifications aren’t configured on the server" };
   }
 
   try {
@@ -300,7 +300,7 @@ export async function subscribeToPush(): Promise<{
     // Send subscription to server
     const sent = await sendSubscriptionToServer(subscription);
     if (!sent) {
-      return { success: false, error: "Không lưu được đăng ký trên máy chủ" };
+      return { success: false, error: "Unable to save subscription on the server" };
     }
 
     return { success: true };
@@ -308,7 +308,7 @@ export async function subscribeToPush(): Promise<{
     console.error("[Push] Subscription failed:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Lỗi không xác định",
+      error: error instanceof Error ? error.message : "Unknown error",
     };
   }
 }
@@ -341,7 +341,7 @@ export async function unsubscribeFromPush(): Promise<{
     console.error("[Push] Unsubscribe failed:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Lỗi không xác định",
+      error: error instanceof Error ? error.message : "Unknown error",
     };
   }
 }
@@ -391,17 +391,17 @@ export function useUpdatePushSubscription() {
     },
     onSuccess: (enabled) => {
       toast({
-        title: enabled ? "Đã bật thông báo đẩy" : "Đã tắt thông báo đẩy",
+        title: enabled ? "Push notifications enabled" : "Push notifications disabled",
         description: enabled
-          ? "Bạn sẽ nhận thông báo đẩy để nhắc việc."
-          : "Đã tắt thông báo đẩy.",
+          ? "You’ll receive task reminders via push notifications."
+          : "Push notifications are now off.",
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Cập nhật thông báo đẩy thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to update push notifications",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });

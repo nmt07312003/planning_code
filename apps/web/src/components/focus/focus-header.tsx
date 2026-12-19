@@ -63,7 +63,7 @@ export function FocusHeader({
       {/* Top bar with close button */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-muted-foreground/70">Tập trung</span>
+          <span className="text-xs font-medium text-muted-foreground/70">Focus</span>
           <PriorityBadge priority={priority} />
         </div>
         <Button
@@ -104,7 +104,7 @@ export function FocusHeader({
             "flex-1 resize-none overflow-hidden border-none bg-transparent text-xl font-medium leading-tight outline-hidden placeholder:text-muted-foreground/50",
             isCompleted && "line-through text-muted-foreground"
           )}
-          placeholder="Tên công việc..."
+          placeholder="Task name…"
         />
       </div>
     </div>

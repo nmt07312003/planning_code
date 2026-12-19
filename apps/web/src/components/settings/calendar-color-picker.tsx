@@ -70,7 +70,7 @@ export function CalendarColorPicker({
         <button
           type="button"
           disabled={disabled}
-          aria-label="Đổi màu lịch"
+          aria-label="Change calendar colour"
           className={cn(
             "h-3 w-3 shrink-0 rounded-full border border-border/40 transition-shadow hover:ring-2 hover:ring-offset-1 hover:ring-offset-background hover:ring-border",
             disabled && "cursor-not-allowed opacity-50"
@@ -122,7 +122,7 @@ export function CalendarColorPicker({
             }}
             className="mt-2 w-full rounded px-2 py-1 text-left text-xs text-muted-foreground hover:bg-muted/50"
           >
-            Xóa màu
+            Clear colour
           </button>
         )}
       </PopoverContent>

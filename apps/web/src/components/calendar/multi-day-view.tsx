@@ -10,7 +10,7 @@ import {
   differenceInMinutes,
   addMinutes,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import type { CalendarEvent, TimeBlock, WorkSession } from "@open-sunsama/types";
 import { cn } from "@/lib/utils";
 import { declinedEventClass } from "@/lib/declined-event";
@@ -257,7 +257,7 @@ function MultiDayEvent({
           onClick?.();
         }
       }}
-      aria-label={`${event.title} lúc ${format(startTime, timePattern())}`}
+      aria-label={`${event.title} at ${format(startTime, timePattern())}`}
     >
       {showResizeHandles && (
         <div
@@ -366,7 +366,7 @@ function MultiDayBlock({
       }}
       role="button"
       tabIndex={0}
-      aria-label={`${block.title} lúc ${format(startTime, timePattern())}`}
+      aria-label={`${block.title} at ${format(startTime, timePattern())}`}
     >
       {showResizeHandles && (
         <div
@@ -588,11 +588,11 @@ export function MultiDayView({
                     Other views always show 3-letter (SAT, SUN, MON). */}
                 {isWeek ? (
                   <>
-                    <span className="sm:hidden">{format(day, "EEEEE", { locale: vi })}</span>
-                    <span className="hidden sm:inline">{format(day, "EEE", { locale: vi })}</span>
+                    <span className="sm:hidden">{format(day, "EEEEE", { locale: enGB })}</span>
+                    <span className="hidden sm:inline">{format(day, "EEE", { locale: enGB })}</span>
                   </>
                 ) : (
-                  format(day, "EEE", { locale: vi })
+                  format(day, "EEE", { locale: enGB })
                 )}
               </p>
               <p
@@ -617,7 +617,7 @@ export function MultiDayView({
         <div className="flex shrink-0 border-b bg-muted/30">
           <div className="w-12 sm:w-14 shrink-0 border-r flex items-start justify-end px-2 py-1">
             <span className="text-[10px] font-medium text-muted-foreground">
-              Cả ngày
+              All day
             </span>
           </div>
           <div
@@ -681,7 +681,7 @@ export function MultiDayView({
       {isLoading && (
         <div className="flex-1 flex items-center justify-center">
           <p className="text-sm text-muted-foreground animate-pulse">
-            Đang tải…
+            Loading…
           </p>
         </div>
       )}

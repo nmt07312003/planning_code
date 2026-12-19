@@ -1,6 +1,6 @@
 import * as React from "react";
 import { format } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import type { TimeBlock } from "@open-sunsama/types";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui";
@@ -54,7 +54,7 @@ export function CalendarSidebar({
           {/* Header */}
           <div className="p-4 border-b">
             <h2 className="font-semibold">
-              {format(new Date(), "EEEE, d MMMM", { locale: vi })}
+              {format(new Date(), "EEEE, d MMMM", { locale: enGB })}
             </h2>
             <p className="text-sm text-muted-foreground">Today&apos;s schedule</p>
           </div>

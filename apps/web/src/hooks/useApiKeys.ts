@@ -45,15 +45,15 @@ export function useCreateApiKey() {
       queryClient.invalidateQueries({ queryKey: apiKeyKeys.lists() });
 
       toast({
-        title: "Đã tạo khóa API",
-        description: `Đã tạo "${response.apiKey.name}". Hãy sao chép ngay!`,
+        title: "API key created",
+        description: `Created "${response.apiKey.name}". Copy it now!`,
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Tạo khóa API thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to create API key",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });
@@ -76,15 +76,15 @@ export function useRevokeApiKey() {
       queryClient.invalidateQueries({ queryKey: apiKeyKeys.lists() });
 
       toast({
-        title: "Đã thu hồi khóa API",
-        description: "Khóa API đã bị thu hồi vĩnh viễn.",
+        title: "API key revoked",
+        description: "This API key has been permanently revoked.",
       });
     },
     onError: (error) => {
       toast({
         variant: "destructive",
-        title: "Thu hồi khóa API thất bại",
-        description: error instanceof Error ? error.message : "Lỗi không xác định",
+        title: "Unable to revoke API key",
+        description: error instanceof Error ? error.message : "Unknown error",
       });
     },
   });

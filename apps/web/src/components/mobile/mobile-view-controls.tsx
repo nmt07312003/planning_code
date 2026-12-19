@@ -13,17 +13,17 @@ import type { SortOption } from "@/components/kanban/kanban-board-toolbar";
 export type MobileTasksViewMode = "list" | "board";
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: "scheduledTime", label: "Giờ bắt đầu (sớm → muộn)" },
-  { value: "position", label: "Thủ công" },
-  { value: "priority-desc", label: "Ưu tiên (P0 → P3)" },
-  { value: "priority-asc", label: "Ưu tiên (P3 → P0)" },
-  { value: "createdAt-desc", label: "Ngày (mới nhất trước)" },
-  { value: "createdAt-asc", label: "Ngày (cũ nhất trước)" },
+  { value: "scheduledTime", label: "Start time (earliest first)" },
+  { value: "position", label: "Manual" },
+  { value: "priority-desc", label: "Priority (P0 → P3)" },
+  { value: "priority-asc", label: "Priority (P3 → P0)" },
+  { value: "createdAt-desc", label: "Date (newest first)" },
+  { value: "createdAt-asc", label: "Date (oldest first)" },
 ];
 
 const VIEWS = [
-  { mode: "list" as const, icon: List, label: "Danh sách" },
-  { mode: "board" as const, icon: LayoutGrid, label: "Bảng" },
+  { mode: "list" as const, icon: List, label: "List" },
+  { mode: "board" as const, icon: LayoutGrid, label: "Board" },
 ];
 
 interface MobileViewControlsProps {
@@ -53,7 +53,7 @@ export function MobileViewControls({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label="Tùy chọn xem"
+          aria-label="View options"
           className={cn(
             "relative flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors active:bg-muted",
             className
@@ -67,7 +67,7 @@ export function MobileViewControls({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
-          Chế độ xem
+          View
         </DropdownMenuLabel>
         <div className="mx-1 mb-1 grid grid-cols-2 gap-1 rounded-lg bg-muted/60 p-1">
           {VIEWS.map(({ mode, icon: Icon, label }) => (
@@ -89,7 +89,7 @@ export function MobileViewControls({
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
-          Sắp xếp
+          Sort
         </DropdownMenuLabel>
         {SORT_OPTIONS.map((option) => (
           <DropdownMenuItem

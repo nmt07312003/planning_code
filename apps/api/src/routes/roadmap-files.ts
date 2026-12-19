@@ -17,7 +17,7 @@ roadmapFilesRouter.post(
     const body = await c.req.parseBody();
     const file = body.file;
     if (!(file instanceof File))
-      throw new ValidationError("Chọn một tệp để tải lên.");
+      throw new ValidationError("Choose a file to upload.");
     const data = await store.save(
       c.get("userId"),
       file.name,

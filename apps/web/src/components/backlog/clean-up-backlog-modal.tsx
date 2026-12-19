@@ -23,11 +23,11 @@ const PRIORITY_DOT: Record<TaskPriority, string> = {
 
 /** Age buckets, ordered oldest-first so the stalest pile surfaces at the top. */
 const BUCKETS: Array<{ key: string; label: string; minDays: number }> = [
-  { key: "6mo", label: "Trên 6 tháng", minDays: 180 },
-  { key: "3-6mo", label: "3–6 tháng", minDays: 90 },
-  { key: "1-3mo", label: "1–3 tháng", minDays: 30 },
-  { key: "8-30d", label: "8–30 ngày", minDays: 8 },
-  { key: "0-7d", label: "7 ngày qua", minDays: 0 },
+  { key: "6mo", label: "Over 6 months", minDays: 180 },
+  { key: "3-6mo", label: "3–6 months", minDays: 90 },
+  { key: "1-3mo", label: "1–3 months", minDays: 30 },
+  { key: "8-30d", label: "8–30 days", minDays: 8 },
+  { key: "0-7d", label: "Last 7 days", minDays: 0 },
 ];
 
 function ageDays(task: Task): number {
@@ -39,15 +39,15 @@ function ageDays(task: Task): number {
 // Label thresholds mirror the bucket boundaries (days < 30 → days/weeks,
 // 30+ → months) so a row's age reads coherently within its section.
 function ageLabel(days: number): string {
-  if (days <= 0) return "hôm nay";
-  if (days < 7) return `${days} ngày`;
+  if (days <= 0) return "today";
+  if (days < 7) return `${days} days`;
   if (days < 30) {
     const weeks = Math.round(days / 7);
-    return `${weeks} tuần`;
+    return `${weeks} weeks`;
   }
   if (days < 365) {
     const months = Math.round(days / 30);
-    return `${months} tháng`;
+    return `${months} month`;
   }
   const years = Math.floor(days / 365);
   return `${years} year${years === 1 ? "" : "s"}`;
@@ -223,9 +223,9 @@ function CleanUpBacklogBody({ onClose }: { onClose: () => void }) {
   return (
     <>
       <DialogHeader className="space-y-0.5 px-5 py-4 text-left">
-        <DialogTitle className="text-base">Dọn mục Chưa lên lịch</DialogTitle>
+        <DialogTitle className="text-base">Clean up unscheduled tasks</DialogTitle>
         <DialogDescription className="text-xs">
-          {total} công việc chưa có ngày · cũ nhất trước
+          {total} unscheduled tasks · Oldest first
         </DialogDescription>
       </DialogHeader>
 
@@ -249,7 +249,7 @@ function CleanUpBacklogBody({ onClose }: { onClose: () => void }) {
             onClick={clearAll}
             className="rounded-md px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
           >
-            Bỏ chọn tất cả
+            Deselect all
           </button>
         )}
       </div>
@@ -270,9 +270,9 @@ function CleanUpBacklogBody({ onClose }: { onClose: () => void }) {
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-muted">
                 <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
               </div>
-              <p className="text-sm font-medium">Đã dọn sạch</p>
+              <p className="text-sm font-medium">All cleared</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Không còn công việc chưa lên lịch nào để xem.
+                No unscheduled tasks left to review.
               </p>
             </div>
           ) : (
@@ -291,7 +291,7 @@ function CleanUpBacklogBody({ onClose }: { onClose: () => void }) {
                       type="button"
                       onClick={() => toggleCollapse(group.key)}
                       className="shrink-0 text-muted-foreground"
-                      aria-label={isCollapsed ? "Mở rộng" : "Thu gọn"}
+                      aria-label={isCollapsed ? "Expand" : "Show less"}
                     >
                       <ChevronRight
                         className={cn(
@@ -309,7 +309,7 @@ function CleanUpBacklogBody({ onClose }: { onClose: () => void }) {
                           ? "opacity-100"
                           : "opacity-0 group-hover/sec:opacity-100"
                       )}
-                      aria-label={`Chọn ${group.label}`}
+                      aria-label={`Select ${group.label}`}
                     >
                       <CheckBox state={bucketState(group)} />
                     </button>
@@ -382,7 +382,7 @@ function CleanUpBacklogBody({ onClose }: { onClose: () => void }) {
       <DialogFooter className="flex-row items-center gap-2 border-t px-5 py-3 sm:justify-end">
         <div className="flex-1" />
         <Button variant="outline" onClick={onClose}>
-          Hủy
+          Cancel
         </Button>
         <Button
           variant="destructive"
@@ -399,9 +399,9 @@ function CleanUpBacklogBody({ onClose }: { onClose: () => void }) {
         <DialogContent className="max-w-sm">
           <DialogHeader className="text-left">
             <DialogTitle className="text-base">
-              Xóa vĩnh viễn {selectedTasks.length} công việc?
+              Permanently delete {selectedTasks.length} tasks?
             </DialogTitle>
-            <DialogDescription>Không thể hoàn tác.</DialogDescription>
+            <DialogDescription>This action cannot be undone.</DialogDescription>
           </DialogHeader>
           <div className="max-h-40 divide-y overflow-auto rounded-md border">
             {selectedTasks.slice(0, 4).map((task) => (
@@ -429,10 +429,10 @@ function CleanUpBacklogBody({ onClose }: { onClose: () => void }) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmOpen(false)}>
-              Hủy
+              Cancel
             </Button>
             <Button variant="destructive" onClick={handleConfirmDelete}>
-              Xóa {selectedTasks.length}
+              Delete {selectedTasks.length}
             </Button>
           </DialogFooter>
         </DialogContent>

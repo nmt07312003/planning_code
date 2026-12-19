@@ -7,7 +7,7 @@ import type { Command } from "./commands";
 export const TASK_COMMANDS: Command[] = [
   {
     id: "complete-task",
-    title: "Hoàn thành công việc",
+    title: "Complete task",
     shortcut: "C",
     category: "actions",
     keywords: ["complete", "done", "finish", "check", "mark"],
@@ -23,7 +23,7 @@ export const TASK_COMMANDS: Command[] = [
   },
   {
     id: "defer-next-week",
-    title: "Hoãn sang tuần sau",
+    title: "Postpone until next week",
     shortcut: "⇧Z",
     category: "actions",
     keywords: ["defer", "postpone", "next week", "later", "delay"],
@@ -46,7 +46,7 @@ export const TASK_COMMANDS: Command[] = [
   },
   {
     id: "move-to-backlog",
-    title: "Chuyển về Chưa lên lịch",
+    title: "Move to Unscheduled",
     shortcut: "Z",
     category: "actions",
     keywords: ["backlog", "unschedule", "remove date", "inbox"],
@@ -62,7 +62,7 @@ export const TASK_COMMANDS: Command[] = [
   },
   {
     id: "add-to-calendar",
-    title: "Thêm vào lịch",
+    title: "Add to calendar",
     shortcut: "X",
     category: "actions",
     keywords: ["schedule", "calendar", "time block", "plan"],
@@ -78,7 +78,7 @@ export const TASK_COMMANDS: Command[] = [
   },
   {
     id: "duplicate-task",
-    title: "Nhân bản công việc",
+    title: "Duplicate task",
     shortcut: "⌘D",
     category: "actions",
     keywords: ["duplicate", "copy", "clone"],
@@ -94,7 +94,7 @@ export const TASK_COMMANDS: Command[] = [
   },
   {
     id: "delete-task-cmd",
-    title: "Xóa công việc",
+    title: "Delete task",
     shortcut: "⌘⌫",
     category: "actions",
     keywords: ["delete", "remove", "trash", "discard"],

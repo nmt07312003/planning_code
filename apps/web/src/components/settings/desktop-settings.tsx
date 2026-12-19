@@ -81,19 +81,19 @@ export function DesktopSettings() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h2 className="text-lg font-semibold">Ứng dụng máy tính</h2>
+        <h2 className="text-lg font-semibold">Desktop app</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Tải ứng dụng máy tính để dùng nhanh hơn
+          Download the desktop app for quick access
         </p>
       </div>
 
       {/* Features */}
       <div className="grid grid-cols-2 gap-3">
         {[
-          { title: "Phím tắt toàn cục", desc: "Ghi nhanh từ bất cứ đâu" },
-          { title: "Khay hệ thống", desc: "Luôn sẵn sàng" },
-          { title: "Thông báo hệ thống", desc: "Không bỏ lỡ nhắc nhở" },
-          { title: "Dùng ngoại tuyến", desc: "Làm việc không cần mạng" },
+          { title: "Global shortcuts", desc: "Capture tasks from anywhere" },
+          { title: "System tray", desc: "Always within reach" },
+          { title: "System notifications", desc: "Stay on top of reminders" },
+          { title: "Offline access", desc: "Work without an internet connection" },
         ].map((feature) => (
           <div key={feature.title} className="flex items-start gap-2 p-3 rounded-lg bg-muted/30 border border-border/40">
             <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" />
@@ -112,7 +112,7 @@ export function DesktopSettings() {
         <div className="p-4 rounded-lg border border-primary/30 bg-primary/5">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium">Đề xuất cho máy của bạn</p>
+              <p className="text-sm font-medium">Recommended for your device</p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {PLATFORMS.find(p => p.key === detectedPlatform)?.name} • v{detectedRelease.version} • {formatFileSize(detectedRelease.fileSize)}
               </p>
@@ -120,7 +120,7 @@ export function DesktopSettings() {
             <Button asChild>
               <a href={detectedRelease.downloadUrl} download>
                 <Download className="h-4 w-4" />
-                Tải về
+                Download
               </a>
             </Button>
           </div>
@@ -129,7 +129,7 @@ export function DesktopSettings() {
 
       {/* All Platforms */}
       <div className="space-y-3">
-        <p className="text-sm font-medium">Mọi nền tảng</p>
+        <p className="text-sm font-medium">All platforms</p>
         <div className="space-y-2">
           {PLATFORMS.map((platform) => {
             const Icon = platform.icon;
@@ -165,12 +165,12 @@ export function DesktopSettings() {
                   <Button variant={isDetected ? "default" : "outline"} size="sm" asChild>
                     <a href={release.downloadUrl} download>
                       <Download className="h-3.5 w-3.5" />
-                      Tải về
+                      Download
                     </a>
                   </Button>
                 ) : (
                   <Button variant="outline" size="sm" disabled>
-                    Sắp ra mắt
+                    Coming soon
                   </Button>
                 )}
               </div>
@@ -187,7 +187,7 @@ export function DesktopSettings() {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
         >
-          Xem mọi phiên bản & nhật ký thay đổi
+          View all releases and changes
           <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>

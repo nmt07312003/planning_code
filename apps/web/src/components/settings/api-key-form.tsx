@@ -30,13 +30,13 @@ interface FormData {
 }
 
 const AVAILABLE_SCOPES = [
-  { id: "tasks:read", label: "Đọc công việc", description: "Xem công việc" },
-  { id: "tasks:write", label: "Ghi công việc", description: "Tạo, sửa, xóa công việc" },
-  { id: "time-blocks:read", label: "Đọc khung giờ", description: "Xem khung giờ" },
-  { id: "time-blocks:write", label: "Ghi khung giờ", description: "Tạo, sửa, xóa khung giờ" },
-  { id: "calendar:read", label: "Đọc lịch", description: "Xem sự kiện từ các lịch đã kết nối" },
-  { id: "ideas:read", label: "Đọc ý tưởng", description: "Xem bảng, cột, thẻ và danh sách ý tưởng" },
-  { id: "ideas:write", label: "Ghi ý tưởng", description: "Tạo, sửa và xóa ý tưởng" },
+  { id: "tasks:read", label: "Read tasks", description: "View tasks" },
+  { id: "tasks:write", label: "Write tasks", description: "Create, edit and delete tasks" },
+  { id: "time-blocks:read", label: "Read time blocks", description: "View time blocks" },
+  { id: "time-blocks:write", label: "Write time blocks", description: "Create, edit and delete time blocks" },
+  { id: "calendar:read", label: "Read calendars", description: "View events from connected calendars" },
+  { id: "ideas:read", label: "Read ideas", description: "View boards, columns, cards and idea lists" },
+  { id: "ideas:write", label: "Write ideas", description: "Create, edit and delete ideas" },
 ] as const;
 
 interface ApiKeyFormProps {
@@ -104,9 +104,9 @@ export function ApiKeyForm({
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Tạo khóa API</DialogTitle>
+          <DialogTitle>Create API key</DialogTitle>
           <DialogDescription>
-            Tạo khóa API mới để ứng dụng bên ngoài truy cập Life Planner
+            Create an API key to give external apps access to Life Planner
           </DialogDescription>
         </DialogHeader>
 
@@ -114,18 +114,18 @@ export function ApiKeyForm({
           <div className="space-y-4 py-4">
             {/* Name Input */}
             <div className="space-y-2">
-              <Label htmlFor="name">Tên khóa *</Label>
+              <Label htmlFor="name">Key name *</Label>
               <Input
                 id="name"
-                placeholder="vd: Tích hợp của tôi"
-                {...register("name", { required: "Cần nhập tên" })}
+                placeholder="e.g. My integration"
+                {...register("name", { required: "Name required" })}
                 disabled={isLoading}
               />
               {errors.name && (
                 <p className="text-sm text-destructive">{errors.name.message}</p>
               )}
               <p className="text-xs text-muted-foreground">
-                Tên mô tả để bạn nhận ra khóa này
+                Choose a name that helps you identify this key
               </p>
             </div>
 
@@ -140,13 +140,13 @@ export function ApiKeyForm({
                 min={new Date().toISOString().split("T")[0]}
               />
               <p className="text-xs text-muted-foreground">
-                Để trống nếu không muốn hết hạn
+                Leave blank for no expiry
               </p>
             </div>
 
             {/* Scopes */}
             <div className="space-y-2">
-              <Label>Quyền</Label>
+              <Label>Permissions</Label>
               <div className="grid gap-2">
                 {AVAILABLE_SCOPES.map((scope) => (
                   <label
@@ -184,11 +184,11 @@ export function ApiKeyForm({
               onClick={handleClose}
               disabled={isLoading}
             >
-              Hủy
+              Cancel
             </Button>
             <Button type="submit" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Tạo khóa
+              Create key
             </Button>
           </DialogFooter>
         </form>

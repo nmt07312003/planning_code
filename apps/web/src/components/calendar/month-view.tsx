@@ -13,7 +13,7 @@ import {
   startOfDay,
   endOfDay,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import type { CalendarEvent, TimeBlock } from "@open-sunsama/types";
 import { cn } from "@/lib/utils";
 import { declinedEventClass } from "@/lib/declined-event";
@@ -31,8 +31,8 @@ interface MonthViewProps {
   onBlockClick?: (block: TimeBlock) => void;
 }
 
-const WEEKDAY_LABELS_SUN = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
-const WEEKDAY_LABELS_MON = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const WEEKDAY_LABELS_SUN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAY_LABELS_MON = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 interface DayCellEntries {
   events: CalendarEvent[];
@@ -133,7 +133,7 @@ export function MonthView({
       {isLoading && (
         <div className="flex-1 flex items-center justify-center">
           <p className="text-sm text-muted-foreground animate-pulse">
-            Đang tải…
+            Loading…
           </p>
         </div>
       )}
@@ -217,7 +217,7 @@ export function MonthView({
                   !inCurrentMonth && "bg-muted/20",
                   weekend && inCurrentMonth && "bg-muted/10"
                 )}
-                aria-label={`${format(day, "d MMMM, yyyy", { locale: vi })}${
+                aria-label={`${format(day, "d MMMM, yyyy", { locale: enGB })}${
                   totalEntries > 0
                     ? `, ${totalEntries} event${totalEntries === 1 ? "" : "s"}`
                     : ""

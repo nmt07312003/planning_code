@@ -119,7 +119,7 @@ export function IdeaColumnView({
             <button
               {...attributes}
               {...listeners}
-              aria-label="Kéo để sắp xếp cột"
+              aria-label="Drag to reorder columns"
               className="flex w-0 shrink-0 cursor-grab touch-none items-center overflow-hidden text-muted-foreground/70 opacity-0 transition-all duration-150 group-hover/colhead:mr-1 group-hover/colhead:w-4 group-hover/colhead:opacity-100 active:cursor-grabbing"
             >
               <GripVertical className="h-4 w-4 shrink-0" />
@@ -132,7 +132,7 @@ export function IdeaColumnView({
               <DropdownMenuTrigger asChild>
                 <button
                   className="ml-auto flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground"
-                  aria-label="Thao tác cột"
+                  aria-label="Column actions"
                 >
                   <MoreHorizontal className="h-3.5 w-3.5" />
                 </button>
@@ -145,7 +145,7 @@ export function IdeaColumnView({
                   }}
                 >
                   <Pencil className="mr-2 h-4 w-4" />
-                  Đổi tên
+                  Rename
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   disabled={!canDelete}
@@ -156,7 +156,7 @@ export function IdeaColumnView({
                   onClick={() => canDelete && deleteColumn.mutate(column.id)}
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
-                  Xóa cột
+                  Delete column
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -186,7 +186,7 @@ export function IdeaColumnView({
               shows just its "Thêm ý tưởng" button below. */}
           {ideas.length === 0 && isDragActive && !isFiltering && (
             <div className="rounded-lg border border-dashed border-border/60 px-2.5 py-4 text-center text-xs leading-relaxed text-muted-foreground">
-              Thả vào đây
+              Drop here
             </div>
           )}
         </div>
@@ -198,7 +198,7 @@ export function IdeaColumnView({
         className="flex shrink-0 items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
       >
         <Plus className="h-4 w-4" />
-        Thêm ý tưởng
+        Add idea
       </button>
 
       {addOpen && (

@@ -20,7 +20,7 @@ export function TimeBlockTitleSection({
       onChange={(e) => onChange(e.target.value)}
       onBlur={onBlur}
       className="border-none shadow-none text-base font-medium p-0 h-auto focus-visible:ring-0 bg-transparent"
-      placeholder="Tiêu đề khung giờ"
+      placeholder="Time block title"
     />
   );
 }
@@ -75,14 +75,14 @@ export function TimeRangeSection({
 }
 
 export const COLOR_OPTIONS = [
-  { value: "#3B82F6", label: "Xanh dương" },
-  { value: "#22C55E", label: "Xanh lá" },
-  { value: "#F59E0B", label: "Hổ phách" },
-  { value: "#EF4444", label: "Đỏ" },
-  { value: "#A855F7", label: "Tím" },
-  { value: "#EC4899", label: "Hồng" },
-  { value: "#6366F1", label: "Chàm" },
-  { value: "#0EA5E9", label: "Xanh trời" },
+  { value: "#3B82F6", label: "Blue" },
+  { value: "#22C55E", label: "Green" },
+  { value: "#F59E0B", label: "Amber" },
+  { value: "#EF4444", label: "Red" },
+  { value: "#A855F7", label: "Purple" },
+  { value: "#EC4899", label: "Pink" },
+  { value: "#6366F1", label: "Indigo" },
+  { value: "#0EA5E9", label: "Sky blue" },
 ];
 
 interface ColorSectionProps {
@@ -130,14 +130,14 @@ export function TimeBlockNotesSection({
     <div className="space-y-2">
       <Label htmlFor="block-notes" className="flex items-center gap-2">
         <FileText className="h-4 w-4" />
-        Ghi chú
+        Notes
       </Label>
       <Textarea
         id="block-notes"
         value={notes}
         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
         onBlur={onBlur}
-        placeholder="Thêm ghi chú..."
+        placeholder="Add notes…"
         rows={4}
       />
     </div>

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { format, isSameDay } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import {
   CalendarDays,
   Clock,
@@ -102,19 +102,19 @@ function formatEventTime(event: CalendarEvent): string {
     const startDateStr = start.toISOString().slice(0, 10);
     const endDateStr = end.toISOString().slice(0, 10);
     if (startDateStr === endDateStr) {
-      return format(start, "EEEE, d MMMM, yyyy", { locale: vi });
+      return format(start, "EEEE, d MMMM, yyyy", { locale: enGB });
     }
     const inclusiveEnd = new Date(end.getTime() - 24 * 60 * 60 * 1000);
     if (startDateStr === inclusiveEnd.toISOString().slice(0, 10)) {
-      return format(start, "EEEE, d MMMM, yyyy", { locale: vi });
+      return format(start, "EEEE, d MMMM, yyyy", { locale: enGB });
     }
-    return `${format(start, "d/M/yyyy", { locale: vi })} → ${format(inclusiveEnd, "d/M/yyyy", { locale: vi })}`;
+    return `${format(start, "d/M/yyyy", { locale: enGB })} → ${format(inclusiveEnd, "d/M/yyyy", { locale: enGB })}`;
   }
 
   if (isSameDay(start, end)) {
-    return `${format(start, "EEEE, d MMMM, yyyy", { locale: vi })} · ${format(start, timePattern())} – ${format(end, timePattern())}`;
+    return `${format(start, "EEEE, d MMMM, yyyy", { locale: enGB })} · ${format(start, timePattern())} – ${format(end, timePattern())}`;
   }
-  return `${format(start, `d/M, ${timePattern()}`, { locale: vi })} → ${format(end, `d/M, ${timePattern()}`, { locale: vi })}`;
+  return `${format(start, `d/M, ${timePattern()}`, { locale: enGB })} → ${format(end, `d/M, ${timePattern()}`, { locale: enGB })}`;
 }
 
 /**
@@ -332,7 +332,7 @@ export function CalendarEventDetailSheet({
   if (!seenOpenRef.current) return null;
 
   const color = event?.calendar?.color ?? "#6B7280";
-  const calendarName = event?.calendar?.name ?? "Lịch bên ngoài";
+  const calendarName = event?.calendar?.name ?? "External calendar";
   const canEdit = !!event && !calendarReadOnly;
 
   const handleCreateTask = () => {
@@ -360,8 +360,8 @@ export function CalendarEventDetailSheet({
     if (!trimmedTitle) {
       toast({
         variant: "destructive",
-        title: "Cần nhập tiêu đề",
-        description: "Sự kiện phải có tiêu đề.",
+        title: "Title required",
+        description: "Enter an event title.",
       });
       return;
     }
@@ -382,16 +382,16 @@ export function CalendarEventDetailSheet({
     ) {
       toast({
         variant: "destructive",
-        title: "Ngày không hợp lệ",
-        description: "Vui lòng nhập ngày bắt đầu và kết thúc hợp lệ.",
+        title: "Invalid date",
+        description: "Enter valid start and end dates.",
       });
       return;
     }
     if (endDate <= startDate) {
       toast({
         variant: "destructive",
-        title: "Giờ kết thúc phải sau giờ bắt đầu",
-        description: "Giờ kết thúc của sự kiện phải sau giờ bắt đầu.",
+        title: "End time must be after start time",
+        description: "The event must end after it starts.",
       });
       return;
     }
@@ -433,7 +433,7 @@ export function CalendarEventDetailSheet({
               }),
         },
       });
-      toast({ title: "Đã cập nhật sự kiện" });
+      toast({ title: "Event updated" });
       setIsEditing(false);
     } catch {
       // Mutation hook already toasted the error and rolled back state.
@@ -448,7 +448,7 @@ export function CalendarEventDetailSheet({
         rangeFrom,
         rangeTo,
       });
-      toast({ title: "Đã xóa sự kiện" });
+      toast({ title: "Event deleted" });
       setConfirmDeleteOpen(false);
       onOpenChange(false);
     } catch {
@@ -475,14 +475,14 @@ export function CalendarEventDetailSheet({
                   onChange={(e) =>
                     setEditState({ ...editState, title: e.target.value })
                   }
-                  placeholder="Tiêu đề sự kiện"
+                  placeholder="Event title"
                   className="h-9 text-base font-semibold"
                   disabled={isMutating}
                   autoFocus
                 />
               ) : (
                 <SheetTitle className="text-base font-semibold leading-snug">
-                  {event?.title || "Sự kiện không tên"}
+                  {event?.title || "Untitled event"}
                 </SheetTitle>
               )}
             </div>
@@ -500,7 +500,7 @@ export function CalendarEventDetailSheet({
                 <span className="ml-auto text-muted-foreground">
                   {rsvpStatus === "accepted" && "Going"}
                   {rsvpStatus === "declined" && "Declined"}
-                  {rsvpStatus === "tentative" && "Có thể"}
+                  {rsvpStatus === "tentative" && "Maybe"}
                   {rsvpStatus === "needsAction" && "Awaiting reply"}
                 </span>
               )}
@@ -527,12 +527,10 @@ export function CalendarEventDetailSheet({
                     />
                     <div className="text-xs">
                       <p className="font-medium text-amber-700 dark:text-amber-300">
-                        Sự kiện lặp lại · toàn bộ chuỗi
+                        Recurring event · Entire series
                       </p>
                       <p className="mt-0.5 text-amber-700/80 dark:text-amber-300/80">
-                        iCloud không hỗ trợ sửa từng lần —
-                        mọi thay đổi ở đây áp dụng cho tất cả các lần.
-                        Để sửa một lần, hãy dùng ứng dụng Lịch iCloud.
+                        iCloud applies these changes to the entire series. To edit one occurrence, use iCloud Calendar.
                       </p>
                     </div>
                   </div>
@@ -544,11 +542,10 @@ export function CalendarEventDetailSheet({
                     />
                     <div className="text-xs">
                       <p className="font-medium text-foreground/80">
-                        Sự kiện lặp lại · lần này
+                        Recurring event · This occurrence
                       </p>
                       <p className="mt-0.5 text-muted-foreground">
-                        Thay đổi ở đây chỉ áp dụng cho lần này. Để
-                        sửa cả chuỗi, hãy dùng ứng dụng lịch gốc.
+                        Changes apply only to this occurrence. Edit the series in the original calendar app.
                       </p>
                     </div>
                   </div>
@@ -585,7 +582,7 @@ export function CalendarEventDetailSheet({
                       {updateMutation.isPending && (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       )}
-                      Lưu thay đổi
+                      Save changes
                     </Button>
                     <Button
                       onClick={handleCancelEdit}
@@ -593,7 +590,7 @@ export function CalendarEventDetailSheet({
                       className="w-full justify-center"
                       variant="outline"
                     >
-                      Hủy
+                      Cancel
                     </Button>
                   </>
                 ) : (
@@ -605,7 +602,7 @@ export function CalendarEventDetailSheet({
                         variant={meetingUrlFor(event) ? "outline" : "default"}
                       >
                         <Pencil className="mr-2 h-4 w-4" />
-                        Sửa sự kiện
+                        Edit event
                       </Button>
                     )}
                     <Button
@@ -615,7 +612,7 @@ export function CalendarEventDetailSheet({
                       variant={canEdit ? "outline" : "default"}
                     >
                       <Plus className="mr-2 h-4 w-4" />
-                      Tạo công việc từ sự kiện
+                      Create task from event
                     </Button>
                     {/* Intentionally no "Mở trong ứng dụng lịch" link — the
                         in-app sheet supports full edit/delete and is
@@ -628,7 +625,7 @@ export function CalendarEventDetailSheet({
                         variant="ghost"
                       >
                         <Trash2 className="mr-2 h-4 w-4" />
-                        Xóa sự kiện
+                        Delete event
                       </Button>
                     )}
                   </>
@@ -637,7 +634,7 @@ export function CalendarEventDetailSheet({
 
               {!canEdit && !isEditing && (
                 <p className="pt-2 text-[11px] text-muted-foreground/70">
-                  Lịch này chỉ đọc — không thể sửa hay xóa sự kiện ở đây.
+                  This calendar is read-only. Events cannot be edited or deleted here.
                 </p>
               )}
             </div>
@@ -648,9 +645,9 @@ export function CalendarEventDetailSheet({
       <Dialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Xóa sự kiện này?</DialogTitle>
+            <DialogTitle>Delete this event?</DialogTitle>
             <DialogDescription>
-              Sự kiện cũng sẽ bị xóa khỏi ứng dụng lịch gốc. Không thể hoàn tác.
+              This also deletes the event from the original calendar. This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-2">
@@ -659,7 +656,7 @@ export function CalendarEventDetailSheet({
               onClick={() => setConfirmDeleteOpen(false)}
               disabled={deleteMutation.isPending}
             >
-              Hủy
+              Cancel
             </Button>
             <Button
               variant="destructive"
@@ -669,7 +666,7 @@ export function CalendarEventDetailSheet({
               {deleteMutation.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Xóa
+              Delete
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -696,9 +693,9 @@ function canAnswerInvitation(event: CalendarEvent): boolean {
 }
 
 const RSVP_OPTIONS: Array<{ value: CalendarRsvpResponse; label: string }> = [
-  { value: "accepted", label: "Có" },
-  { value: "tentative", label: "Có thể" },
-  { value: "declined", label: "Không" },
+  { value: "accepted", label: "Yes" },
+  { value: "tentative", label: "Maybe" },
+  { value: "declined", label: "No" },
 ];
 
 const ATTENDEE_STATUS_DOT: Record<string, string> = {
@@ -729,16 +726,16 @@ function ViewBody({
         <Button asChild className="w-full justify-center">
           <a href={meetingUrl} target="_blank" rel="noopener noreferrer">
             <Video className="mr-2 h-4 w-4" />
-            Tham gia cuộc họp
+            Join meeting
           </a>
         </Button>
       )}
       {canRsvp && (
         <div className="flex items-center gap-3 text-sm">
-          <span className="text-muted-foreground">Bạn tham gia?</span>
+          <span className="text-muted-foreground">Going?</span>
           <div
             role="radiogroup"
-            aria-label="Câu trả lời của bạn"
+            aria-label="Your response"
             className="flex flex-1 gap-1 rounded-md bg-muted/60 p-0.5"
           >
             {RSVP_OPTIONS.map((option) => {
@@ -831,7 +828,7 @@ function AttendeeList({ attendees }: { attendees: CalendarEventAttendee[] }) {
               </span>
               {a.organizer && (
                 <span className="flex-shrink-0 text-[11px] text-muted-foreground">
-                  Người tổ chức
+                  Organiser
                 </span>
               )}
             </li>
@@ -844,8 +841,8 @@ function AttendeeList({ attendees }: { attendees: CalendarEventAttendee[] }) {
             className="text-xs text-muted-foreground hover:text-foreground"
           >
             {expanded
-              ? "Thu gọn"
-              : `Hiện tất cả ${attendees.length} khách`}
+              ? "Show less"
+              : `Show all ${attendees.length} guests`}
           </button>
         )}
       </div>
@@ -866,7 +863,7 @@ function EditForm({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <Label htmlFor="event-allday" className="text-sm font-medium">
-          Cả ngày
+          All day
         </Label>
         <Switch
           id="event-allday"
@@ -909,7 +906,7 @@ function EditForm({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="event-start" className="text-xs text-muted-foreground">
-            Bắt đầu
+            Start
           </Label>
           <Input
             id="event-start"
@@ -921,7 +918,7 @@ function EditForm({
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="event-end" className="text-xs text-muted-foreground">
-            Kết thúc
+            End
           </Label>
           <Input
             id="event-end"
@@ -935,26 +932,26 @@ function EditForm({
 
       <div className="space-y-1.5">
         <Label htmlFor="event-location" className="text-xs text-muted-foreground">
-          Địa điểm
+          Location
         </Label>
         <Input
           id="event-location"
           value={state.location}
           disabled={disabled}
-          placeholder="Thêm địa điểm"
+          placeholder="Add location"
           onChange={(e) => setState({ ...state, location: e.target.value })}
         />
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="event-description" className="text-xs text-muted-foreground">
-          Mô tả
+          Description
         </Label>
         <Textarea
           id="event-description"
           value={state.description}
           disabled={disabled}
-          placeholder="Thêm ghi chú"
+          placeholder="Add notes"
           rows={4}
           onChange={(e) => setState({ ...state, description: e.target.value })}
         />

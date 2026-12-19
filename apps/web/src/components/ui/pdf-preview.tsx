@@ -39,7 +39,7 @@ export default function PdfPreview({ url }: { url: string }) {
       })
       .catch(() => {
         if (active)
-          setError("Chưa đọc được PDF này. Bạn có thể tải bản gốc về máy.");
+          setError("Unable to display this PDF. Download the original file.");
       });
     return () => {
       active = false;
@@ -96,7 +96,7 @@ export default function PdfPreview({ url }: { url: string }) {
       .catch((error) => {
         if (active && error.name !== "RenderingCancelledException") {
           setError(
-            "Chưa hiện được trang này. Bạn thử chuyển trang hoặc tải bản gốc nhé."
+            "Unable to display this page. Try another page or download the original."
           );
           setRendering(false);
         }
@@ -112,7 +112,7 @@ export default function PdfPreview({ url }: { url: string }) {
         <Button
           size="icon"
           variant="ghost"
-          aria-label="Trang PDF trước"
+          aria-label="Previous PDF page"
           disabled={!pdf || page <= 1}
           onClick={() => setPage((n) => n - 1)}
         >
@@ -133,7 +133,7 @@ export default function PdfPreview({ url }: { url: string }) {
         <Button
           size="icon"
           variant="ghost"
-          aria-label="Thu nhỏ PDF"
+          aria-label="Zoom out"
           disabled={zoom <= 0.5}
           onClick={() => setZoom((n) => Math.max(0.5, n - 0.25))}
         >
@@ -143,7 +143,7 @@ export default function PdfPreview({ url }: { url: string }) {
         <Button
           size="icon"
           variant="ghost"
-          aria-label="Phóng to PDF"
+          aria-label="Zoom in"
           disabled={zoom >= 2}
           onClick={() => setZoom((n) => Math.min(2, n + 0.25))}
         >
@@ -165,7 +165,7 @@ export default function PdfPreview({ url }: { url: string }) {
             className="flex items-center justify-center gap-2 p-2 text-xs"
           >
             <Loader2 className="h-4 w-4 animate-spin" />
-            Đang đọc PDF…
+            Loading PDF…
           </p>
         )}
         <canvas

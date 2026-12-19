@@ -19,7 +19,7 @@ interface ViewSearchProps {
 export function ViewSearch({
   value,
   onChange,
-  placeholder = "Tìm kiếm…",
+  placeholder = "Search…",
   label,
   className,
 }: ViewSearchProps) {
@@ -41,7 +41,7 @@ export function ViewSearch({
       <button
         type="button"
         onClick={openSearch}
-        aria-label="Tìm kiếm"
+        aria-label="Search"
         className={cn(
           "flex h-8 items-center gap-1.5 rounded-md border border-input px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
           className
@@ -82,7 +82,7 @@ export function ViewSearch({
         <button
           type="button"
           onClick={close}
-          aria-label="Xóa tìm kiếm"
+          aria-label="Clear search"
           className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           <X className="h-3.5 w-3.5" />

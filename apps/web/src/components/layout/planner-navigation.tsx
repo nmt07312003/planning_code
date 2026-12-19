@@ -21,89 +21,89 @@ import {
 
 const screens = {
   "/app/dashboard": {
-    title: "Tổng quan",
-    description: "Lên kế hoạch và xếp giờ cho tuần của bạn",
+    title: "Overview",
+    description: "Plan your week and schedule tasks",
   },
   "/app/calendar": {
-    title: "Lịch chi tiết",
-    description: "Xem theo ngày, kéo giờ và điều chỉnh thời lượng",
+    title: "Calendar",
+    description: "Drag time blocks to reschedule or resize them",
   },
   "/app/board": {
-    title: "Bảng công việc",
-    description: "Tick hoàn thành, sửa chi tiết và chia việc con",
+    title: "Task board",
+    description: "Complete tasks, edit details and add subtasks",
   },
   "/app/tasks": {
-    title: "Danh sách công việc",
-    description: "Tìm, lọc và xem tất cả công việc",
+    title: "Task list",
+    description: "Search, filter and view all tasks",
   },
   "/app/activities": {
-    title: "Thư viện việc",
-    description: "Tạo mẫu để thêm vào nhiều ngày",
+    title: "Task library",
+    description: "Create reusable task templates",
   },
   "/app/focus": {
-    title: "Tập trung",
-    description: "Chọn việc theo ngày và xem lịch sử tập trung",
+    title: "Focus",
+    description: "Choose a task by date and review your focus sessions",
   },
   "/app/analytics": {
-    title: "Thống kê",
-    description: "Nhìn lại tiến độ và thời gian của bạn",
+    title: "Statistics",
+    description: "Review your progress and time spent",
   },
   "/app/review": {
-    title: "Nhìn lại & giải trình",
-    description: "Ghi lý do cho những cam kết bị bỏ lỡ",
+    title: "Daily review",
+    description: "Record why you missed a commitment",
   },
   "/app/streaks": {
-    title: "Giữ chuỗi",
-    description: "Theo dõi những điều bạn muốn duy trì",
+    title: "Streaks",
+    description: "Track the habits you want to maintain",
   },
   "/app/nbteaa": {
-    title: "Dành cho nbteaa",
-    description: "Kế hoạch riêng và khu vườn của bạn",
+    title: "For nbteaa",
+    description: "Your personal plans and garden",
   },
   "/app/ideas": {
-    title: "Lộ trình",
-    description: "Chia mục tiêu lớn thành những bước nhỏ",
+    title: "Roadmap",
+    description: "Break big goals into smaller steps",
   },
   "/app/more": {
-    title: "Thêm",
-    description: "Các góc khác trong không gian của bạn",
+    title: "More",
+    description: "Explore your workspace",
   },
 } as const;
 const steps = [
   {
     to: "/app/activities",
-    title: "1. Tạo mẫu trong Thư viện việc",
-    text: "Lưu việc hay làm như học tiếng Anh, rồi chọn những ngày muốn thêm.",
+    title: "1. Create a template in the task library",
+    text: "Save a recurring activity like studying English, then pick the days to add it to.",
   },
   {
     to: "/app/dashboard",
-    title: "2. Xếp kế hoạch ở Tổng quan",
-    text: "Chọn việc cho ngày, kéo vào giờ trống. Nút thùng rác dùng để xóa việc đã xếp.",
+    title: "2. Plan your week in Overview",
+    text: "Choose tasks for the day and drag them into free time slots. Use the bin icon to delete a scheduled task.",
   },
   {
     to: "/app/board",
-    title: "3. Làm và tick ở Bảng công việc",
-    text: "Một tuần hiển thị từ Thứ Hai đến Chủ Nhật; dùng mũi tên để đổi tuần. Chọn Một ngày để tập trung vào ngày đã chọn. Mở việc để ghi chú, chia việc con hoặc bắt đầu tập trung.",
+    title: "3. Check off tasks on the task board",
+    text: "Weeks run from Monday to Sunday. Use the arrows to change weeks or select Day to focus on one date. Open a task to add notes, create subtasks or start a focus session.",
   },
   {
     to: "/app/calendar",
-    title: "Cần xem kỹ giờ? Mở Lịch chi tiết",
-    text: "Đây là cùng dữ liệu với Tổng quan và Bảng công việc. Sửa ở đâu cũng được cập nhật.",
+    title: "View your schedule in Calendar",
+    text: "Calendar, Overview and the task board share the same tasks. Changes appear in all three views.",
   },
   {
     to: "/app/ideas",
-    title: "Theo dõi từng bước trong Lộ trình",
-    text: "Bấm vòng tròn cạnh tên để hoàn thành. Tên được gạch, ghi chú vẫn giữ; bấm lại để mở lại bước đó.",
+    title: "Track each step on your roadmap",
+    text: "Select the circle next to a step to mark it complete. Your notes stay in place. Select it again to reopen the step.",
   },
   {
     to: "/app/streaks",
-    title: "Giữ chuỗi cho một nhóm thói quen",
-    text: "Gộp Reading, Listening vào Học tiếng Anh hoặc nhiều bài tập vào Tập gym. Hoàn thành đủ mục tiêu trong đúng ngày mới tính chuỗi; mở app không tự cộng.",
+    title: "Track a group of habits together",
+    text: "Group reading and listening under English or combine several gym exercises. Only tasks completed on the scheduled day count towards the daily target.",
   },
   {
     to: "/app/analytics",
-    title: "Tự check hành trình 30 ngày",
-    text: "Ở cuối Thống kê, bấm Bắt đầu hành trình rồi tự check từng ngày. Độc lập với công việc và Giữ chuỗi; bấm lại một ô để bỏ check.",
+    title: "Check in on a 30-day journey",
+    text: "Select Start journey at the bottom of Statistics. Check in manually each day, independently of tasks and streaks. Select a day again to undo a check-in.",
   },
 ] as const;
 
@@ -124,9 +124,9 @@ export function PlannerNavigation() {
             : void router.navigate({ to: "/app/dashboard" })
         }
         className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-        title="Quay lại màn hình vừa xem"
+        title="Go back to the previous screen"
       >
-        <ArrowLeft className="h-3.5 w-3.5" /> Quay lại
+        <ArrowLeft className="h-3.5 w-3.5" /> Back
       </button>
       <div className="min-w-0 border-l border-border pl-3">
         <p className="truncate font-semibold">{screen.title}</p>
@@ -136,26 +136,26 @@ export function PlannerNavigation() {
       </div>
       <a
         href="/finance/"
-        aria-label="Chuyển sang Thu chi"
-        title="Chuyển sang Thu chi"
+        aria-label="Switch to Finance"
+        title="Switch to Finance"
         className="ml-auto inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 font-medium text-primary hover:bg-primary/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
       >
         <Wallet className="h-4 w-4" />
-        <span className="hidden sm:inline">Chuyển sang Thu chi</span>
+        <span className="hidden sm:inline">Switch to Finance</span>
       </a>
       <a
         href="/investment/"
-        aria-label="Chuyển sang Đầu tư"
-        title="Chuyển sang Đầu tư"
+        aria-label="Switch to Investments"
+        title="Switch to Investments"
         className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 font-medium text-primary hover:bg-primary/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
       >
         <TrendingUp className="h-4 w-4" />
-        <span className="hidden sm:inline">Đầu tư</span>
+        <span className="hidden sm:inline">Investments</span>
       </a>
       <Link
         to="/"
-        aria-label="Trang chọn chức năng"
-        title="Chọn Lịch, Thu chi hoặc Đầu tư"
+        aria-label="Home"
+        title="Choose Planner, Finance or Investments"
         className="inline-flex min-h-8 shrink-0 items-center justify-center rounded-lg px-2 text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         <House className="h-4 w-4" />
@@ -166,7 +166,7 @@ export function PlannerNavigation() {
             type="button"
             className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg bg-primary/5 px-2.5 font-medium text-primary hover:bg-primary/10"
           >
-            <CircleHelp className="h-3.5 w-3.5" /> Cách dùng
+            <CircleHelp className="h-3.5 w-3.5" /> How to use
           </button>
         </PopoverTrigger>
         <PopoverContent

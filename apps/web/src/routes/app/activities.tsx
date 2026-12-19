@@ -46,10 +46,10 @@ const ActivityScheduleDialog = React.lazy(() =>
 );
 
 const PRIORITIES: { id: TaskPriority; label: string; dot: string }[] = [
-  { id: "P0", label: "Khẩn cấp", dot: "bg-red-400" },
-  { id: "P1", label: "Cao", dot: "bg-amber-400" },
-  { id: "P2", label: "Bình thường", dot: "bg-indigo-400" },
-  { id: "P3", label: "Thấp", dot: "bg-slate-400" },
+  { id: "P0", label: "Urgent", dot: "bg-red-400" },
+  { id: "P1", label: "High", dot: "bg-amber-400" },
+  { id: "P2", label: "Normal", dot: "bg-indigo-400" },
+  { id: "P3", label: "Low", dot: "bg-slate-400" },
 ];
 
 interface FormState {
@@ -87,14 +87,14 @@ function toForm(a: LibraryActivity): FormState {
 /** Validates the form; returns the activity input or an error message. */
 function fromForm(f: FormState): { value?: ActivityInput; error?: string } {
   const title = f.title.trim();
-  if (!title) return { error: "Hãy nhập tên hoạt động." };
+  if (!title) return { error: "Enter an activity name." };
   let estimatedMins: number | undefined;
   if (f.duration.trim()) {
     const mins = parseDuration(f.duration);
     if (mins === null || mins < 5) {
       return {
         error:
-          "Ước lượng không hợp lệ. Thử 45, 1h30 hoặc 1:30 (tối thiểu 5 phút).",
+          "Enter an estimate of at least 5 minutes, such as 45, 1h30 or 1:30.",
       };
     }
     estimatedMins = mins;
@@ -129,23 +129,23 @@ function ActivityFields({
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_140px]">
         <label className="space-y-1">
           <span className="text-[12px] text-muted-foreground">
-            Tên hoạt động
+            Activity name
           </span>
           <input
             autoFocus={autoFocus}
             value={form.title}
             maxLength={200}
             onChange={(e) => onChange({ ...form, title: e.target.value })}
-            placeholder="vd: Chạy bộ, Học tiếng Anh"
+            placeholder="e.g. Running, Studying English"
             className={input}
           />
         </label>
         <label className="space-y-1">
-          <span className="text-[12px] text-muted-foreground">Ước lượng</span>
+          <span className="text-[12px] text-muted-foreground">Estimated time</span>
           <input
             value={form.duration}
             onChange={(e) => onChange({ ...form, duration: e.target.value })}
-            placeholder="vd: 1h30"
+            placeholder="e.g. 1h30"
             className={input}
           />
           {preview !== null && (
@@ -158,13 +158,13 @@ function ActivityFields({
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="space-y-1">
-          <span className="block text-[12px] text-muted-foreground">Màu</span>
+          <span className="block text-[12px] text-muted-foreground">Colour</span>
           <div className="flex gap-1.5">
             {ACTIVITY_COLORS.map((c) => (
               <button
                 key={c}
                 type="button"
-                aria-label={`Màu ${c}`}
+                aria-label={`Colour ${c}`}
                 aria-pressed={form.color === c}
                 onClick={() => onChange({ ...form, color: c })}
                 className={cn(
@@ -178,7 +178,7 @@ function ActivityFields({
         </div>
         <div className="space-y-1">
           <span className="block text-[12px] text-muted-foreground">
-            Ưu tiên
+            Priority
           </span>
           <div className="flex gap-1">
             {PRIORITIES.map((p) => (
@@ -205,7 +205,7 @@ function ActivityFields({
 
       <div className="space-y-1">
         <span className="block text-[12px] text-muted-foreground">
-          Biểu tượng
+          Icon
         </span>
         <ActivityIconPicker
           value={form.icon}
@@ -218,11 +218,10 @@ function ActivityFields({
         <span>
           <span className="flex items-center gap-2 text-sm font-medium">
             <Flame className="h-4 w-4 text-pastel-peach-fg" />
-            Giữ chuỗi riêng cho hoạt động này
+            Track a separate streak for this activity
           </span>
           <span className="mt-1 block text-xs text-muted-foreground">
-            Lên lịch và hoàn thành một việc để nối chuỗi riêng. Muốn gộp
-            Reading, Listening hoặc các bài gym, tạo nhóm ở trang Giữ chuỗi.
+            Complete a scheduled task to extend its streak. To track several activities together, create a group in Streaks.
           </span>
         </span>
         <Switch
@@ -230,13 +229,13 @@ function ActivityFields({
           onCheckedChange={(streakEnabled) =>
             onChange({ ...form, streakEnabled })
           }
-          aria-label="Giữ chuỗi cho hoạt động này"
+          aria-label="Track a streak for this activity"
         />
       </label>
 
       <label className="block space-y-1">
         <span className="text-[12px] text-muted-foreground">
-          Ghi chú (không bắt buộc)
+          Notes (optional)
         </span>
         <textarea
           value={form.notes}
@@ -286,7 +285,7 @@ function ActivityCard({
               {formatActivityMinutes(
                 activity.estimatedMins ?? DEFAULT_ACTIVITY_MINS
               )}
-              {!activity.estimatedMins && " (mặc định)"}
+              {!activity.estimatedMins && " (default)"}
             </span>
             {priority && (
               <span className="inline-flex items-center gap-1">
@@ -298,7 +297,7 @@ function ActivityCard({
         </div>
         <button
           type="button"
-          aria-label={`Sửa ${activity.title}`}
+          aria-label={`Edit ${activity.title}`}
           onClick={onEdit}
           className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
         >
@@ -306,7 +305,7 @@ function ActivityCard({
         </button>
         <button
           type="button"
-          aria-label={`Xóa ${activity.title}`}
+          aria-label={`Delete ${activity.title}`}
           onClick={onDelete}
           className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
         >
@@ -321,18 +320,18 @@ function ActivityCard({
       <label className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-muted/50 px-3 py-2 text-sm">
         <span className="inline-flex items-center gap-1.5">
           <Flame className="h-4 w-4 text-pastel-peach-fg" />
-          Giữ chuỗi
+          Streaks
         </span>
         <Switch
           checked={activity.streakEnabled === true}
           disabled={saving}
           onCheckedChange={onToggleStreak}
-          aria-label={`Giữ chuỗi cho ${activity.title}`}
+          aria-label={`Track streak for ${activity.title}`}
         />
       </label>
       <Button className="mt-3 self-start" size="sm" onClick={onSchedule}>
         <CalendarPlus className="h-4 w-4" />
-        Thêm vào ngày
+        Add to schedule
       </Button>
     </div>
   );
@@ -398,20 +397,19 @@ export default function ActivitiesPage() {
     <div className="h-full overflow-y-auto">
       <div className="mx-auto w-full max-w-[1280px] px-4 py-5 sm:px-6">
         <h1 className="flex items-center gap-2 text-[28px] font-bold tracking-tight">
-          Thư viện việc
+          Task library
           <Sticker name="pencil" size={34} tilt={8} />
         </h1>
         <p className="mt-0.5 text-[13px] text-muted-foreground">
-          Lưu các việc bạn hay làm ở đây. Mỗi lần thêm vào ngày sẽ tạo một bản
-          riêng; việc gốc luôn ở trong thư viện để dùng tiếp.
+          Save recurring tasks here. Each scheduled copy is independent, so you can reuse the original template.
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-card px-3">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input
-              aria-label="Tìm mẫu việc"
-              placeholder="Tìm trong thư viện…"
+              aria-label="Find a template"
+              placeholder="Search the library…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none"
@@ -421,24 +419,23 @@ export default function ActivitiesPage() {
             onClick={() => setCreating(true)}
             disabled={list.length >= MAX_ACTIVITIES}
           >
-            <Plus className="h-4 w-4" /> Thêm hoạt động
+            <Plus className="h-4 w-4" /> Add activity
           </Button>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          {list.length} mẫu việc · Bấm “Thêm vào ngày” để đưa mẫu vào kế hoạch;
-          mẫu gốc vẫn được giữ ở đây.
+          {list.length} templates · Select “Add to schedule” to create a task from a template.
         </p>
 
-        <h2 className="mt-5 text-[15px] font-semibold">Mẫu việc của bạn</h2>
+        <h2 className="mt-5 text-[15px] font-semibold">Your templates</h2>
         {list.length > 0 && visible.length === 0 && (
           <p className="mt-4 text-sm text-muted-foreground">
-            Không có mẫu việc khớp từ khóa.
+            No templates match your search.
           </p>
         )}
         {list.length === 0 ? (
           <div className="mt-3 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border/60 px-5 py-10 text-center text-[13px] text-muted-foreground">
             <Sticker name="notebook" size={56} tilt={-6} />
-            Chưa có hoạt động nào. Bấm “Thêm hoạt động” để tạo mẫu đầu tiên nhé!
+            Select “Add activity” to create your first template.
           </div>
         ) : (
           <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -471,9 +468,9 @@ export default function ActivitiesPage() {
       >
         <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Thêm hoạt động</DialogTitle>
+            <DialogTitle>Add activity</DialogTitle>
             <DialogDescription>
-              Lưu một mẫu để dùng lại trong nhiều ngày.
+              Save a template to reuse on multiple days.
             </DialogDescription>
           </DialogHeader>
           <form
@@ -494,10 +491,10 @@ export default function ActivitiesPage() {
                 ) : (
                   <Plus className="h-4 w-4" />
                 )}
-                Thêm vào thư viện
+                Add to library
               </Button>
               <span className="text-[12px] text-muted-foreground">
-                {list.length}/{MAX_ACTIVITIES} hoạt động
+                {list.length}/{MAX_ACTIVITIES} activities
               </span>
             </div>
           </form>
@@ -521,10 +518,9 @@ export default function ActivitiesPage() {
       >
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Sửa hoạt động</DialogTitle>
+            <DialogTitle>Edit activity</DialogTitle>
             <DialogDescription>
-              Thay đổi chỉ áp dụng cho các lần thêm sau; công việc đã tạo giữ
-              nguyên.
+              Changes apply to future tasks. Existing tasks stay the same.
             </DialogDescription>
           </DialogHeader>
           <ActivityFields form={editForm} onChange={setEditForm} autoFocus />
@@ -533,11 +529,11 @@ export default function ActivitiesPage() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Hủy
+              Cancel
             </Button>
             <Button onClick={() => void saveEdit()} disabled={isSaving}>
               {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
-              Lưu thay đổi
+              Save changes
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -549,15 +545,14 @@ export default function ActivitiesPage() {
       >
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Xóa hoạt động?</DialogTitle>
+            <DialogTitle>Delete activity?</DialogTitle>
             <DialogDescription>
-              “{deleting?.title}” sẽ bị xóa khỏi thư viện. Các công việc đã tạo
-              từ hoạt động này vẫn được giữ.
+              “{deleting?.title}” will be removed from the library. Existing tasks will be kept.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleting(null)}>
-              Hủy
+              Cancel
             </Button>
             <Button
               variant="destructive"
@@ -569,7 +564,7 @@ export default function ActivitiesPage() {
                   .catch(() => undefined);
               }}
             >
-              Xóa
+              Delete
             </Button>
           </DialogFooter>
         </DialogContent>

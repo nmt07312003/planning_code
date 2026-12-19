@@ -51,7 +51,7 @@ export function MobileUnscheduledSheet({
             style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
           >
             <ListTodo className="h-5 w-5 mr-2" />
-            <span className="font-medium">Công việc</span>
+            <span className="font-medium">Tasks</span>
             {taskCount > 0 && (
               <Badge variant="secondary" className="ml-2 h-5 min-w-[20px]">
                 {taskCount}
@@ -70,7 +70,7 @@ export function MobileUnscheduledSheet({
               <div className="flex items-center gap-2">
                 <ListTodo className="h-4 w-4 text-muted-foreground" />
                 <SheetTitle className="text-sm font-semibold">
-                  Công việc chưa xếp giờ
+                  Tasks without a time
                 </SheetTitle>
               </div>
               {taskCount > 0 && (
@@ -95,7 +95,7 @@ export function MobileUnscheduledSheet({
                     <ListTodo className="h-6 w-6 text-muted-foreground" />
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    Hôm nay không có công việc chưa xếp giờ
+                    All tasks for today have a time
                   </p>
                 </div>
               ) : (
@@ -130,7 +130,7 @@ export function MobileUnscheduledSheet({
           {!isLoading && tasks.length > 0 && (
             <div className="border-t px-4 py-3 bg-muted/30">
               <p className="text-xs text-muted-foreground text-center">
-                Chạm vào công việc để xem chi tiết, hoặc kéo vào dòng thời gian
+                Select a task for details or drag it onto the timeline
               </p>
             </div>
           )}

@@ -82,20 +82,20 @@ export function BoardDialog({
       <DialogContent className="max-w-sm">
         <form onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>{isEdit ? "Sửa bảng" : "Bảng mới"}</DialogTitle>
+            <DialogTitle>{isEdit ? "Edit board" : "New board"}</DialogTitle>
             <DialogDescription>
-              Gom một loại ý tưởng — phim, ý tưởng khởi nghiệp, sách…
+              Group ideas by topic, such as films, business ideas or books.
             </DialogDescription>
           </DialogHeader>
 
           <div className="mt-4 space-y-2">
-            <label className="text-sm font-medium">Tên</label>
+            <label className="text-sm font-medium">Name</label>
             <div className="flex items-center gap-2.5">
               <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    title="Chọn biểu tượng"
+                    title="Choose an icon"
                     className="shrink-0 rounded-lg outline-hidden ring-offset-background focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <BoardIcon icon={icon} color={color} size={40} />
@@ -114,7 +114,7 @@ export function BoardDialog({
                 autoFocus
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="vd: Phim muốn xem"
+                placeholder="e.g. Watchlist"
                 maxLength={120}
                 className="flex-1"
               />
@@ -127,10 +127,10 @@ export function BoardDialog({
               variant="ghost"
               onClick={() => onOpenChange(false)}
             >
-              Hủy
+              Cancel
             </Button>
             <Button type="submit" disabled={!name.trim() || pending}>
-              {isEdit ? "Lưu thay đổi" : "Tạo bảng"}
+              {isEdit ? "Save changes" : "Create board"}
             </Button>
           </DialogFooter>
         </form>

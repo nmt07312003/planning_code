@@ -51,7 +51,7 @@ export function TimezoneSelector({
           role="combobox"
           aria-expanded={open}
           aria-controls="timezone-options"
-          aria-label="Múi giờ"
+          aria-label="Time zone"
           disabled={disabled}
           className="h-10 w-full justify-between px-3 font-normal"
         >
@@ -69,18 +69,18 @@ export function TimezoneSelector({
             ref={searchRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Tìm múi giờ..."
+            placeholder="Search time zones…"
             role="combobox"
             aria-controls="timezone-options"
             aria-expanded={open}
-            aria-label="Tìm múi giờ"
+            aria-label="Search time zones"
             className="h-9 pl-9"
           />
         </div>
         <div
           id="timezone-options"
           role="listbox"
-          aria-label="Múi giờ"
+          aria-label="Time zone"
           className="mt-2 max-h-64 overflow-y-auto"
         >
           {filteredTimezones.length > 0 ? (
@@ -110,7 +110,7 @@ export function TimezoneSelector({
             ))
           ) : (
             <p className="px-2 py-4 text-center text-sm text-muted-foreground">
-              Không tìm thấy múi giờ.
+              No time zones found.
             </p>
           )}
         </div>

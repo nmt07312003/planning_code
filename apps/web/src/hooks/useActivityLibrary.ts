@@ -92,9 +92,9 @@ export function useActivityLibrary() {
       } catch (error) {
         toast({
           variant: "destructive",
-          title: "Không lưu được thư viện hoạt động",
+          title: "Unable to save the task library",
           description:
-            error instanceof Error ? error.message : "Lỗi không xác định",
+            error instanceof Error ? error.message : "Unknown error",
         });
         throw error;
       } finally {
@@ -115,8 +115,8 @@ export function useActivityLibrary() {
       if (items.length >= MAX_ACTIVITIES) {
         toast({
           variant: "destructive",
-          title: "Thư viện đã đầy",
-          description: `Tối đa ${MAX_ACTIVITIES} hoạt động.`,
+          title: "Library full",
+          description: `Up to ${MAX_ACTIVITIES} activities.`,
         });
         return null;
       }
@@ -172,15 +172,15 @@ export function useActivityLibrary() {
             : {}),
           title:
             created > 0
-              ? `Đã thêm "${activity.title}" vào ${created} ngày`
-              : `Không thêm được "${activity.title}"`,
+              ? `Added "${activity.title}" to ${created} ${created === 1 ? "day" : "days"}`
+              : `Unable to add "${activity.title}"`,
           description:
             [
               failed > 0
-                ? `${failed} ngày chưa thêm được; chỉ thử lại các ngày còn chọn.`
+                ? `${failed} days could not be added. Retry the selected dates.`
                 : "",
               unscheduledDates.length > 0
-                ? `${unscheduledDates.length} việc đã lưu nhưng chưa có khung giờ. Bấm Xếp giờ trên Tổng quan để xếp lịch.`
+                ? `${unscheduledDates.length} tasks saved without a time. Use Auto-schedule in Overview to assign time blocks.`
                 : "",
             ]
               .filter(Boolean)
@@ -208,11 +208,11 @@ export function useActivityLibrary() {
       toast({
         ...(created === 0 ? { variant: "destructive" as const } : {}),
         title: created
-          ? `Đã thêm ${created} việc vào ngày`
-          : "Chưa thêm được công việc",
+          ? `Added ${created} ${created === 1 ? "task" : "tasks"}`
+          : "Unable to add tasks",
         description: failedIds.length
-          ? `${failedIds.length} việc chưa thêm được. Các việc này vẫn được chọn để bạn thử lại.`
-          : "Các việc đã nằm trong ngày. Bấm Xếp giờ trên Tổng quan để chọn khung giờ trống.",
+          ? `${failedIds.length} tasks could not be added. They’re still selected so you can retry.`
+          : "Tasks added. Use Auto-schedule in Overview to find available time slots.",
       });
       return { created, failedIds };
     },

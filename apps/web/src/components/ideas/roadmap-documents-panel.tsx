@@ -33,7 +33,7 @@ export function RoadmapDocumentsPanel({ boardId }: { boardId: string }) {
               items[boardId] ?? { notes: "", files: [] }
             );
             if (next.files.length > 20)
-              throw new Error("Mỗi lộ trình tối đa 20 tệp.");
+              throw new Error("Each roadmap can have up to 20 files.");
             await updateUser({
               preferences: {
                 ...preferences,
@@ -44,9 +44,9 @@ export function RoadmapDocumentsPanel({ boardId }: { boardId: string }) {
           } catch (error) {
             toast({
               variant: "destructive",
-              title: "Chưa lưu được tài liệu lộ trình",
+              title: "Unable to save roadmap files",
               description:
-                error instanceof Error ? error.message : "Bạn thử lại nhé.",
+                error instanceof Error ? error.message : "Please try again.",
             });
             return false;
           } finally {

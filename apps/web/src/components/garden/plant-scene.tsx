@@ -5,7 +5,7 @@ export function PlantScene({
   kind = "flower",
   progress = 0.35,
   moisture = 100,
-  label = "Khu vườn nhỏ",
+  label = "Little garden",
 }: {
   kind?: GardenPlantKind;
   progress?: number;

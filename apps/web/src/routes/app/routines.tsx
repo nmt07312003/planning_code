@@ -1,6 +1,6 @@
 import * as React from "react";
 import { format } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import {
   Repeat,
   Square,
@@ -76,9 +76,9 @@ export default function RoutinesPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-semibold">Thói quen</h1>
+            <h1 className="text-xl font-semibold">Routines</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Quản lý công việc lặp lại
+              Manage recurring tasks
             </p>
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function RoutinesPage() {
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Tìm thói quen..."
+            placeholder="Search routines…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9"
@@ -107,9 +107,9 @@ export default function RoutinesPage() {
         ) : seriesList.length === 0 ? (
           <div className="text-center py-12">
             <Repeat className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
-            <h3 className="text-lg font-medium mb-2">Chưa có thói quen nào</h3>
+            <h3 className="text-lg font-medium mb-2">No routines yet</h3>
             <p className="text-sm text-muted-foreground max-w-md mx-auto">
-              Tạo công việc lặp lại bằng cách bấm chuột phải vào công việc và chọn "Lặp lại..."
+              Right-click a task and choose “Repeat…” to set up a routine.
             </p>
           </div>
         ) : (
@@ -132,13 +132,13 @@ export default function RoutinesPage() {
           <DialogHeader>
             <DialogTitle>
               {confirmAction?.type === "stop"
-                ? "Ngừng lặp lại?"
-                : "Ngừng và xóa?"}
+                ? "Stop repeating?"
+                : "Stop and delete?"}
             </DialogTitle>
             <DialogDescription>
               {confirmAction?.type === "stop"
-                ? `"${confirmAction.series.title}" sẽ ngừng lặp lại. Các lần đã tạo vẫn được giữ.`
-                : `"${confirmAction?.series.title}" sẽ ngừng lặp lại và mọi lần chưa xong sẽ bị xóa.`}
+                ? `"${confirmAction.series.title}" will stop repeating. Existing tasks will be kept.`
+                : `"${confirmAction?.series.title}" will stop repeating and all incomplete occurrences will be deleted.`}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -146,7 +146,7 @@ export default function RoutinesPage() {
               variant="outline"
               onClick={() => setConfirmDialogOpen(false)}
             >
-              Hủy
+              Cancel
             </Button>
             <Button
               onClick={handleConfirmAction}
@@ -155,8 +155,8 @@ export default function RoutinesPage() {
               }
             >
               {confirmAction?.type === "stop"
-                ? "Ngừng lặp lại"
-                : "Ngừng và xóa"}
+                ? "Stop repeating"
+                : "Stop and delete"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -182,7 +182,7 @@ function RoutineRow({ series, onStop, onDelete }: RoutineRowProps) {
   });
 
   const startDate = new Date(series.startDate);
-  const startTime = series.startTime || "Bất kỳ lúc nào";
+  const startTime = series.startTime || "Any time";
 
   return (
     <div className="flex items-center gap-4 p-4 rounded-lg border bg-card hover:bg-accent/5 transition-colors">
@@ -194,21 +194,21 @@ function RoutineRow({ series, onStop, onDelete }: RoutineRowProps) {
         <h3 className="font-medium truncate">{series.title}</h3>
         <p className="text-sm text-muted-foreground">
           {scheduleDesc} ·{" "}
-          {startTime !== "Bất kỳ lúc nào" ? `at ${startTime}` : startTime}
+          {startTime !== "Any time" ? `at ${startTime}` : startTime}
         </p>
       </div>
 
       <div className="flex items-center gap-4 text-sm text-muted-foreground">
         <div className="text-right">
-          <div>Bắt đầu</div>
+          <div>Start</div>
           <div className="font-medium text-foreground">
-            {format(startDate, "d/M/yyyy", { locale: vi })}
+            {format(startDate, "d/M/yyyy", { locale: enGB })}
           </div>
         </div>
 
         {series.instanceCount !== undefined && (
           <div className="text-right">
-            <div>Số lần</div>
+            <div>Occurrences</div>
             <div className="font-medium text-foreground">
               {series.instanceCount}
             </div>
@@ -224,7 +224,7 @@ function RoutineRow({ series, onStop, onDelete }: RoutineRowProps) {
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuItem onClick={onStop}>
               <Square className="mr-2 h-4 w-4" />
-              Ngừng lặp lại
+              Stop repeating
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -232,7 +232,7 @@ function RoutineRow({ series, onStop, onDelete }: RoutineRowProps) {
               className="text-destructive focus:text-destructive"
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              Ngừng và xóa
+              Stop and delete
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

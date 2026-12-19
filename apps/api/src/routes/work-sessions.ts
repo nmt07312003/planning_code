@@ -75,7 +75,7 @@ workSessionsRouter.get(
       ? day.start
       : new Date(query.from ?? "1970-01-01T00:00:00Z");
     const to = day ? day.end : new Date(query.to ?? Date.now());
-    if (from >= to) throw new ValidationError("Khoảng thời gian không hợp lệ.");
+    if (from >= to) throw new ValidationError("Invalid time range.");
 
     const finished = await db
       .select({
@@ -171,7 +171,7 @@ workSessionsRouter.patch(
       if (!task) throw new NotFoundError("Task", session.taskId);
       if (task.timerStartedAt)
         throw new ValidationError(
-          "Hãy tạm dừng việc này trước khi sửa thời gian."
+          "Pause this task before editing time."
         );
       const moving = !!destinationId && destinationId !== task.id;
       let destination = task;
@@ -184,7 +184,7 @@ workSessionsRouter.patch(
         if (!found) throw new NotFoundError("Task", destinationId!);
         if (found.timerStartedAt)
           throw new ValidationError(
-            "Hãy tạm dừng ca nhận trước khi chuyển phiên."
+            "Pause the destination task before moving this session."
           );
         destination = found;
       }
@@ -195,7 +195,7 @@ workSessionsRouter.patch(
       );
       // Extending a run must not invent work in the future or overlap another run.
       if (fields.endedAt > new Date())
-        throw new ValidationError("Thời gian kết thúc không thể ở tương lai.");
+        throw new ValidationError("End time cannot be in the future.");
       if (fields.endedAt > session.endedAt) {
         const [overlap] = await db
           .select({ id: workSessions.id })
@@ -222,7 +222,7 @@ workSessionsRouter.patch(
           .limit(1);
         if (overlap || running)
           throw new ValidationError(
-            "Khoảng thời gian này trùng một phiên tập trung khác."
+            "This time range overlaps another focus session."
           );
       }
       await db

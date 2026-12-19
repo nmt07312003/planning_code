@@ -76,9 +76,9 @@ const THEME_OPTIONS: {
   label: string;
   icon: React.ElementType;
 }[] = [
-  { mode: "light", label: "Sáng", icon: Sun },
-  { mode: "dark", label: "Tối", icon: Moon },
-  { mode: "system", label: "Tự động", icon: Monitor },
+  { mode: "light", label: "Light", icon: Sun },
+  { mode: "dark", label: "Dark", icon: Moon },
+  { mode: "system", label: "Auto", icon: Monitor },
 ];
 
 function ThemeToggle() {
@@ -86,7 +86,7 @@ function ThemeToggle() {
   return (
     <div
       role="radiogroup"
-      aria-label="Giao diện"
+      aria-label="Appearance"
       className="flex items-center gap-0.5 rounded-lg border border-sidebar-border p-0.5"
     >
       {THEME_OPTIONS.map(({ mode, label, icon: Icon }) => (
@@ -137,29 +137,29 @@ export function Sidebar() {
   }[] = [
     {
       href: "/app/dashboard",
-      label: "Tổng quan",
+      label: "Overview",
       icon: LayoutDashboard,
       tone: "violet",
     },
     {
       href: "/app/calendar",
-      label: "Lịch chi tiết",
+      label: "Calendar",
       icon: Calendar,
       tone: "sky",
     },
     {
       href: "/app/board",
-      label: "Bảng công việc",
+      label: "Task board",
       icon: CheckSquare,
       tone: "mint",
     },
     {
       href: "/app/activities",
-      label: "Thư viện việc",
+      label: "Task library",
       icon: Library,
       tone: "peach",
     },
-    { href: "/app/ideas", label: "Lộ trình", icon: Map, tone: "lemon" },
+    { href: "/app/ideas", label: "Roadmap", icon: Map, tone: "lemon" },
   ];
 
   return (
@@ -182,7 +182,7 @@ export function Sidebar() {
         className="mb-3 flex items-center gap-2 rounded-lg border border-sidebar-border px-3 py-1.5 text-[13px] text-sidebar-muted transition-colors hover:text-sidebar-foreground"
       >
         <Search className="h-3.5 w-3.5" />
-        Tìm kiếm
+        Search
         <kbd className="ml-auto rounded border border-sidebar-border px-1.5 text-[10px] font-medium">
           {typeof navigator !== "undefined" && /Mac/.test(navigator.platform)
             ? "⌘K"
@@ -210,28 +210,28 @@ export function Sidebar() {
             pathname.startsWith("/app/focus") && activeClass
           )}
         >
-          <NavIcon icon={Timer} tone="rose" /> Tập trung
+          <NavIcon icon={Timer} tone="rose" /> Focus
         </Link>
         <Link
           to="/app/analytics"
           className={cn(itemClass, isActive("/app/analytics") && activeClass)}
         >
           <NavIcon icon={BarChart3} tone="sky" />
-          Thống kê
+          Statistics
         </Link>
         <Link
           to="/app/streaks"
           className={cn(itemClass, isActive("/app/streaks") && activeClass)}
         >
           <NavIcon icon={Flame} tone="peach" />
-          Giữ chuỗi
+          Streaks
         </Link>
         <Link
           to="/app/review"
           className={cn(itemClass, isActive("/app/review") && activeClass)}
         >
           <NavIcon icon={ClipboardPenLine} tone="violet" />
-          <span className="min-w-0">Nhìn lại & giải trình</span>
+          <span className="min-w-0">Daily review</span>
         </Link>
         <Link
           to="/app/nbteaa"
@@ -243,12 +243,12 @@ export function Sidebar() {
           >
             🌱
           </span>
-          Dành cho nbteaa
+          For nbteaa
         </Link>
       </nav>
 
       <div className="mt-4 shrink-0 px-3 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted">
-        Dự án
+        Projects
       </div>
       <div className="mt-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
         {(boards ?? []).map((b) => (
@@ -270,7 +270,7 @@ export function Sidebar() {
             to="/app/ideas"
             className="px-3 py-1.5 text-[13px] text-sidebar-muted hover:text-sidebar-foreground"
           >
-            + Dự án mới
+            + New project
           </Link>
         )}
       </div>
@@ -282,7 +282,7 @@ export function Sidebar() {
           className={cn(itemClass, isActive("/app/settings") && activeClass)}
         >
           <NavIcon icon={Settings} tone="violet" />
-          Cài đặt
+          Settings
         </Link>
         <UserMenu
           align="start"
@@ -294,7 +294,7 @@ export function Sidebar() {
               <Avatar className="h-7 w-7">
                 <AvatarImage
                   src={getAvatarUrl(user?.avatarUrl)}
-                  alt={user?.name ?? "Người dùng"}
+                  alt={user?.name ?? "User"}
                 />
                 <AvatarFallback className="text-[10px]">
                   {(user?.name ?? user?.email ?? "U").charAt(0).toUpperCase()}
@@ -302,7 +302,7 @@ export function Sidebar() {
               </Avatar>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-medium">
-                  {user?.name ?? "Người dùng"}
+                  {user?.name ?? "User"}
                 </span>
                 <span className="block truncate text-[11px] text-sidebar-muted">
                   {user?.email}

@@ -31,14 +31,14 @@ export function AddIdeaModal({
         className="top-[18vh] max-w-xl translate-y-0 gap-0 overflow-visible rounded-xl border-border/40 bg-popover p-0 shadow-2xl [&>button]:hidden"
         aria-describedby={undefined}
       >
-        <DialogTitle className="sr-only">Thêm ý tưởng vào {columnName}</DialogTitle>
+        <DialogTitle className="sr-only">Add idea to {columnName}</DialogTitle>
         {open && (
           <AddTaskComposer
             scheduledDate={null}
             showDate={false}
             showPosition={false}
-            placeholder="Ý tưởng…"
-            context={`Thêm vào ${columnName}`}
+            placeholder="Idea…"
+            context={`Add to ${columnName}`}
             onDone={() => onOpenChange(false)}
             onSubmit={(values) => {
               void createIdea

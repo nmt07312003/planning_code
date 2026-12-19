@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import {
   ChevronLeft,
   ChevronRight,
@@ -90,7 +90,7 @@ export default function DailyFocusPage() {
         0
       );
   const time = (instant: Date | string) =>
-    new Intl.DateTimeFormat("vi", {
+    new Intl.DateTimeFormat("en-GB", {
       timeZone: zone,
       hour: "2-digit",
       minute: "2-digit",
@@ -105,23 +105,23 @@ export default function DailyFocusPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="flex items-center gap-2 text-xl font-semibold">
-              <Timer className="h-5 w-5 text-primary" /> Tập trung theo ngày
+              <Timer className="h-5 w-5 text-primary" /> Daily focus
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Chọn một việc của ngày đang xem, rồi bắt đầu tính giờ.
+              Choose a task for the selected day, then start the timer.
             </p>
           </div>
           <div className="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1">
             <button
               type="button"
-              aria-label="Ngày trước"
+              aria-label="Previous day"
               onClick={() => changeDay(shiftDay(date, -1))}
               className="rounded-lg p-2 hover:bg-accent"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <input
-              aria-label="Ngày tập trung"
+              aria-label="Focus date"
               type="date"
               value={date}
               onChange={(e) => e.target.value && changeDay(e.target.value)}
@@ -129,7 +129,7 @@ export default function DailyFocusPage() {
             />
             <button
               type="button"
-              aria-label="Ngày sau"
+              aria-label="Next day"
               onClick={() => changeDay(shiftDay(date, 1))}
               className="rounded-lg p-2 hover:bg-accent"
             >
@@ -140,20 +140,20 @@ export default function DailyFocusPage() {
               onClick={() => void navigate({ to: "/app/focus", search: {} })}
               className="rounded-lg px-2 py-2 text-xs hover:bg-accent"
             >
-              Hôm nay
+              Today
             </button>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {[
-            ["Đã tập trung", focusDuration(totalSeconds)],
+            ["Time focused", focusDuration(totalSeconds)],
             [
-              "Kế hoạch",
-              `${tasks.length} việc · ${focusDuration(planned * 60)}`,
+              "Planned",
+              `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} · ${focusDuration(planned * 60)}`,
             ],
             [
-              "Ngày đang xem",
-              format(parseISO(date), "EEEE, d/M", { locale: vi }),
+              "Selected day",
+              format(parseISO(date), "EEEE, d/M", { locale: enGB }),
             ],
           ].map(([label, value]) => (
             <div
@@ -170,34 +170,34 @@ export default function DailyFocusPage() {
         <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section
             className="min-w-0 rounded-xl border border-border/60 bg-card p-4"
-            aria-label="Công việc của ngày"
+            aria-label="Tasks for the day"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">
-                Công việc · {format(parseISO(date), "d/M")}
+                Tasks · {format(parseISO(date), "d/M")}
               </h2>
               <ActivityPicker date={date}>
                 <button
                   type="button"
                   className="rounded-lg bg-primary/10 px-3 py-2 text-xs font-medium text-primary"
                 >
-                  Thêm từ thư viện
+                  Add from library
                 </button>
               </ActivityPicker>
             </div>
             {isLoading ? (
               <p role="status" className="py-6 text-sm text-muted-foreground">
-                Đang tải công việc…
+                Loading tasks…
               </p>
             ) : isError ? (
               <p role="alert" className="py-6 text-sm text-destructive">
-                Chưa tải được công việc. Hãy kiểm tra kết nối rồi thử lại.
+                Unable to load tasks. Check your connection and try again.
               </p>
             ) : ordered.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-8 text-center">
                 <Sticker name="cat" size={54} />
                 <p className="text-sm text-muted-foreground">
-                  Ngày này chưa có công việc. Chọn từ thư viện để bắt đầu nhé.
+                  No tasks for this day. Choose one from the library to get started.
                 </p>
               </div>
             ) : (
@@ -251,19 +251,19 @@ export default function DailyFocusPage() {
                                     `${time(b.startTime)}–${time(b.endTime)}`
                                 )
                                 .join(" · ")
-                            : "Chưa xếp giờ"}{" "}
-                          · Dự kiến{" "}
+                            : "No time set"}{" "}
+                          · Estimated{" "}
                           {task.estimatedMins
                             ? focusDuration(task.estimatedMins * 60)
-                            : "chưa đặt"}
+                            : "not set"}
                         </span>
                         <span className="mt-1 block text-xs text-emerald-600 dark:text-emerald-400">
-                          Trong ngày: {focusDuration(taskTime(task.id))}
-                          {task.timerStartedAt ? " · Đang chạy" : ""}
+                          Today’s total: {focusDuration(taskTime(task.id))}
+                          {task.timerStartedAt ? " · Running" : ""}
                         </span>
                       </span>
                       <span className="shrink-0 text-xs text-primary">
-                        {selected?.id === task.id ? "Đang chọn" : "Chọn"}
+                        {selected?.id === task.id ? "Selected" : "Select"}
                       </span>
                     </button>
                   );
@@ -273,7 +273,7 @@ export default function DailyFocusPage() {
           </section>
           <section
             className="min-w-0 lg:sticky lg:top-4"
-            aria-label="Bộ đếm tập trung"
+            aria-label="Focus timer"
           >
             {selected ? (
               <>
@@ -282,9 +282,8 @@ export default function DailyFocusPage() {
                 </h2>
                 {date !== today && (
                   <p className="mb-2 rounded-lg bg-primary/5 p-2 text-xs text-muted-foreground">
-                    Nếu bắt đầu ngay, phiên sẽ được ghi vào hôm nay (
-                    {format(parseISO(today), "d/M")}), theo thời gian bạn thực
-                    sự làm.
+                    Starting now will log this session under today (
+                    {format(parseISO(today), "d/M")}), based on when you actually work.
                   </p>
                 )}
                 <FocusTimer
@@ -298,19 +297,17 @@ export default function DailyFocusPage() {
                   }
                 />
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Mỗi mục việc được tính riêng, kể cả khi trùng tên. Phiên đang
-                  chạy tính từ lần bấm bắt đầu; tổng ca và tổng ngày cộng các
-                  phiên đã ghi sau khi chỉnh sửa.
+                  Tasks with the same name are tracked separately. The timer shows time since you last pressed Start. Task and daily totals include any edits to logged sessions.
                 </p>
               </>
             ) : (
               <div className="rounded-xl border border-dashed border-primary/30 bg-primary/5 p-6 text-center">
                 <Sticker name="workhard" size={64} />
                 <p className="mt-3 text-sm font-medium">
-                  Chọn một công việc để tập trung
+                  Choose a task to focus on
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Bộ đếm sẽ hiện ở đây, bạn vẫn nhìn được danh sách việc.
+                  The timer will appear here alongside your task list.
                 </p>
               </div>
             )}
@@ -318,28 +315,26 @@ export default function DailyFocusPage() {
         </div>
         <section
           className="mt-4 min-w-0 rounded-xl border border-border/60 bg-card p-4"
-          aria-label="Lịch sử tập trung trong ngày"
+          aria-label="Daily focus history"
         >
           <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <Clock3 className="h-4 w-4 text-primary" /> Đã tập trung cho những
-            việc nào?
+            <Clock3 className="h-4 w-4 text-primary" /> What did you focus on?
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Các phiên bấm bắt đầu/dừng trong ngày{" "}
-            {format(parseISO(date), "d/M/yyyy")}. Qua nửa đêm, thời gian được
-            chia đúng từng ngày.
+            Focus sessions on{" "}
+            {format(parseISO(date), "d/M/yyyy")}. Sessions that cross midnight are split between days.
           </p>
           {sessionsQuery.isError ? (
             <p role="alert" className="mt-4 text-sm text-destructive">
-              Chưa tải được lịch sử tập trung.
+              Unable to load focus history.
             </p>
           ) : sessionsQuery.isLoading ? (
             <p role="status" className="mt-4 text-sm text-muted-foreground">
-              Đang tải lịch sử…
+              Loading history…
             </p>
           ) : sessions.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Chưa có phiên tập trung trong ngày này.
+              No focus sessions for this day.
             </p>
           ) : (
             <div className="mt-3 divide-y divide-border/50">
@@ -372,7 +367,7 @@ export default function DailyFocusPage() {
                       )}
                       –
                       {session.isRunning && date === today
-                        ? "đang chạy"
+                        ? "running"
                         : time(
                             new Date(
                               Math.min(

@@ -25,28 +25,28 @@ const navItems: NavItem[] = [
   {
     href: "/app/dashboard",
     icon: <LayoutDashboard className="h-[21px] w-[21px]" strokeWidth={1.65} />,
-    label: "Trang chủ",
+    label: "Home",
   },
   {
     href: "/app/board",
     icon: <ListTodo className="h-[21px] w-[21px]" strokeWidth={1.65} />,
-    label: "Bảng việc",
+    label: "Task board",
     matchExact: true,
   },
   {
     href: "/app/calendar",
     icon: <Calendar className="h-[21px] w-[21px]" strokeWidth={1.65} />,
-    label: "Lịch",
+    label: "Calendar",
   },
   {
     href: "/app/ideas",
     icon: <Map className="h-[21px] w-[21px]" strokeWidth={1.65} />,
-    label: "Lộ trình",
+    label: "Roadmap",
   },
   {
     href: "/app/more",
     icon: <MoreHorizontal className="h-[21px] w-[21px]" strokeWidth={1.65} />,
-    label: "Thêm",
+    label: "More",
   },
 ];
 

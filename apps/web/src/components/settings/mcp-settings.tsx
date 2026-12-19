@@ -94,7 +94,7 @@ function useCopy() {
   return { copied, copy };
 }
 
-function CopyButton({ text, field, copied, onCopy, label = "Sao chép" }: {
+function CopyButton({ text, field, copied, onCopy, label = "Copy" }: {
   text: string;
   field: string;
   copied: string | null;
@@ -111,7 +111,7 @@ function CopyButton({ text, field, copied, onCopy, label = "Sao chép" }: {
       {copied === field ? (
         <>
           <Check className="h-3.5 w-3.5 text-green-500" />
-          Đã sao chép
+          Copied
         </>
       ) : (
         <>
@@ -169,7 +169,7 @@ const CLIENT_TABS: { id: ClientTab; label: string }[] = [
   { id: "claude-code", label: "Claude Code" },
   { id: "cursor", label: "Cursor" },
   { id: "vscode", label: "VS Code" },
-  { id: "other", label: "Khác" },
+  { id: "other", label: "Other" },
 ];
 
 const CURSOR_INSTALL_URL = `cursor://anysphere.cursor-deeplink/mcp/install?name=open-sunsama&config=${btoa(
@@ -313,7 +313,7 @@ function ConnectorInstructions({ client, copied, onCopy }: {
             <code className="rounded bg-muted px-1 py-0.5 text-xs">~/.codeium/windsurf/mcp_config.json</code>.
           </p>
           <p className="text-muted-foreground">
-            Ứng dụng không hỗ trợ OAuth? Dùng khóa API bên dưới.
+            If your app doesn’t support OAuth, use an API key below.
           </p>
         </div>
       );
@@ -327,9 +327,9 @@ function ConnectorCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Kết nối trợ lý AI</CardTitle>
+        <CardTitle>Connect an AI assistant</CardTitle>
         <CardDescription>
-          Thêm Life Planner vào Claude, ChatGPT, Cursor và các ứng dụng MCP khác. Bạn đăng nhập một lần và cấp quyền, không cần dán khóa API.
+          Add Life Planner to Claude, ChatGPT, Cursor or another MCP client. Sign in once and authorise access without pasting an API key.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -337,7 +337,7 @@ function ConnectorCard() {
           <div className="flex items-start gap-3">
             <Link2 className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1 space-y-1.5">
-              <p className="text-sm font-medium">URL kết nối</p>
+              <p className="text-sm font-medium">Connection URL</p>
               <div className="flex min-w-0 items-center gap-1.5">
                 <code className="min-w-0 truncate rounded bg-background px-2 py-1 font-mono text-xs select-all">
                   {MCP_URL}
@@ -377,14 +377,14 @@ function ConnectorCard() {
 // ---------------------------------------------------------------------------
 
 function formatRelative(iso: string | null): string {
-  if (!iso) return "chưa bao giờ";
+  if (!iso) return "never";
   const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (minutes < 1) return "vừa xong";
-  if (minutes < 60) return `${minutes} phút trước`;
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} giờ trước`;
+  if (hours < 24) return `${hours} h ago`;
   const days = Math.round(hours / 24);
-  return days < 30 ? `${days} ngày trước` : new Date(iso).toLocaleDateString();
+  return days < 30 ? `${days} days ago` : new Date(iso).toLocaleDateString();
 }
 
 function ConnectedAppsCard() {
@@ -394,8 +394,8 @@ function ConnectedAppsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Ứng dụng đã kết nối</CardTitle>
-        <CardDescription>Các trợ lý AI bạn đã cho phép truy cập tài khoản.</CardDescription>
+        <CardTitle>Connected apps</CardTitle>
+        <CardDescription>AI assistants you’ve authorised to access your account.</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -404,7 +404,7 @@ function ConnectedAppsCard() {
           </div>
         ) : !connections?.length ? (
           <p className="py-2 text-sm text-muted-foreground">
-            Chưa kết nối gì. Thêm URL kết nối ở trên vào Claude hoặc ChatGPT để bắt đầu.
+            No apps connected. Add the connection URL above to Claude or ChatGPT to get started.
           </p>
         ) : (
           <ul className="divide-y">
@@ -420,7 +420,7 @@ function ConnectedAppsCard() {
                   <p className="truncate text-sm font-medium">{connection.clientName}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {connection.verifiedDomain ? `${connection.verifiedDomain} · ` : ""}
-                    Kết nối {formatRelative(connection.connectedAt)} · Dùng lần cuối{" "}
+                    Connect {formatRelative(connection.connectedAt)} · Last used{" "}
                     {formatRelative(connection.lastUsedAt)}
                   </p>
                 </div>
@@ -431,7 +431,7 @@ function ConnectedAppsCard() {
                   disabled={disconnect.isPending && disconnect.variables === connection.clientId}
                   onClick={() => disconnect.mutate(connection.clientId)}
                 >
-                  Ngắt kết nối
+                  Disconnect
                 </Button>
               </li>
             ))}
@@ -515,7 +515,7 @@ function ApiKeyCard() {
         aria-expanded={open}
       >
         <div className="space-y-1.5">
-          <h3 className="font-semibold leading-none tracking-tight">Dùng khóa API thay thế</h3>
+          <h3 className="font-semibold leading-none tracking-tight">Use an API key instead</h3>
           <p className="text-sm text-muted-foreground">
             For the local command-line server (<code className="text-xs">npx @open-sunsama/mcp</code>) or
             clients that can't sign in with OAuth.
@@ -533,7 +533,7 @@ function ApiKeyCard() {
               <div className="flex min-w-0 items-start gap-3">
                 <KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 space-y-1">
-                  <p className="text-sm font-medium">Khóa API cho MCP</p>
+                  <p className="text-sm font-medium">MCP API key</p>
                   {mcpKey ? (
                     <div className="flex min-w-0 items-center gap-1.5">
                       <code className="min-w-0 truncate rounded bg-background px-2 py-1 font-mono text-xs select-all">
@@ -544,7 +544,7 @@ function ApiKeyCard() {
                         size="sm"
                         className="h-6 w-6 shrink-0 p-0"
                         onClick={() => setShowKey(!showKey)}
-                        aria-label={showKey ? "Ẩn khóa" : "Hiện khóa"}
+                        aria-label={showKey ? "Hide key" : "Show key"}
                       >
                         {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                       </Button>
@@ -553,7 +553,7 @@ function ApiKeyCard() {
                         size="sm"
                         className="h-6 w-6 shrink-0 p-0"
                         onClick={() => copy(mcpKey, "apiKey")}
-                        aria-label="Sao chép khóa"
+                        aria-label="Copy key"
                       >
                         {copied === "apiKey" ? (
                           <Check className="h-3.5 w-3.5 text-green-500" />
@@ -564,7 +564,7 @@ function ApiKeyCard() {
                     </div>
                   ) : (
                     <p className="text-xs text-muted-foreground">
-                      Chưa có khóa. Tạo một khóa để điền vào cấu hình bên dưới.
+                      No keys yet. Create one to populate the configuration below.
                     </p>
                   )}
                 </div>
@@ -581,7 +581,7 @@ function ApiKeyCard() {
                 ) : (
                   <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
                 )}
-                {mcpKey ? "Khóa mới" : "Tạo khóa"}
+                {mcpKey ? "New key" : "Create key"}
               </Button>
             </div>
           </div>
@@ -604,7 +604,7 @@ function ApiKeyCard() {
               ))}
             </div>
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-muted-foreground">Vị trí tệp cấu hình:</p>
+              <p className="text-xs font-medium text-muted-foreground">Configuration file location:</p>
               <p className="text-xs text-muted-foreground/80">{activeTab.path}</p>
             </div>
             <div className="relative">

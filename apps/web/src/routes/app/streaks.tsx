@@ -9,9 +9,7 @@ export default function StreaksPage() {
           Giữ lửa mỗi ngày 🔥
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Chọn hoạt động hoặc nhóm việc muốn duy trì. Hoàn thành đủ việc đã lên
-          kế hoạch trong đúng ngày mới được nối chuỗi; chỉ mở ứng dụng sẽ không
-          được tính.
+          Choose an activity or group to track. To extend your streak, complete the required tasks on their scheduled day. Opening the app alone doesn’t count.
         </p>
         <StreakGroupManager />
         <PlanningStreakCard />

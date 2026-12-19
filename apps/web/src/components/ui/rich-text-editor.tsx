@@ -165,7 +165,7 @@ const UploadPlaceholderNode = Node.create({
         "data-type": "upload-placeholder",
         class: "tiptap-upload-placeholder",
       },
-      HTMLAttributes.filename || "Đang tải lên...",
+      HTMLAttributes.filename || "Uploading…",
     ];
   },
 
@@ -327,7 +327,7 @@ function createFileUploadExtension(
 export function RichTextEditor({
   value,
   onChange,
-  placeholder = "Thêm mô tả...",
+  placeholder = "Add description…",
   className,
   minHeight = "80px",
   enableFileUpload = true,
@@ -564,14 +564,14 @@ export function RichTextEditor({
                 "text-muted-foreground hover:text-foreground hover:bg-muted/50",
                 "transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               )}
-              title="Chèn ảnh"
+              title="Insert image"
             >
               {isUploading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <ImageIcon className="h-3.5 w-3.5" />
               )}
-              <span>Ảnh</span>
+              <span>Image</span>
             </button>
 
             <button
@@ -583,19 +583,19 @@ export function RichTextEditor({
                 "text-muted-foreground hover:text-foreground hover:bg-muted/50",
                 "transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               )}
-              title="Đính kèm tệp"
+              title="Attach file"
             >
               {isUploading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <Paperclip className="h-3.5 w-3.5" />
               )}
-              <span>Đính kèm</span>
+              <span>Attach</span>
             </button>
 
             {isUploading && (
               <span className="text-xs text-muted-foreground ml-auto">
-                Đang tải lên...
+                Uploading…
               </span>
             )}
           </div>

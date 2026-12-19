@@ -13,13 +13,13 @@ import {
   subMonths,
   addMonths,
 } from "date-fns";
-import { vi } from "date-fns/locale";
+import { enGB } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 /** Month calendar in a popover, with Today / Tomorrow / Next Mon shortcuts. */
-const WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function MobileDatePicker({
   value,
@@ -74,7 +74,7 @@ export function MobileDatePicker({
                 : "bg-muted hover:bg-muted/80 text-foreground"
             )}
           >
-            Hôm nay
+            Today
           </button>
           <button
             onClick={() => {
@@ -83,7 +83,7 @@ export function MobileDatePicker({
             }}
             className="px-3 py-1.5 text-xs font-medium rounded-full bg-muted hover:bg-muted/80 text-foreground transition-colors"
           >
-            Ngày mai
+            Tomorrow
           </button>
           <button
             onClick={() => {
@@ -95,7 +95,7 @@ export function MobileDatePicker({
             }}
             className="px-3 py-1.5 text-xs font-medium rounded-full bg-muted hover:bg-muted/80 text-foreground transition-colors"
           >
-            Thứ Hai tới
+            Next Monday
           </button>
         </div>
 
@@ -110,7 +110,7 @@ export function MobileDatePicker({
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="text-sm font-medium">
-              {format(viewMonth, "MMMM yyyy", { locale: vi })}
+              {format(viewMonth, "MMMM yyyy", { locale: enGB })}
             </span>
             <button
               onClick={() => setViewMonth(addMonths(viewMonth, 1))}

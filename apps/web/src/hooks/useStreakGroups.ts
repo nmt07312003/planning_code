@@ -12,7 +12,7 @@ export function useStreakGroups() {
   const busy = useRef(false);
   const groups = user?.preferences?.streakGroups ?? [];
   async function change(transform: (groups: StreakGroup[]) => StreakGroup[]) {
-    if (busy.current) throw new Error("Đang lưu nhóm, bạn đợi một chút nhé.");
+    if (busy.current) throw new Error("Saving group. Please wait.");
     busy.current = true;
     setSaving(true);
     try {
@@ -27,9 +27,9 @@ export function useStreakGroups() {
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Chưa lưu được nhóm chuỗi",
+        title: "Unable to save streak group",
         description:
-          error instanceof Error ? error.message : "Bạn thử lại nhé.",
+          error instanceof Error ? error.message : "Please try again.",
       });
       throw error;
     } finally {

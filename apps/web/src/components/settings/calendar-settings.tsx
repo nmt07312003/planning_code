@@ -42,7 +42,7 @@ function WorkingHoursCard() {
   const handleStartChange = async (value: string) => {
     const hour = parseInt(value, 10);
     if (hour >= workEndHour) {
-      toast({ variant: "destructive", title: "Giờ bắt đầu phải trước giờ kết thúc" });
+      toast({ variant: "destructive", title: "Start time must be before end time" });
       return;
     }
     setIsSaving(true);
@@ -54,13 +54,13 @@ function WorkingHoursCard() {
       },
     });
     setIsSaving(false);
-    toast({ title: "Đã cập nhật giờ làm việc" });
+    toast({ title: "Working hours updated" });
   };
 
   const handleEndChange = async (value: string) => {
     const hour = parseInt(value, 10);
     if (hour <= workStartHour) {
-      toast({ variant: "destructive", title: "Giờ kết thúc phải sau giờ bắt đầu" });
+      toast({ variant: "destructive", title: "End time must be after start time" });
       return;
     }
     setIsSaving(true);
@@ -72,7 +72,7 @@ function WorkingHoursCard() {
       },
     });
     setIsSaving(false);
-    toast({ title: "Đã cập nhật giờ làm việc" });
+    toast({ title: "Working hours updated" });
   };
 
   return (
@@ -80,16 +80,16 @@ function WorkingHoursCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Clock className="h-5 w-5" />
-          Giờ làm việc
+          Working hours
         </CardTitle>
         <CardDescription>
-          Đặt giờ làm việc để tự xếp lịch. Công việc sẽ được xếp trong khoảng giờ này khi có thể.
+          Auto-scheduling uses these hours whenever possible.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex items-end gap-3">
           <div className="min-w-0 flex-1 space-y-2">
-            <Label>Giờ bắt đầu</Label>
+            <Label>Start time</Label>
             <Select value={String(workStartHour)} onValueChange={handleStartChange} disabled={isSaving}>
               <SelectTrigger className="w-full">
                 <SelectValue />
@@ -103,9 +103,9 @@ function WorkingHoursCard() {
               </SelectContent>
             </Select>
           </div>
-          <span className="pb-2 text-muted-foreground">đến</span>
+          <span className="pb-2 text-muted-foreground">to</span>
           <div className="min-w-0 flex-1 space-y-2">
-            <Label>Giờ kết thúc</Label>
+            <Label>End time</Label>
             <Select value={String(workEndHour)} onValueChange={handleEndChange} disabled={isSaving}>
               <SelectTrigger className="w-full">
                 <SelectValue />
@@ -152,14 +152,14 @@ function CalendarDisplayCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Hiển thị lịch</CardTitle>
+        <CardTitle>Calendar display</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <Label htmlFor="show-declined-events">Hiện sự kiện đã từ chối</Label>
+            <Label htmlFor="show-declined-events">Show declined events</Label>
             <p className="text-sm text-muted-foreground">
-              Giữ các cuộc họp đã từ chối trên lịch, hiện mờ và gạch ngang
+              Keep declined meetings on the calendar, dimmed and crossed out
             </p>
           </div>
           <Switch
@@ -169,7 +169,7 @@ function CalendarDisplayCard() {
               savePreference(
                 "showDeclinedEvents",
                 checked,
-                checked ? "Đã hiện sự kiện đã từ chối" : "Đã ẩn sự kiện đã từ chối"
+                checked ? "Declined events shown" : "Declined events hidden"
               )
             }
             disabled={isSaving}
@@ -177,9 +177,9 @@ function CalendarDisplayCard() {
         </div>
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <Label htmlFor="show-projected-tasks">Hiện công việc dự kiến</Label>
+            <Label htmlFor="show-projected-tasks">Show projected tasks</Label>
             <p className="text-sm text-muted-foreground">
-              Vẽ khối nét đứt trên lịch của bảng cho công việc chưa có khung giờ
+              Use dashed outlines on the board calendar for tasks without time blocks
             </p>
           </div>
           <Switch
@@ -189,7 +189,7 @@ function CalendarDisplayCard() {
               savePreference(
                 "showProjectedTasks",
                 checked,
-                checked ? "Đã hiện công việc dự kiến" : "Đã ẩn công việc dự kiến"
+                checked ? "Projected tasks shown" : "Projected tasks hidden"
               )
             }
             disabled={isSaving}
@@ -197,9 +197,9 @@ function CalendarDisplayCard() {
         </div>
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <Label htmlFor="show-actual-time">Hiện thời gian thực tế trên lịch</Label>
+            <Label htmlFor="show-actual-time">Show actual time on the calendar</Label>
             <p className="text-sm text-muted-foreground">
-              Hiện lúc bạn thực sự làm việc (theo hẹn giờ) bên cạnh khung giờ dự kiến
+              Show time recorded by the timer alongside planned time blocks
             </p>
           </div>
           <Switch
@@ -209,7 +209,7 @@ function CalendarDisplayCard() {
               savePreference(
                 "showActualTime",
                 checked,
-                checked ? "Đã hiện thời gian thực tế" : "Đã ẩn thời gian thực tế"
+                checked ? "Actual time shown" : "Actual time hidden"
               )
             }
             disabled={isSaving}
@@ -284,15 +284,15 @@ export function CalendarSettings() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Kết nối lịch</CardTitle>
+          <CardTitle>Connect calendar</CardTitle>
           <CardDescription>
-            Kết nối lịch để xem sự kiện cùng với công việc
+            Connect a calendar to see events alongside tasks
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            <span className="ml-2 text-sm text-muted-foreground">Đang tải...</span>
+            <span className="ml-2 text-sm text-muted-foreground">Loading…</span>
           </div>
         </CardContent>
       </Card>
@@ -305,9 +305,9 @@ export function CalendarSettings() {
       <CalendarDisplayCard />
       <Card>
         <CardHeader>
-          <CardTitle>Kết nối lịch</CardTitle>
+          <CardTitle>Connect calendar</CardTitle>
           <CardDescription>
-            Kết nối lịch để xem sự kiện cùng công việc và tránh trùng lịch
+            See events alongside tasks and avoid scheduling conflicts
           </CardDescription>
         </CardHeader>
 
@@ -324,7 +324,7 @@ export function CalendarSettings() {
               ) : (
                 <GoogleIcon className="mr-2 h-4 w-4" />
               )}
-              Thêm Google Calendar
+              Add Google Calendar
             </Button>
             <Button 
               variant="outline" 
@@ -336,18 +336,18 @@ export function CalendarSettings() {
               ) : (
                 <OutlookIcon className="mr-2 h-4 w-4" />
               )}
-              Thêm Outlook
+              Add Outlook
             </Button>
             <Button variant="outline" onClick={() => setICloudDialogOpen(true)}>
               <ICloudIcon className="mr-2 h-4 w-4" />
-              Thêm iCloud
+              Add iCloud
             </Button>
           </div>
 
           {/* Connected accounts */}
           {accounts && accounts.length > 0 ? (
             <div className="space-y-4">
-              <h3 className="text-sm font-medium">Tài khoản đã kết nối</h3>
+              <h3 className="text-sm font-medium">Connected accounts</h3>
               {accounts.map((account) => (
                 <AccountCard
                   key={account.id}
@@ -376,9 +376,9 @@ export function CalendarSettings() {
           ) : (
             <div className="rounded-lg border border-dashed p-8 text-center">
               <Plus className="mx-auto h-8 w-8 text-muted-foreground/50" />
-              <h3 className="mt-2 text-sm font-medium">Chưa kết nối lịch nào</h3>
+              <h3 className="mt-2 text-sm font-medium">No calendars connected</h3>
               <p className="mt-1 text-xs text-muted-foreground">
-                Kết nối tài khoản lịch để xem sự kiện cùng với công việc
+                Connect a calendar account to see events alongside tasks
               </p>
             </div>
           )}

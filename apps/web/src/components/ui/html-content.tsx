@@ -69,7 +69,7 @@ export function HtmlContent({
               el.getAttribute("data-filename") ||
               el.getAttribute("alt") ||
               el.getAttribute("title") ||
-              (el.tagName === "IMG" ? "Ảnh đính kèm" : "Tệp đính kèm"),
+              (el.tagName === "IMG" ? "Attached image" : "Attachments"),
             contentType:
               el.getAttribute("data-content-type") ||
               (el.tagName === "IMG"

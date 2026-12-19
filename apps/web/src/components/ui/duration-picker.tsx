@@ -10,10 +10,10 @@ function presetLabel(mins: number): string {
   const hours = Math.floor(mins / 60);
   const rest = mins % 60;
   return !hours
-    ? `${mins} phút`
+    ? `${mins} min`
     : rest
-      ? `${hours} giờ ${rest}`
-      : `${hours} giờ`;
+      ? `${hours} hours ${rest}`
+      : `${hours} hours`;
 }
 
 interface DurationPickerProps {
@@ -36,7 +36,7 @@ interface DurationPickerProps {
 export function DurationPicker({
   value,
   onChange,
-  label = "Dự kiến",
+  label = "Planned",
   shortcut,
   onClose,
 }: DurationPickerProps) {
@@ -114,7 +114,7 @@ export function DurationPicker({
             disabled={!edited || invalid}
             className="min-h-9 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-40"
           >
-            Lưu
+            Save
           </button>
         </div>
         <p
@@ -125,10 +125,10 @@ export function DurationPicker({
           aria-live="polite"
         >
           {invalid
-            ? "Thử 45, 1:30 hoặc 1.5h"
+            ? "Try 45, 1:30 or 1.5h"
             : edited
-              ? `${clears || !draft.trim() ? "Xóa thời lượng" : presetLabel(parsed!)} · Enter để lưu`
-              : "Nhập 45, 1:30 hoặc 1.5h"}
+              ? `${clears || !draft.trim() ? "Clear duration" : presetLabel(parsed!)} · Enter to save`
+              : "Enter 45, 1:30 or 1.5h"}
         </p>
       </div>
       <div className="grid max-h-60 grid-cols-2 gap-1.5 overflow-y-auto overscroll-contain border-t border-border/60 p-2">
@@ -156,7 +156,7 @@ export function DurationPicker({
           onClick={() => onChange(null)}
           className="w-full border-t border-border/60 px-3 py-2 text-left text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
-          Xóa {label.toLowerCase()}
+          Delete {label.toLowerCase()}
         </button>
       ) : null}
     </div>

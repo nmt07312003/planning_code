@@ -8,9 +8,9 @@ import { Sticker, useStickersEnabled } from "@/components/stickers";
 
 const THEME_MODES: { id: ThemeMode; label: string; icon: React.ElementType }[] =
   [
-    { id: "system", label: "Hệ thống", icon: Monitor },
-    { id: "light", label: "Sáng", icon: Sun },
-    { id: "dark", label: "Tối", icon: Moon },
+    { id: "system", label: "System", icon: Monitor },
+    { id: "light", label: "Light", icon: Sun },
+    { id: "dark", label: "Dark", icon: Moon },
   ];
 
 export function AppearanceSettings() {
@@ -29,9 +29,9 @@ export function AppearanceSettings() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h2 className="text-lg font-semibold">Giao diện</h2>
+        <h2 className="text-lg font-semibold">Appearance</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Tùy chỉnh giao diện không gian làm việc
+          Customise your workspace
         </p>
       </div>
 
@@ -41,11 +41,10 @@ export function AppearanceSettings() {
           <Sticker name="bunny" size={42} />
           <div>
             <Label htmlFor="show-stickers" className="text-sm font-medium">
-              Hiện sticker trang trí
+              Show decorative stickers
             </Label>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Sticker học tập ở tiêu đề, trạng thái trống và watermark nhỏ dưới
-              trang.
+              Show stickers in headings and empty states, plus a small watermark at the bottom of the page.
             </p>
           </div>
         </div>
@@ -58,7 +57,7 @@ export function AppearanceSettings() {
 
       {/* Theme Mode - Segmented Control */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium">Chủ đề</Label>
+        <Label className="text-sm font-medium">Theme</Label>
         <div className="inline-flex items-center rounded-lg border border-border bg-muted/30 p-1">
           {THEME_MODES.map((mode) => {
             const Icon = mode.icon;
@@ -84,7 +83,7 @@ export function AppearanceSettings() {
 
       {/* Color Themes - Grid Picker */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium">Màu nhấn</Label>
+        <Label className="text-sm font-medium">Accent colour</Label>
         <div className="grid grid-cols-4 gap-3">
           {COLOR_THEMES.map((theme) => {
             const isActive = colorTheme === theme.id;
@@ -141,7 +140,7 @@ export function AppearanceSettings() {
 
       {/* Font Family */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium">Phông chữ</Label>
+        <Label className="text-sm font-medium">Font</Label>
         <div className="space-y-2">
           {FONT_OPTIONS.map((font) => {
             const isActive = fontFamily === font.id;
