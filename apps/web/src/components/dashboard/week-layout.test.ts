@@ -16,7 +16,7 @@ const block = (id: string, start: number, end: number) => ({
 
 describe("parallel weekly blocks", () => {
   it("widens crowded days and bounds their size", () => {
-    expect(dayColumnWidth(packOverlaps([]))).toBe(152);
+    expect(dayColumnWidth(packOverlaps([]))).toBe(112);
     expect(
       dayColumnWidth(
         packOverlaps(

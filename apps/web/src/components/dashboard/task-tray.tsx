@@ -197,7 +197,7 @@ export function TaskTray({
     >
       <h2 className="text-sm font-semibold">Góc công việc</h2>
       <p className="mt-1 text-xs text-muted-foreground">
-        Kéo việc sang ô giờ bên trái để xếp lịch.
+        Kéo việc vào lịch hoặc chọn ngày từ thư viện.
       </p>
       <div
         role="group"
@@ -239,6 +239,7 @@ export function TaskTray({
             >
               <input
                 value={value}
+                aria-label="Tên việc và thời lượng"
                 onChange={(e) => setValue(e.target.value)}
                 placeholder="Việc mới, vd: Đọc sách 30m"
                 className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-background/60 px-3 text-[13px] outline-none placeholder:text-muted-foreground/70 focus:border-primary"
@@ -296,7 +297,7 @@ export function TaskTray({
               <Plus className="h-4 w-4" /> Tạo mẫu việc
             </Link>
             {activities.length > 0 && (
-              <label className="mt-3 flex items-center gap-2 rounded-lg border border-border px-2">
+              <label className="mt-3 flex items-center gap-2 rounded-lg border border-border px-2 focus-within:border-primary">
                 <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <input
                   aria-label="Tìm trong góc thư viện"

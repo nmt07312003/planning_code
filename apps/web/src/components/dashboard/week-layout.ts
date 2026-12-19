@@ -86,7 +86,7 @@ export function packOverlaps(items: Interval[]): Map<string, PackedSlot> {
 /** Crowded days get wider lanes rather than unreadable slivers. */
 export function dayColumnWidth(slots: Map<string, PackedSlot>): number {
   const lanes = Math.max(1, ...[...slots.values()].map((slot) => slot.cols));
-  return Math.max(152, Math.min(480, lanes * 96));
+  return Math.max(112, Math.min(480, lanes * 96));
 }
 
 /** Keep a dragged block inside the displayed hours, ending no later than 24:00. */

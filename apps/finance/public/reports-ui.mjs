@@ -165,6 +165,10 @@ export function createFinanceReports(options) {
     }
     roots.reports.replaceChildren(heading('Báo cáo & phân tích', 'Xem tuần, theo dõi xu hướng tháng, rồi kiểm tra các điểm cần chú ý.', scope, datePicker, button('Hôm nay', () => options.setDate(options.today()))), weekly, monthly, insights);
   }
-  function render() { renderCalendar(); renderReports(); renderBudgets(); }
+  function render(view) {
+    if (view === 'lich-chi') renderCalendar();
+    if (view === 'thong-ke') renderReports();
+    if (view === 'ngan-sach') renderBudgets();
+  }
   return { render, catalog: () => budgetCatalog(options.data(), options.bigCategories()) };
 }

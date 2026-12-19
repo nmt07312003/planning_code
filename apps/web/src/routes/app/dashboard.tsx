@@ -682,7 +682,7 @@ export default function DashboardPage() {
   );
   const dayWidths = dayLayouts.map(dayColumnWidth);
   const gridTemplateColumns = `56px ${dayWidths.map((width) => `minmax(${width}px, 1fr)`).join(" ")}`;
-  const minGridWidth = 76 + dayWidths.reduce((sum, width) => sum + width, 0);
+  const minGridWidth = 56 + dayWidths.reduce((sum, width) => sum + width, 0);
 
   const hours = Array.from(
     { length: endHour - startHour },
@@ -754,7 +754,7 @@ export default function DashboardPage() {
               label="Thời gian tập trung"
               shortLabel="Tập trung"
               value={formatHours(trackedMins)}
-              hint={`tuần đang xem · dự kiến ${formatHours(plannedMins)}`}
+              hint={`Dự kiến ${formatHours(plannedMins)} trong tuần`}
               icon={BookOpen}
               tone="mint"
             />
@@ -763,7 +763,7 @@ export default function DashboardPage() {
             label="Tiến độ tuần"
             shortLabel="Tuần này"
             value={`${weeklyPct}%`}
-            hint={`${doneWeek}/${weekTasks.length} việc trong tuần đang xem`}
+            hint={`${doneWeek}/${weekTasks.length} việc đã xong`}
             icon={TrendingUp}
             tone="peach"
           />
@@ -772,38 +772,45 @@ export default function DashboardPage() {
         <section className="overview-planner" aria-label="Lịch tuần tổng quan">
           <div className="overview-week-toolbar">
             <div className="overview-week-nav flex items-center gap-2">
-              <div className="flex items-center gap-0.5">
+              <div
+                role="group"
+                aria-label="Đổi tuần"
+                className="flex items-center rounded-lg border border-border bg-card"
+              >
                 <button
                   type="button"
                   aria-label="Tuần trước"
                   title="Tuần trước (←)"
                   onClick={() => setWeekOffset((w) => w - 1)}
-                  className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+                  className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <button
-                  type="button"
-                  title="Về tuần này (T)"
-                  onClick={() => setWeekOffset(0)}
-                  className="min-h-8 rounded-md px-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                <span
+                  aria-live="polite"
+                  className="whitespace-nowrap px-1 text-sm font-semibold tabular-nums"
                 >
-                  Tuần này
-                </button>
+                  {format(weekStart, "d/M", { locale: vi })} –{" "}
+                  {format(addDays(weekStart, 6), "d/M", { locale: vi })}
+                </span>
                 <button
                   type="button"
                   aria-label="Tuần sau"
                   title="Tuần sau (→)"
                   onClick={() => setWeekOffset((w) => w + 1)}
-                  className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+                  className="grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
-              <span className="whitespace-nowrap text-xs text-muted-foreground">
-                {format(weekStart, "d/M", { locale: vi })} –{" "}
-                {format(addDays(weekStart, 6), "d/M", { locale: vi })}
-              </span>
+              <button
+                type="button"
+                title="Về tuần này (T)"
+                onClick={() => setWeekOffset(0)}
+                className="min-h-8 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                Tuần này
+              </button>
             </div>
             <div className="overview-week-actions flex items-center gap-1.5">
               <ActivityPicker date={todayKey} align="end">
@@ -811,9 +818,9 @@ export default function DashboardPage() {
                   type="button"
                   aria-label="Chọn việc hôm nay"
                   title="Chọn việc từ thư viện cho hôm nay"
-                  className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-2.5 text-xs font-medium text-primary-foreground"
+                  className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 text-xs font-medium hover:bg-accent"
                 >
-                  <BookOpen className="h-3.5 w-3.5" /> Chọn việc
+                  <BookOpen className="h-3.5 w-3.5" /> Việc hôm nay
                 </button>
               </ActivityPicker>
               <button
@@ -825,7 +832,7 @@ export default function DashboardPage() {
                   void prefetchAddTaskModal();
                   setIsAddOpen(true);
                 }}
-                className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 text-xs font-medium transition-colors hover:bg-accent"
+                className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-2.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
               >
                 <Plus className="h-4 w-4" />
                 Việc mới
@@ -892,11 +899,13 @@ export default function DashboardPage() {
                         <div
                           key={key}
                           className={cn(
-                            "group/dayhead border-l border-border/60 px-1.5 pb-1 pt-2",
+                            "overview-day-head group/dayhead border-l border-border/60 px-1.5 pb-1 pt-2",
                             isToday ? "text-primary" : "text-muted-foreground"
                           )}
                           style={{
-                            backgroundColor: `color-mix(in srgb, ${PLANNER_COLORS[dayIndex]} 9%, transparent)`,
+                            backgroundColor: isToday
+                              ? "hsl(var(--primary) / .10)"
+                              : `color-mix(in srgb, ${PLANNER_COLORS[dayIndex]} 5%, transparent)`,
                           }}
                         >
                           <div className="flex items-center justify-center gap-0.5 text-[13px] font-medium">
@@ -922,7 +931,13 @@ export default function DashboardPage() {
                                 title="Thêm từ thư viện"
                                 className="inline-flex min-h-8 items-center justify-center gap-0.5 whitespace-nowrap rounded-md px-0.5 text-[11px] font-medium hover:bg-accent hover:text-foreground"
                               >
-                                <Plus className="h-3.5 w-3.5" /> Thêm việc
+                                <Plus className="h-3.5 w-3.5" />
+                                <span className="overview-day-action-label">
+                                  Thêm việc
+                                </span>
+                                <span className="overview-day-action-short" aria-hidden="true">
+                                  Thêm
+                                </span>
                               </button>
                             </ActivityPicker>
                             <button
@@ -946,9 +961,12 @@ export default function DashboardPage() {
                               className="inline-flex min-h-8 items-center justify-center gap-0.5 whitespace-nowrap rounded-md px-0.5 text-[11px] font-medium hover:bg-accent hover:text-foreground disabled:cursor-wait disabled:opacity-40"
                             >
                               <Wand2 className="h-3.5 w-3.5" />
-                              {schedulingDays.includes(key)
-                                ? "Đang xếp…"
-                                : "Xếp giờ"}
+                              <span className="overview-day-action-label">
+                                {schedulingDays.includes(key) ? "Đang xếp…" : "Xếp giờ"}
+                              </span>
+                              <span className="overview-day-action-short" aria-hidden="true">
+                                {schedulingDays.includes(key) ? "Xếp…" : "Xếp"}
+                              </span>
                             </button>
                           </div>
                           <ParallelBlocks

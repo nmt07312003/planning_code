@@ -1575,6 +1575,20 @@ html.font-jetbrains body {
   overflow: auto;
   overscroll-behavior: contain;
 }
+.overview-day-head {
+  container-type: inline-size;
+}
+.overview-day-action-short {
+  display: none;
+}
+@container (max-width: 138px) {
+  .overview-day-action-label {
+    display: none;
+  }
+  .overview-day-action-short {
+    display: inline;
+  }
+}
 .overview-library {
   min-width: 0;
   min-height: 0;
