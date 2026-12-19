@@ -98,16 +98,16 @@
   const settleTime = day => vnSec(addTD(day, 2), 13, 0);
   function sessionStatus(t = now()) {
     const k = dayKey(t);
-    if (!isTradingDay(k)) return { code: 'closed', label: isWeekday(k) ? 'Ngày nghỉ giao dịch' : 'Nghỉ cuối tuần', live: false };
+    if (!isTradingDay(k)) return { code: 'closed', label: isWeekday(k) ? 'Market holiday' : 'Closed for the weekend', live: false };
     const m = Math.floor((t - vnSec(k)) / 60);
-    if (m < 540) return { code: 'pre', label: 'Chưa mở cửa', live: false };
-    if (m < 555) return { code: 'ato', label: 'Phiên ATO', live: true };
-    if (m < 690) return { code: 'open', label: 'Khớp lệnh liên tục · sáng', live: true };
-    if (m < 780) return { code: 'break', label: 'Nghỉ trưa', live: false };
-    if (m < 870) return { code: 'open', label: 'Khớp lệnh liên tục · chiều', live: true };
-    if (m < 885) return { code: 'atc', label: 'Phiên ATC', live: true };
-    if (m < 900) return { code: 'pt', label: 'Giao dịch thỏa thuận', live: false };
-    return { code: 'closed', label: 'Đã đóng cửa', live: false };
+    if (m < 540) return { code: 'pre', label: 'Pre-open', live: false };
+    if (m < 555) return { code: 'ato', label: 'Opening auction (ATO)', live: true };
+    if (m < 690) return { code: 'open', label: 'Continuous trading · AM', live: true };
+    if (m < 780) return { code: 'break', label: 'Lunch break', live: false };
+    if (m < 870) return { code: 'open', label: 'Continuous trading · PM', live: true };
+    if (m < 885) return { code: 'atc', label: 'Closing auction (ATC)', live: true };
+    if (m < 900) return { code: 'pt', label: 'Negotiated trades', live: false };
+    return { code: 'closed', label: 'Market closed', live: false };
   }
 
   // ---------- Ảnh chụp giá một mã ----------
@@ -145,7 +145,29 @@
     return p > s.ref ? 'up' : 'down';
   }
 
+  // Keep stored sector IDs stable for existing filters and server-side alerts.
+  const sectorNames = new Map([
+    ['Ngân hàng', 'Banking'],
+    ['Chứng khoán', 'Securities'],
+    ['Bất động sản', 'Real estate'],
+    ['Khu công nghiệp', 'Industrial parks'],
+    ['Thép', 'Steel'],
+    ['Công nghệ', 'Technology'],
+    ['Bán lẻ', 'Retail'],
+    ['Tiêu dùng', 'Consumer goods'],
+    ['Dầu khí', 'Oil & gas'],
+    ['Điện & năng lượng', 'Power & energy'],
+    ['Hóa chất & phân bón', 'Chemicals & fertilizers'],
+    ['Vận tải & logistics', 'Transport & logistics'],
+    ['Xây dựng', 'Construction'],
+    ['Thủy sản', 'Seafood'],
+    ['Bảo hiểm', 'Insurance'],
+    ['Dệt may', 'Textiles']
+  ]);
+  const sectorLabel = key => sectorNames.get(key) || key;
+
   LP.mkt = {
+    sectorLabel,
     VN, DAY, UNIVERSE, INDICES, BAND, MAX_QTY, tickSize, floorTick, ceilTick, roundTick, onTick, priceLimits,
     now, dayKey, vnSec, addDays, isWeekday, cal, setCalendar, isTradingDay, nextTD, prevTD, addTD,
     sessionDay, orderDay, settleTime, sessionStatus, snapshot, priceClass, typical

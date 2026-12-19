@@ -144,7 +144,7 @@ async function statements(q) {
     for (const [c, o] of Object.entries(m)) out[c] = { form: o.form, periods: [...o.per.values()].sort((a, b) => a.fd < b.fd ? -1 : 1) };
     return out;
   });
-  return { type, items, source: 'VNDirect finfo · financial_statements', note: 'pub = ngày nguồn ghi nhận báo cáo (xấp xỉ ngày công bố)', at: Date.now() };
+  return { type, items, source: 'VNDirect finfo · financial_statements', note: 'pub = first appearance in provider data (approximate publication date)', at: Date.now() };
 }
 
 // ================= Khối ngoại & tự doanh theo mã =================
@@ -196,7 +196,7 @@ async function market(q) {
   if (!dates.length || dates.length > 30 || dates.some(d => !DATE_RE.test(d))) throw httpErr(400, 'bad dates');
   const today = vnToday();
   const days = await Promise.all(dates.map(d => marketDay(d, today).catch(() => ({ d, error: true }))));
-  return { days: days.sort((a, b) => a.d < b.d ? -1 : 1), source: 'VNDirect finfo · foreigns, proprietary_trading (toàn thị trường, cổ phiếu)', at: Date.now() };
+  return { days: days.sort((a, b) => a.d < b.d ? -1 : 1), source: 'VNDirect finfo · foreigns, proprietary_trading (all listed stocks)', at: Date.now() };
 }
 
 // ================= Sự kiện quyền =================

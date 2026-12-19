@@ -47,7 +47,7 @@
         return `<td class="${c.n ? 'num' : ''}${c.cls ? ' ' + (c.cls(r) || '') : ''}${fl}">${c.f ? c.f(r) : esc(raw ?? '')}</td>`;
       }).join('')}</tr>`;
     }).join('');
-    return `<table class="${opt.groups ? 'has-grp' : ''}"><thead>${head}</thead><tbody>${body || `<tr><td colspan="${cols.length}" class="empty-row">${opt.empty || 'Không có dữ liệu'}</td></tr>`}</tbody></table>`;
+    return `<table class="${opt.groups ? 'has-grp' : ''}"><thead>${head}</thead><tbody>${body || `<tr><td colspan="${cols.length}" class="empty-row">${opt.empty || 'No data'}</td></tr>`}</tbody></table>`;
   }
   function table(cols, rows, opt = {}) {
     const id = opt.id || ('t' + Math.random().toString(36).slice(2, 9));
@@ -98,12 +98,12 @@
     rightPriceScale: { borderColor: '#293646', minimumWidth: 64 },
     timeScale: { borderColor: '#293646', rightOffset: 3, tickMarkFormatter: tick },
     crosshair: { mode: 0, vertLine: { color: '#55667A', labelBackgroundColor: '#1F2B38' }, horzLine: { color: '#55667A', labelBackgroundColor: '#1F2B38' } },
-    localization: { locale: 'vi-VN', timeFormatter: crossTime, priceFormatter: priceFmt }
+    localization: { locale: 'en-GB', timeFormatter: crossTime, priceFormatter: priceFmt }
   };
   function chart(el, opt = {}) {
     if (!el) return null;
     el.innerHTML = '';
-    if (!window.LightweightCharts) { el.innerHTML = empty('Không tải được thư viện biểu đồ (cần Internet).'); return null; }
+    if (!window.LightweightCharts) { el.innerHTML = empty('Chart library unavailable. Check your internet connection.'); return null; }
     const c = LightweightCharts.createChart(el, deep(BASE, opt)); charts.add(c); return c;
   }
   function disposeCharts() { charts.forEach(c => { try { c.remove(); } catch { } }); charts.clear(); }

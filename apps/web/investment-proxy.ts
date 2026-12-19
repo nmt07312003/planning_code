@@ -8,7 +8,7 @@ export function proxyInvestment(req: Request, upstream: string) {
     prefix: "/investment",
     upstreamHost: "localhost:8080",
     unavailable:
-      "Đầu tư chưa sẵn sàng. Vui lòng mở Life Planner bằng BAT_DAU.cmd rồi thử lại.",
+      "Investments is currently unavailable. Start Life Planner with BAT_DAU.cmd and try again.",
     maxBody: 10 * 1024 * 1024,
     timeoutMs: 45000,
     textBodies: true,

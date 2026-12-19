@@ -200,12 +200,13 @@ function loadWebJs(file, pick) {
   } catch (e) { log(`cannot load ${file}:`, e.message); return null; }
 }
 // Danh mục ngành dùng chung với web (js/market.js) cho cảnh báo theo ngành
+const market = loadWebJs('market.js', w => w.LP.mkt);
 function loadSectors() {
-  const m = loadWebJs('market.js', w => w.LP.mkt), out = {};
-  for (const x of (m && m.UNIVERSE) || []) (out[x.sector] = out[x.sector] || []).push(x.sym);
+  const out = {};
+  for (const x of (market && market.UNIVERSE) || []) (out[x.sector] = out[x.sector] || []).push(x.sym);
   return out;
 }
-const alerts = createAlerts({ pool, dailyBars, finfo, IND: loadWebJs('indicators.js', w => w.IND), SECTORS: loadSectors(), log });
+const alerts = createAlerts({ pool, dailyBars, finfo, IND: loadWebJs('indicators.js', w => w.IND), SECTORS: loadSectors(), sectorLabel: market?.sectorLabel, log });
 
 const FINFO = { '/api/fund/ratios': finfo.ratios, '/api/fund/statements': finfo.statements, '/api/flow/investors': finfo.investors, '/api/flow/market': finfo.market, '/api/events': finfo.events };
 

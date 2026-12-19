@@ -8,7 +8,7 @@
   // Chạy bằng Docker: gọi qua server (có cache, gộp request, không phụ thuộc CORS); mở file trực tiếp: gọi thẳng nguồn
   const DIRECT = 'https://dchart-api.vndirect.com.vn/dchart/history';
   const src = () => LP.store && LP.store.mode !== 'local' ? 'api/market/history' : DIRECT;
-  const SRC_NAME = 'VNDirect (API biểu đồ công khai)';
+  const SRC_NAME = 'VNDirect (public chart API)';
   const UNI = new Map(M.UNIVERSE.map(m => [m.sym, m]));
   const IDX = new Map(M.INDICES.map(m => [m.sym, m]));
 
@@ -120,9 +120,9 @@
   const trackedSyms = () => [...M.UNIVERSE.map(m => m.sym), ...extra().filter(s => !UNI.has(s))];
   function metaOf(sym) {
     if (UNI.has(sym)) return UNI.get(sym);
-    if (IDX.has(sym)) return { ...IDX.get(sym), ex: 'INDEX', sector: 'Chỉ số' };
+    if (IDX.has(sym)) return { ...IDX.get(sym), ex: 'INDEX', sector: 'Index' };
     const ov = LP.LS.get('exOverride', {});
-    return { sym, ex: ov[sym] || 'HOSE', sector: 'Khác', name: sym, custom: true, exGuess: !ov[sym] };
+    return { sym, ex: ov[sym] || 'HOSE', sector: 'Other', name: sym, custom: true, exGuess: !ov[sym] };
   }
   function setExchange(sym, ex) { const ov = LP.LS.get('exOverride', {}); ov[sym] = ex; LP.LS.set('exOverride', ov); S.version++; }
 
@@ -136,7 +136,7 @@
       if (adjustedSince(rec.bars, fresh)) { S.long.delete(sym); return syncDaily(sym, true); }
       bars = merge(rec.bars, fresh);
     }
-    if (!bars.length) throw new Error('Không có dữ liệu ' + sym);
+    if (!bars.length) throw new Error('No data ' + sym);
     S.daily.set(sym, { sym, bars: bars.slice(-KEEP), syncedAt: t });
     S.dirty.add(sym); S.errors.delete(sym);
     return bars;

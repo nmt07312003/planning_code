@@ -120,10 +120,10 @@
       const b = bars[i], p = bars[i - 1], r = b.high - b.low; if (r <= 0) continue;
       const body = Math.abs(b.close - b.open), up = b.high - Math.max(b.open, b.close), lo = Math.min(b.open, b.close) - b.low;
       const pBody = Math.abs(p.close - p.open), back = bars[Math.max(0, i - 5)].close;
-      if (p.close < p.open && b.close > b.open && b.open <= p.close && b.close >= p.open && body > pBody) out.push({ i, type: 'bull_engulf', bull: true, label: 'Nhấn chìm tăng' });
-      else if (p.close > p.open && b.close < b.open && b.open >= p.close && b.close <= p.open && body > pBody) out.push({ i, type: 'bear_engulf', bull: false, label: 'Nhấn chìm giảm' });
-      else if (body <= r * 0.35 && lo >= 2 * body && up <= r * 0.2 && b.close < back) out.push({ i, type: 'hammer', bull: true, label: 'Búa' });
-      else if (body <= r * 0.35 && up >= 2 * body && lo <= r * 0.2 && b.close > back) out.push({ i, type: 'shooting', bull: false, label: 'Sao băng' });
+      if (p.close < p.open && b.close > b.open && b.open <= p.close && b.close >= p.open && body > pBody) out.push({ i, type: 'bull_engulf', bull: true, label: 'Bullish engulfing' });
+      else if (p.close > p.open && b.close < b.open && b.open >= p.close && b.close <= p.open && body > pBody) out.push({ i, type: 'bear_engulf', bull: false, label: 'Bearish engulfing' });
+      else if (body <= r * 0.35 && lo >= 2 * body && up <= r * 0.2 && b.close < back) out.push({ i, type: 'hammer', bull: true, label: 'Hammer' });
+      else if (body <= r * 0.35 && up >= 2 * body && lo <= r * 0.2 && b.close > back) out.push({ i, type: 'shooting', bull: false, label: 'Shooting star' });
       else if (body <= r * 0.08) out.push({ i, type: 'doji', bull: null, label: 'Doji' });
     }
     return out;

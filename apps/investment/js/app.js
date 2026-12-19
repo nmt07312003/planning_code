@@ -11,10 +11,10 @@
     try { cur && cur.destroy && cur.destroy(); } catch (e) { console.error(e); }
     U.disposeCharts(); U.resetTables();
     document.querySelectorAll('#nav a[data-p]').forEach(a => a.classList.toggle('on', a.dataset.p === p));
-    document.title = `${LP.pages[p].title}${arg ? ' · ' + arg : ''} · Đầu tư · Life Planner`;
+    document.title = `${LP.pages[p].title}${arg ? ' · ' + arg : ''} · Investments · Life Planner`;
     main.scrollTop = 0;
     try { cur = LP.pages[p].render(main, arg) || {}; }
-    catch (e) { console.error(e); cur = {}; main.innerHTML = U.empty(`Lỗi hiển thị trang: ${esc(e.message)}`); }
+    catch (e) { console.error(e); cur = {}; main.innerHTML = U.empty(`Unable to display this page. ${esc(e.message)}`); }
   }
   window.addEventListener('hashchange', () => booted && route());
   LP.app = { current: () => cur, route, sync };
@@ -29,16 +29,16 @@
   function renderStatus() {
     const st = D.status(), ss = st.session, tip = [];
     let dot = 'warn';
-    if (st.syncing) tip.push('Đang đồng bộ…');
-    if (st.fromCache) tip.push('Đang hiển thị dữ liệu lưu trong máy, chờ cập nhật.');
-    if (st.stale) tip.push(`Nguồn chưa có phiên ${F.day(st.expected)} (có thể trễ hoặc ngày nghỉ).`);
-    if (st.errors.length) tip.push(`${st.errors.length} mã tải lỗi: ${st.errors.slice(0, 8).join(', ')}${st.errors.length > 8 ? '…' : ''}`);
+    if (st.syncing) tip.push('Syncing…');
+    if (st.fromCache) tip.push('Showing cached data while updates load.');
+    if (st.stale) tip.push(`No data available for ${F.day(st.expected)} yet (possible delay or market holiday).`);
+    if (st.errors.length) tip.push(`${st.errors.length} tickers failed to load. ${st.errors.slice(0, 8).join(', ')}${st.errors.length > 8 ? '…' : ''}`);
     if (!st.lastSync && st.net.fail) dot = 'err';
     else if (!st.stale && !st.fromCache && st.lastSync) dot = ss.live ? 'live' : '';
-    tip.push(`Nguồn: ${D.SRC_NAME}${LP.store.mode !== 'local' ? ', qua server Docker (có cache)' : ''}. Trong phiên tự cập nhật ~40 giây/lần (dữ liệu có thể trễ vài phút). Request ${st.net.req}, lỗi ${st.net.fail}, thử lại ${st.net.retry}.`);
-    $('#status').innerHTML = `${dbBadge()}<span class="pill" title="${esc(tip.join('\n'))}"><i class="dot ${dot}"></i>${ss.label}${st.stale ? ' · <span class="ref">chờ nguồn</span>' : ''}</span>
-      <span class="mute2">${st.syncing ? 'Đang cập nhật…' : 'Cập nhật ' + F.time(st.lastSync)}</span>
-      <button class="btn sm ghost icon" id="btnSync" title="Cập nhật ngay" ${st.syncing ? 'disabled' : ''}><span class="${st.syncing ? 'spin' : ''}" style="display:inline-flex">${U.icon('refresh')}</span></button>`;
+    tip.push(`Source ${D.SRC_NAME}${LP.store.mode !== 'local' ? ', via the Docker server (cached)' : ''}. Refreshes about every 40 seconds during trading hours. Quotes may lag by a few minutes. Requests ${st.net.req}, errors ${st.net.fail}, retries ${st.net.retry}.`);
+    $('#status').innerHTML = `${dbBadge()}<span class="pill" title="${esc(tip.join('\n'))}"><i class="dot ${dot}"></i>${ss.label}${st.stale ? ' · <span class="ref">Waiting for data</span>' : ''}</span>
+      <span class="mute2">${st.syncing ? 'Refreshing…' : 'Updated ' + F.time(st.lastSync)}</span>
+      <button class="btn sm ghost icon" id="btnSync" title="Refresh now" ${st.syncing ? 'disabled' : ''}><span class="${st.syncing ? 'spin' : ''}" style="display:inline-flex">${U.icon('refresh')}</span></button>`;
     $('#btnSync').onclick = () => sync(true);
   }
 
@@ -47,11 +47,11 @@
     const s = LP.store, n = s.pending();
     if (s.mode === 'server') {
       const bad = s.error && n;
-      return `<a href="#/backup" class="badge ${bad ? 'bad' : n ? 'warn' : 'ok'}" title="${esc(bad ? `Chưa lưu được vào database (${s.error}). Dữ liệu vẫn giữ trong trình duyệt, sẽ tự thử lại.` : `Dữ liệu cá nhân lưu trong PostgreSQL (Docker).${s.lastSync ? ' Đồng bộ lúc ' + F.time(s.lastSync) + '.' : ''}`)}">${bad ? 'DB lỗi' : n ? `DB · chờ ${n}` : 'DB'}</a>`;
+      return `<a href="#/backup" class="badge ${bad ? 'bad' : n ? 'warn' : 'ok'}" title="${esc(bad ? `Could not save to the database (${s.error}). Your data is still in this browser. We’ll retry automatically.` : `Personal data is stored in PostgreSQL (Docker).${s.lastSync ? ' Last synced at ' + F.time(s.lastSync) + '.' : ''}`)}">${bad ? 'DB error' : n ? `DB · pending ${n}` : 'DB'}</a>`;
     }
-    if (s.mode === 'degraded') return `<a href="#/backup" class="badge warn" title="Server đang chạy nhưng database chưa sẵn sàng. Dữ liệu tạm giữ trong trình duyệt.">DB chưa sẵn sàng</a>`;
-    const why = location.protocol === 'file:' ? 'Đang mở trực tiếp file index.html' : 'Đang chạy tạm không database (Docker chưa chạy)';
-    return `<a href="#/backup" class="badge warn" title="${why}: dữ liệu chỉ lưu trong trình duyệt này${location.protocol === 'file:' ? '' : ' và sẽ tự đẩy lên database khi chạy được Docker'}.">Chưa có DB</a>`;
+    if (s.mode === 'degraded') return `<a href="#/backup" class="badge warn" title="The server is running. Data stays in this browser until the database is ready.">DB unavailable</a>`;
+    const why = location.protocol === 'file:' ? 'Running directly from index.html' : 'Running without a database (Docker is offline)';
+    return `<a href="#/backup" class="badge warn" title="${why}. Data is stored only in this browser${location.protocol === 'file:' ? '' : ' and will sync when Docker starts'}.">Local only</a>`;
   }
   LP.bus.on('store', () => renderStatus());
 
@@ -73,8 +73,8 @@
     const p = D.syncAll(); renderStatus();
     try {
       await p;
-      if (manual) { const e = D.status().errors; U.toast(e.length ? `Đã cập nhật, ${e.length} mã lỗi` : 'Đã cập nhật dữ liệu', e.length ? 'info' : 'ok'); }
-    } catch (e) { console.error(e); if (manual) U.toast('Không cập nhật được: ' + e.message, 'err'); }
+      if (manual) { const e = D.status().errors; U.toast(e.length ? `Updated, ${e.length} tickers failed` : 'Data updated', e.length ? 'info' : 'ok'); }
+    } catch (e) { console.error(e); if (manual) U.toast('Update failed. ' + e.message, 'err'); }
     renderStatus();
   }
   LP.bus.on('data', () => {
@@ -108,14 +108,14 @@
   function search(v) {
     v = v.trim().toUpperCase(); if (!v) return [];
     const nv = norm(v);
-    const list = M.UNIVERSE.map(m => ({ m, r: m.sym === v ? 0 : m.sym.startsWith(v) ? 1 : norm(m.name).includes(nv) ? 2 : norm(m.sector).includes(nv) ? 3 : 9 }))
+    const list = M.UNIVERSE.map(m => ({ m, r: m.sym === v ? 0 : m.sym.startsWith(v) ? 1 : norm(m.name).includes(nv) ? 2 : (norm(m.sector).includes(nv) || norm(M.sectorLabel(m.sector)).includes(nv)) ? 3 : 9 }))
       .filter(x => x.r < 9).sort((a, b) => a.r - b.r || a.m.sym.localeCompare(b.m.sym)).slice(0, 10).map(x => x.m);
-    if (/^[A-Z0-9]{3,10}$/.test(v) && !list.some(m => m.sym === v)) list.push({ sym: v, name: 'Mở mã ngoài danh sách', sector: 'tải từ nguồn', custom: true });
+    if (/^[A-Z0-9]{3,10}$/.test(v) && !list.some(m => m.sym === v)) list.push({ sym: v, name: 'Open ticker outside the list', sector: 'fetch from provider', custom: true });
     return list;
   }
   function drawDD() {
     if (!hits.length) { dd.hidden = true; return; }
-    dd.innerHTML = hits.map((m, i) => { const s = !m.custom && D.snapOf(m.sym); return `<div class="it ${i === sel ? 'on' : ''}" data-i="${i}"><b>${m.sym}</b><span>${esc(m.name)} · ${esc(m.sector)}</span>${s ? `<i class="${s.noTrade ? 'mute2' : cls(s.pct)}">${F.p(s.close)} ${s.noTrade ? '' : F.pct(s.pct)}</i>` : '<i></i>'}</div>`; }).join('');
+    dd.innerHTML = hits.map((m, i) => { const s = !m.custom && D.snapOf(m.sym); return `<div class="it ${i === sel ? 'on' : ''}" data-i="${i}"><b>${m.sym}</b><span>${esc(m.name)} · ${esc(M.sectorLabel(m.sector))}</span>${s ? `<i class="${s.noTrade ? 'mute2' : cls(s.pct)}">${F.p(s.close)} ${s.noTrade ? '' : F.pct(s.pct)}</i>` : '<i></i>'}</div>`; }).join('');
     dd.hidden = false;
   }
   const open = m => { q.value = ''; hits = []; dd.hidden = true; q.blur(); location.hash = '#/stock/' + m.sym; };
@@ -138,24 +138,24 @@
     // Chạy trong Life Planner (/investment/): bật liên kết sang trang chọn chức năng, Lịch và Thu chi
     if (/^\/investment(\/|$)/.test(location.pathname)) document.querySelectorAll('#nav a[data-lp]').forEach(a => { a.href = a.dataset.lp; a.classList.remove('off'); });
     renderStatus();
-    try { await LP.store.init(); } catch (e) { console.warn('Không kết nối được database', e); }
+    try { await LP.store.init(); } catch (e) { console.warn('Cannot connect to the database', e); }
     renderStatus();
     LP.fund.load(); LP.alerts.poll(true);                               // dữ liệu cơ bản, khối ngoại, sự kiện, cảnh báo (chạy nền)
     let n = 0;
-    try { n = await D.loadCache(); } catch (e) { console.warn('Không đọc được bộ nhớ đệm', e); }
+    try { n = await D.loadCache(); } catch (e) { console.warn('Could not read cached data', e); }
     if (n > 0) {
       booted = true; renderTicker(); route();
       lastAuto = Date.now(); sync(false);          // cập nhật nền; trang tự làm mới khi có dữ liệu
       return;
     }
     // Lần đầu: tải toàn bộ (giới hạn 6 request song song)
-    main.innerHTML = `<div class="boot"><h2>Đang tải dữ liệu thị trường lần đầu</h2><div class="muted">Khoảng 2 năm giá ngày cho ${M.UNIVERSE.length} mã và ${M.INDICES.length} chỉ số từ ${esc(D.SRC_NAME)}. Lần sau mở web sẽ hiện ngay từ bộ nhớ máy và chỉ tải phần mới.</div>
-      <div class="prog"><i id="bootBar"></i></div><div class="small mute2" id="bootTxt">Đang kết nối…</div></div>`;
-    const p = D.syncAll({ onProgress: (d, t) => { const b = $('#bootBar'); if (b) b.style.width = (d / t * 100).toFixed(1) + '%'; const x = $('#bootTxt'); if (x) x.textContent = `${d}/${t} mã`; } });
+    main.innerHTML = `<div class="boot"><h2>Loading market data for the first time</h2><div class="muted">About two years of daily prices for ${M.UNIVERSE.length} stocks and ${M.INDICES.length} indices from ${esc(D.SRC_NAME)}. Next time, you’ll see cached prices immediately while new data loads.</div>
+      <div class="prog"><i id="bootBar"></i></div><div class="small mute2" id="bootTxt">Connecting…</div></div>`;
+    const p = D.syncAll({ onProgress: (d, t) => { const b = $('#bootBar'); if (b) b.style.width = (d / t * 100).toFixed(1) + '%'; const x = $('#bootTxt'); if (x) x.textContent = `${d}/${t} tickers`; } });
     renderStatus();
     try { await p; } catch (e) { console.error(e); }
     if (!D.has('VNINDEX')) {
-      main.innerHTML = `<div class="boot"><h2>Không tải được dữ liệu</h2><div class="muted">Kiểm tra kết nối Internet rồi thử lại. Nếu mở bằng file index.html bị chặn, hãy mở Life Planner bằng <b>BAT_DAU.cmd</b>.</div><button class="btn pri mt" onclick="location.reload()">Thử lại</button></div>`;
+      main.innerHTML = `<div class="boot"><h2>Could not load data</h2><div class="muted">Check your internet connection and try again. If the browser blocks index.html, start Life Planner with <b>BAT_DAU.cmd</b>.</div><button class="btn pri mt" onclick="location.reload()">Retry</button></div>`;
       renderStatus(); return;
     }
     booted = true; renderTicker(); route(); renderStatus(); lastAuto = Date.now();

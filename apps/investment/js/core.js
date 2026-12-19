@@ -18,7 +18,7 @@
         const s = JSON.stringify(v);
         if (localStorage.getItem('lp_' + k) === s) return true; // không đổi → không cần đồng bộ
         localStorage.setItem('lp_' + k, s); LP.store.touch(k); return true;
-      } catch (e) { console.warn('Không lưu được', k, e); return false; }
+      } catch (e) { console.warn('Could not save', k, e); return false; }
     }
   };
 
@@ -120,7 +120,7 @@
 
   // ---------- Định dạng ----------
   const nfCache = {};
-  const nf = d => nfCache[d] || (nfCache[d] = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }));
+  const nf = d => nfCache[d] || (nfCache[d] = new Intl.NumberFormat('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }));
   const ok = x => typeof x === 'number' && Number.isFinite(x);
   const TZ = 'Asia/Ho_Chi_Minh';
   LP.F = {
@@ -128,16 +128,16 @@
     p: x => ok(x) ? nf(2).format(x) : '—',                         // giá (nghìn đồng)
     n: (x, d = 2) => ok(x) ? nf(d).format(x) : '—',
     v: x => ok(x) ? nf(0).format(Math.round(x)) : '—',              // khối lượng
-    vk: x => !ok(x) ? '—' : Math.abs(x) >= 1e9 ? nf(2).format(x / 1e9) + ' tỷ' : Math.abs(x) >= 1e6 ? nf(2).format(x / 1e6) + ' tr' : Math.abs(x) >= 1e4 ? nf(1).format(x / 1e3) + 'N' : nf(0).format(x),
+    vk: x => !ok(x) ? '—' : Math.abs(x) >= 1e9 ? nf(2).format(x / 1e9) + ' B' : Math.abs(x) >= 1e6 ? nf(2).format(x / 1e6) + ' M' : Math.abs(x) >= 1e4 ? nf(1).format(x / 1e3) + 'K' : nf(0).format(x),
     pct: (x, d = 2) => { if (!ok(x)) return '—'; const r = +x.toFixed(d) || 0; return (r > 0 ? '+' : '') + nf(d).format(r) + '%'; },
     sgn: (x, d = 2) => { if (!ok(x)) return '—'; const r = +x.toFixed(d) || 0; return (r > 0 ? '+' : '') + nf(d).format(r); },
     ty: x => ok(x) ? nf(Math.abs(x) >= 1e11 ? 0 : 1).format(x / 1e9) : '—', // tỷ đồng
-    vnd: x => ok(x) ? nf(0).format(Math.round(x)) + ' đ' : '—',
-    money: x => !ok(x) ? '—' : Math.abs(x) >= 1e9 ? nf(2).format(x / 1e9) + ' tỷ' : Math.abs(x) >= 1e6 ? nf(1).format(x / 1e6) + ' tr' : nf(0).format(Math.round(x)) + ' đ',
+    vnd: x => ok(x) ? nf(0).format(Math.round(x)) + ' ₫' : '—',
+    money: x => !ok(x) ? '—' : Math.abs(x) >= 1e9 ? nf(2).format(x / 1e9) + ' B' : Math.abs(x) >= 1e6 ? nf(1).format(x / 1e6) + ' M' : nf(0).format(Math.round(x)) + ' ₫',
     day: k => k ? k.split('-').reverse().join('/') : '—',
-    dt: sec => ok(sec) ? new Date(sec * 1000).toLocaleString('vi-VN', { timeZone: TZ, hour12: false }) : '—',
-    hm: sec => ok(sec) ? new Date(sec * 1000).toLocaleTimeString('vi-VN', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }) : '—',
-    time: d => d ? d.toLocaleTimeString('vi-VN', { timeZone: TZ, hour12: false }) : '—'
+    dt: sec => ok(sec) ? new Date(sec * 1000).toLocaleString('en-GB', { timeZone: TZ, hour12: false }) : '—',
+    hm: sec => ok(sec) ? new Date(sec * 1000).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }) : '—',
+    time: d => d ? d.toLocaleTimeString('en-GB', { timeZone: TZ, hour12: false }) : '—'
   };
   LP.cls = x => !ok(x) ? '' : x > 1e-9 ? 'up' : x < -1e-9 ? 'down' : 'ref';
   LP.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -147,7 +147,7 @@
 
   // ---------- Watchlist (dữ liệu cá nhân) ----------
   LP.wl = {
-    all() { const l = LP.LS.get('watchlists', null); return Array.isArray(l) && l.length ? l : [{ id: 'w1', name: 'Đang nghiên cứu', items: ['FPT', 'HPG', 'VCB', 'MWG'], notes: {} }]; },
+    all() { const l = LP.LS.get('watchlists', null); return Array.isArray(l) && l.length ? l : [{ id: 'w1', name: 'Research', items: ['FPT', 'HPG', 'VCB', 'MWG'], notes: {} }]; },
     save(l) { LP.LS.set('watchlists', l); },
     add(sym, id) { const l = this.all(); const w = l.find(x => x.id === id) || l[0]; if (!w.items.includes(sym)) w.items.push(sym); this.save(l); return w; }
   };

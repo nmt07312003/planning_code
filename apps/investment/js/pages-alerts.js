@@ -6,25 +6,25 @@
   // Giao diện các loại điều kiện (phải khớp server/alerts.js)
   const N = (k, l, d, o = {}) => ({ k, l, d, ...o });
   const KINDS = {
-    price_above: { g: 'Giá', l: 'Giá chạm/vượt lên', p: [N('value', 'Giá (nghìn đ)', null, { step: 0.05 })], d: p => `Giá ≥ ${F.p(p.value)}` },
-    price_below: { g: 'Giá', l: 'Giá chạm/giảm xuống', p: [N('value', 'Giá (nghìn đ)', null, { step: 0.05 })], d: p => `Giá ≤ ${F.p(p.value)}` },
-    pct_up: { g: 'Giá', l: 'Tăng trong phiên từ', p: [N('value', '% so tham chiếu', 3, { step: 0.1 })], d: p => `Tăng ≥ ${F.n(p.value, 1)}% trong phiên` },
-    pct_down: { g: 'Giá', l: 'Giảm trong phiên từ', p: [N('value', '% so tham chiếu', 3, { step: 0.1 })], d: p => `Giảm ≥ ${F.n(p.value, 1)}% trong phiên` },
-    vol_spike: { g: 'Khối lượng', l: 'Khối lượng đột biến', p: [N('value', 'Số lần TB20', 2, { step: 0.1 })], d: p => `KL ≥ ${F.n(p.value, 1)}× TB20` },
-    rsi_up: { g: 'Chỉ báo', l: 'RSI(14) cắt lên', p: [N('value', 'Mức', 30)], d: p => `RSI cắt lên ${p.value}` },
-    rsi_down: { g: 'Chỉ báo', l: 'RSI(14) cắt xuống', p: [N('value', 'Mức', 70)], d: p => `RSI cắt xuống ${p.value}` },
-    mfi_up: { g: 'Chỉ báo', l: 'MFI(14) cắt lên', p: [N('value', 'Mức', 20)], d: p => `MFI cắt lên ${p.value}` },
-    mfi_down: { g: 'Chỉ báo', l: 'MFI(14) cắt xuống', p: [N('value', 'Mức', 80)], d: p => `MFI cắt xuống ${p.value}` },
-    price_ma_up: { g: 'Chỉ báo', l: 'Giá cắt lên MA', p: [N('ma', 'Đường MA', 20, { set: [10, 20, 50, 200] })], d: p => `Giá cắt lên MA${p.ma}` },
-    price_ma_down: { g: 'Chỉ báo', l: 'Giá cắt xuống MA', p: [N('ma', 'Đường MA', 20, { set: [10, 20, 50, 200] })], d: p => `Giá cắt xuống MA${p.ma}` },
-    ma_cross_up: { g: 'Chỉ báo', l: 'MA nhanh cắt lên MA chậm', p: [N('fast', 'MA nhanh', 20, { set: [10, 20, 50] }), N('slow', 'MA chậm', 50, { set: [20, 50, 200] })], d: p => `MA${p.fast} cắt lên MA${p.slow}` },
-    ma_cross_down: { g: 'Chỉ báo', l: 'MA nhanh cắt xuống MA chậm', p: [N('fast', 'MA nhanh', 20, { set: [10, 20, 50] }), N('slow', 'MA chậm', 50, { set: [20, 50, 200] })], d: p => `MA${p.fast} cắt xuống MA${p.slow}` },
-    foreign_buy: { g: 'Nhà đầu tư', l: 'Khối ngoại mua ròng liên tiếp', p: [N('days', 'Số phiên', 3)], d: p => `NN mua ròng ${p.days} phiên liên tiếp` },
-    foreign_sell: { g: 'Nhà đầu tư', l: 'Khối ngoại bán ròng liên tiếp', p: [N('days', 'Số phiên', 3)], d: p => `NN bán ròng ${p.days} phiên liên tiếp` },
-    sector_up: { g: 'Ngành', l: 'Ngành tăng trung bình từ', sector: true, p: [N('value', '% trong phiên', 2, { step: 0.1 })], d: p => `Ngành tăng TB ≥ ${F.n(p.value, 1)}%` },
-    sector_down: { g: 'Ngành', l: 'Ngành giảm trung bình từ', sector: true, p: [N('value', '% trong phiên', 2, { step: 0.1 })], d: p => `Ngành giảm TB ≥ ${F.n(p.value, 1)}%` },
-    event: { g: 'Sự kiện', l: 'Sự kiện quyền sắp tới (GDKHQ)', p: [N('days', 'Trong số ngày tới', 7)], d: p => `Sự kiện quyền trong ${p.days} ngày tới` },
-    report: { g: 'Sự kiện', l: 'Có BCTC quý mới', p: [], d: () => 'BCTC quý mới' }
+    price_above: { g: 'Price', l: 'Price reaches or rises above', p: [N('value', 'Price (VND thousands)', null, { step: 0.05 })], d: p => `Price ≥ ${F.p(p.value)}` },
+    price_below: { g: 'Price', l: 'Price reaches or falls below', p: [N('value', 'Price (VND thousands)', null, { step: 0.05 })], d: p => `Price ≤ ${F.p(p.value)}` },
+    pct_up: { g: 'Price', l: 'Session gain of at least', p: [N('value', '% vs reference price', 3, { step: 0.1 })], d: p => `Gain ≥ ${F.n(p.value, 1)}% this session` },
+    pct_down: { g: 'Price', l: 'Session loss of at least', p: [N('value', '% vs reference price', 3, { step: 0.1 })], d: p => `Loss ≥ ${F.n(p.value, 1)}% this session` },
+    vol_spike: { g: 'Volume', l: 'Volume spike', p: [N('value', 'Multiple of 20D average', 2, { step: 0.1 })], d: p => `Volume ≥ ${F.n(p.value, 1)}× 20D average` },
+    rsi_up: { g: 'Indicator', l: 'RSI(14) crosses above', p: [N('value', 'Level', 30)], d: p => `RSI crosses above ${p.value}` },
+    rsi_down: { g: 'Indicator', l: 'RSI(14) crosses below', p: [N('value', 'Level', 70)], d: p => `RSI crosses below ${p.value}` },
+    mfi_up: { g: 'Indicator', l: 'MFI(14) crosses above', p: [N('value', 'Level', 20)], d: p => `MFI crosses above ${p.value}` },
+    mfi_down: { g: 'Indicator', l: 'MFI(14) crosses below', p: [N('value', 'Level', 80)], d: p => `MFI crosses below ${p.value}` },
+    price_ma_up: { g: 'Indicator', l: 'Price crosses above MA', p: [N('ma', 'MA period', 20, { set: [10, 20, 50, 200] })], d: p => `Price crosses above MA${p.ma}` },
+    price_ma_down: { g: 'Indicator', l: 'Price crosses below MA', p: [N('ma', 'MA period', 20, { set: [10, 20, 50, 200] })], d: p => `Price crosses below MA${p.ma}` },
+    ma_cross_up: { g: 'Indicator', l: 'Fast MA crosses above slow MA', p: [N('fast', 'MA nhanh', 20, { set: [10, 20, 50] }), N('slow', 'Slow MA', 50, { set: [20, 50, 200] })], d: p => `MA${p.fast} crosses above MA${p.slow}` },
+    ma_cross_down: { g: 'Indicator', l: 'Fast MA crosses below slow MA', p: [N('fast', 'MA nhanh', 20, { set: [10, 20, 50] }), N('slow', 'Slow MA', 50, { set: [20, 50, 200] })], d: p => `MA${p.fast} crosses below MA${p.slow}` },
+    foreign_buy: { g: 'Investors', l: 'Consecutive net foreign buying', p: [N('days', 'Sessions', 3)], d: p => `Net foreign buying for ${p.days} consecutive sessions` },
+    foreign_sell: { g: 'Investors', l: 'Consecutive net foreign selling', p: [N('days', 'Sessions', 3)], d: p => `Net foreign selling for ${p.days} consecutive sessions` },
+    sector_up: { g: 'Sector', l: 'Average sector gain of at least', sector: true, p: [N('value', '% this session', 2, { step: 0.1 })], d: p => `Average sector gain ≥ ${F.n(p.value, 1)}%` },
+    sector_down: { g: 'Sector', l: 'Average sector loss of at least', sector: true, p: [N('value', '% this session', 2, { step: 0.1 })], d: p => `Average sector loss ≥ ${F.n(p.value, 1)}%` },
+    event: { g: 'Event', l: 'Upcoming corporate action (ex-date)', p: [N('days', 'Days ahead', 7)], d: p => `Corporate action in the next ${p.days} days` },
+    report: { g: 'Event', l: 'New quarterly financial statements available', p: [], d: () => 'New quarterly statements' }
   };
   const SEEN_KEY = 'lpx_alertSeen'; // chỉ trong trình duyệt này: id thông báo lớn nhất đã hiện toast
   const A = { items: [], events: [], unread: 0, live: false, lastRun: null, at: 0, err: null, polling: false, ready: false };
@@ -58,16 +58,16 @@
     if (!fresh.length) { if (maxId > seen) localStorage.setItem(SEEN_KEY, String(maxId)); return; }
     localStorage.setItem(SEEN_KEY, String(maxId));
     fresh.slice(-3).forEach(e => U.toast('🔔 ' + e.message, 'info'));
-    if (fresh.length > 3) U.toast(`+${fresh.length - 3} cảnh báo khác – xem trang Cảnh báo`, 'info');
+    if (fresh.length > 3) U.toast(`+${fresh.length - 3} more alerts · open Alerts`, 'info');
     if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-      fresh.slice(-3).forEach(e => { try { new Notification('Life Planner · Cảnh báo', { body: e.message, tag: 'lp-alert-' + e.id }); } catch { } });
+      fresh.slice(-3).forEach(e => { try { new Notification('Life Planner · Alerts', { body: e.message, tag: 'lp-alert-' + e.id }); } catch { } });
     }
   }
   function renderBell() {
     const b = document.getElementById('bell'); if (!b) return;
     b.hidden = !available();
     b.classList.toggle('hot', A.unread > 0);
-    b.title = A.err ? 'Không đọc được cảnh báo: ' + A.err : A.unread ? `${A.unread} cảnh báo chưa đọc` : 'Cảnh báo';
+    b.title = A.err ? 'Failed to load alerts: ' + A.err : A.unread ? `${A.unread} unread alerts` : 'Alerts';
     b.innerHTML = U.icon('bell') + (A.unread ? `<span class="cnt">${A.unread > 99 ? '99+' : A.unread}</span>` : '');
   }
   function forSym(sym) {
@@ -78,36 +78,36 @@
   LP.alerts = { state: A, poll, refresh, forSym, KINDS, available };
 
   // ---------- Trang ----------
-  const ago = t => { if (!t) return '—'; const s = (Date.now() - new Date(t).getTime()) / 1000; return s < 90 ? 'vừa xong' : s < 3600 ? Math.round(s / 60) + ' phút trước' : s < 86400 ? Math.round(s / 3600) + ' giờ trước' : F.dt(new Date(t).getTime() / 1000); };
+  const ago = t => { if (!t) return '—'; const s = (Date.now() - new Date(t).getTime()) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' hr ago' : F.dt(new Date(t).getTime() / 1000); };
   const dtx = t => t ? F.dt(new Date(t).getTime() / 1000) : '—';
   function stateHtml(a) {
-    const s = a.last_state; if (!s) return '<span class="mute2">chưa kiểm tra</span>';
-    if (s.err) return `<span class="down" title="${esc(s.err)}">lỗi dữ liệu</span>`;
+    const s = a.last_state; if (!s) return '<span class="mute2">not checked yet</span>';
+    if (s.err) return `<span class="down" title="${esc(s.err)}">data error</span>`;
     const K = a.kind, v = s.v;
     let cur = '';
-    if (/^price_(above|below)$/.test(K)) cur = `giá ${F.p(v)}`;
+    if (/^price_(above|below)$/.test(K)) cur = `price ${F.p(v)}`;
     else if (/^pct_/.test(K)) cur = `${F.pct(v)}`;
-    else if (K === 'vol_spike') cur = `${F.n(v, 2)}× TB20`;
+    else if (K === 'vol_spike') cur = `${F.n(v, 2)}× 20D average`;
     else if (/^(rsi|mfi)_/.test(K)) cur = `${K.slice(0, 3).toUpperCase()} ${F.n(v, 1)}`;
-    else if (/^price_ma_/.test(K)) cur = `MA ${F.p(v)} · giá ${F.p(s.close)}`;
-    else if (/^ma_cross_/.test(K)) cur = `chênh ${F.pct(v)}`;
-    else if (/^sector_/.test(K)) cur = v == null ? 'chưa có nến hôm nay' : `TB ${F.pct(v)} (${s.n}/${s.of} mã)`;
-    else if (/^foreign_/.test(K)) cur = v == null ? 'chưa đủ dữ liệu' : `${a.params.days}P: ${F.sgn(v / 1e9, 1)} tỷ`;
-    else if (K === 'event') cur = s.next ? `${esc(s.next.desc)} · ${F.day(s.next.ex)}` : 'không có';
-    else if (K === 'report') cur = s.last ? `BCTC gần nhất Q${Math.ceil(+s.last.fd.slice(5, 7) / 3)}/${s.last.fd.slice(0, 4)}` : '—';
-    const hit = s.hit ? `<span class="badge ${s.fresh === false ? 'warn' : 'ok'}" title="${s.fresh === false ? 'Điều kiện đúng trên dữ liệu phiên cũ hoặc ngoài giờ – không gửi thông báo' : 'Điều kiện đang thỏa'}">${s.fresh === false ? 'thỏa (dữ liệu cũ)' : 'đang thỏa'}</span>` : '';
-    return `<span>${cur}</span> ${hit}<div class="small mute2">kiểm tra ${ago(s.at)}${s.day ? ' · dữ liệu ' + F.day(s.day) : ''}</div>`;
+    else if (/^price_ma_/.test(K)) cur = `MA ${F.p(v)} · price ${F.p(s.close)}`;
+    else if (/^ma_cross_/.test(K)) cur = `difference ${F.pct(v)}`;
+    else if (/^sector_/.test(K)) cur = v == null ? 'no daily bar yet' : `Avg. ${F.pct(v)} (${s.n}/${s.of} stocks)`;
+    else if (/^foreign_/.test(K)) cur = v == null ? 'insufficient data' : `${a.params.days}P: ${F.sgn(v / 1e9, 1)} B`;
+    else if (K === 'event') cur = s.next ? `${esc(s.next.desc)} · ${F.day(s.next.ex)}` : 'none';
+    else if (K === 'report') cur = s.last ? `Latest statements Q${Math.ceil(+s.last.fd.slice(5, 7) / 3)}/${s.last.fd.slice(0, 4)}` : '—';
+    const hit = s.hit ? `<span class="badge ${s.fresh === false ? 'warn' : 'ok'}" title="${s.fresh === false ? 'Condition met on stale data or outside trading hours. No notification sent.' : 'Condition met'}">${s.fresh === false ? 'met (stale data)' : 'met'}</span>` : '';
+    return `<span>${cur}</span> ${hit}<div class="small mute2">checked ${ago(s.at)}${s.day ? ' · data ' + F.day(s.day) : ''}</div>`;
   }
   LP.pages.alerts = {
-    title: 'Cảnh báo',
+    title: 'Alerts',
     render(main, arg) {
       const pre = String(arg || '').toUpperCase().trim();
       let alive = true, filter = /^[A-Z0-9]{3,10}$/.test(pre) ? pre : '', evOnly = false;
       const form = Object.assign({ sym: filter || LP.LS.get('lastStock', 'FPT'), kind: 'price_above', freq: 'session', note: '' }, LP.LS.get('alertForm', {}), filter ? { sym: filter } : {});
       if (!KINDS[form.kind]) form.kind = 'price_above';
       if (!available()) {
-        main.innerHTML = `${U.pageHead('Cảnh báo', 'Theo dõi điều kiện giá, khối lượng, chỉ báo, khối ngoại, ngành và sự kiện quyền.')}
-          ${U.card(null, U.empty('Cảnh báo chạy ở server Docker (kiểm tra cả khi đóng web) và lưu trong database. Hãy mở Life Planner bằng <b>BAT_DAU.cmd</b> để dùng tính năng này.'))}`;
+        main.innerHTML = `${U.pageHead('Alerts', 'Track prices, volume, indicators, foreign trading, sectors and corporate actions.')}
+          ${U.card(null, U.empty('The Docker server checks alerts even when your browser is closed and stores them in the database. Start Life Planner with <b>BAT_DAU.cmd</b> to use alerts.'))}`;
         return {};
       }
       const groups = [...new Set(Object.values(KINDS).map(k => k.g))];
@@ -118,67 +118,67 @@
           return p.set ? `<select data-a="p_${p.k}">${p.set.map(x => `<option ${+v === x ? 'selected' : ''}>${x}</option>`).join('')}</select>` : `<input data-a="p_${p.k}" type="number" step="${p.step || 1}" value="${v}">`;
         };
         return `<div class="stack" style="gap:12px">
-          <div class="field"><label>Điều kiện</label><select data-a="kind">${groups.map(g => `<optgroup label="${g}">${Object.entries(KINDS).filter(([, k]) => k.g === g).map(([id, k]) => `<option value="${id}" ${id === form.kind ? 'selected' : ''}>${k.l}</option>`).join('')}</optgroup>`).join('')}</select></div>
-          ${K.sector ? `<div class="field"><label>Ngành</label><select data-a="sector">${sectors().map(x => `<option ${x === form.sector ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`
-            : `<div class="field"><label>Mã cổ phiếu</label><input data-a="sym" value="${esc(form.sym)}" style="text-transform:uppercase" list="alSyms" autocomplete="off"><datalist id="alSyms">${M.UNIVERSE.map(m => `<option value="${m.sym}">${esc(m.name)}</option>`).join('')}</datalist>
-              ${s ? `<div class="small mute2" style="margin-top:4px">Giá hiện tại ${F.p(s.close)} · ${F.pct(s.pct)} · phiên ${F.day(s.day)}</div>` : ''}</div>`}
+          <div class="field"><label>Condition</label><select data-a="kind">${groups.map(g => `<optgroup label="${g}">${Object.entries(KINDS).filter(([, k]) => k.g === g).map(([id, k]) => `<option value="${id}" ${id === form.kind ? 'selected' : ''}>${k.l}</option>`).join('')}</optgroup>`).join('')}</select></div>
+          ${K.sector ? `<div class="field"><label>Sector</label><select data-a="sector">${sectors().map(x => `<option value="${esc(x)}" ${x === form.sector ? 'selected' : ''}>${esc(M.sectorLabel(x))}</option>`).join('')}</select></div>`
+            : `<div class="field"><label>Ticker</label><input data-a="sym" value="${esc(form.sym)}" style="text-transform:uppercase" list="alSyms" autocomplete="off"><datalist id="alSyms">${M.UNIVERSE.map(m => `<option value="${m.sym}">${esc(m.name)}</option>`).join('')}</datalist>
+              ${s ? `<div class="small mute2" style="margin-top:4px">Current price ${F.p(s.close)} · ${F.pct(s.pct)} · session ${F.day(s.day)}</div>` : ''}</div>`}
           ${K.p.length ? `<div class="grid g2">${K.p.map(p => `<div class="field"><label>${p.l}</label>${pv(p)}</div>`).join('')}</div>` : ''}
-          <div class="field"><label>Tần suất</label><select data-a="freq"><option value="session" ${form.freq !== 'once' ? 'selected' : ''}>Mỗi phiên tối đa 1 lần (mỗi sự kiện 1 lần)</option><option value="once" ${form.freq === 'once' ? 'selected' : ''}>Chỉ 1 lần rồi tự tắt</option></select></div>
-          <div class="field"><label>Ghi chú</label><input data-a="note" value="${esc(form.note || '')}" placeholder="Vì sao theo dõi mức này…"></div>
-          <button class="btn pri block" id="alAdd">${U.icon('plus')} Tạo cảnh báo</button>
-          <div class="small mute2">Cảnh báo giá/khối lượng/chỉ báo/ngành chỉ gửi trong giờ giao dịch (9:00–15:10) khi đã có dữ liệu phiên hôm nay; khối ngoại và sự kiện được kiểm tra cả ngoài giờ.</div>
+          <div class="field"><label>Frequency</label><select data-a="freq"><option value="session" ${form.freq !== 'once' ? 'selected' : ''}>Once per session or event</option><option value="once" ${form.freq === 'once' ? 'selected' : ''}>Once, then disable</option></select></div>
+          <div class="field"><label>Notes</label><input data-a="note" value="${esc(form.note || '')}" placeholder="Why monitor this level…"></div>
+          <button class="btn pri block" id="alAdd">${U.icon('plus')} Create alert</button>
+          <div class="small mute2">Price, volume, indicator and sector alerts require current session data during trading hours (09:00–15:10). Foreign trading and corporate actions are checked outside trading hours too.</div>
         </div>`;
       }
       function listHtml() {
         const its = A.items.filter(a => !filter || a.sym === filter);
-        if (!its.length) return U.empty(filter ? `Chưa có cảnh báo cho <b>${esc(filter)}</b>.` : 'Chưa có cảnh báo nào – tạo ở khung bên trái.');
-        return `<div class="tbl"><table><thead><tr><th>Mã / ngành</th><th>Điều kiện</th><th>Hiện tại</th><th>Tần suất</th><th class="num">Kích hoạt gần nhất</th><th></th></tr></thead><tbody>
+        if (!its.length) return U.empty(filter ? `No alerts for <b>${esc(filter)}</b>.` : 'Create your first alert using the form on the left.');
+        return `<div class="tbl"><table><thead><tr><th>Ticker / sector</th><th>Condition</th><th>Current</th><th>Frequency</th><th class="num">Last triggered</th><th></th></tr></thead><tbody>
           ${its.map(a => { const K = KINDS[a.kind] || { d: () => a.kind, sector: false }; return `<tr class="${a.active ? '' : 'off'}">
-            <td class="sym">${K.sector ? `<span class="badge">${esc(a.sym)}</span>` : `<a href="#/stock/${a.sym}">${a.sym}</a>`}</td>
+            <td class="sym">${K.sector ? `<span class="badge">${esc(M.sectorLabel(a.sym))}</span>` : `<a href="#/stock/${a.sym}">${a.sym}</a>`}</td>
             <td><b>${K.d(a.params)}</b>${a.note ? `<div class="small mute2">${esc(a.note)}</div>` : ''}</td>
-            <td class="small">${a.active ? stateHtml(a) : '<span class="mute2">đã tắt</span>'}</td>
-            <td class="small">${a.freq === 'once' ? '1 lần' : 'mỗi phiên'}</td>
-            <td class="num small">${a.last_fired ? ago(a.last_fired) : '<span class="mute2">chưa</span>'}</td>
-            <td class="num nowrap"><label class="switch" title="${a.active ? 'Tắt' : 'Bật'} cảnh báo"><input type="checkbox" data-tog="${a.id}" ${a.active ? 'checked' : ''}><i></i></label><button class="btn sm ghost" data-del="${a.id}" title="Xóa cảnh báo">${U.icon('x')}</button></td></tr>`; }).join('')}
+            <td class="small">${a.active ? stateHtml(a) : '<span class="mute2">disabled</span>'}</td>
+            <td class="small">${a.freq === 'once' ? 'once' : 'per session'}</td>
+            <td class="num small">${a.last_fired ? ago(a.last_fired) : '<span class="mute2">never</span>'}</td>
+            <td class="num nowrap"><label class="switch" title="${a.active ? 'Disable' : 'Enable'} alert"><input type="checkbox" data-tog="${a.id}" ${a.active ? 'checked' : ''}><i></i></label><button class="btn sm ghost" data-del="${a.id}" title="Delete alert">${U.icon('x')}</button></td></tr>`; }).join('')}
           </tbody></table></div>`;
       }
       function eventsHtml() {
         const evs = A.events.filter(e => (!filter || e.sym === filter) && (!evOnly || !e.read_at));
-        if (!evs.length) return U.empty(evOnly ? 'Không có thông báo chưa đọc.' : 'Chưa có thông báo nào.');
+        if (!evs.length) return U.empty(evOnly ? 'No unread notifications.' : 'No notifications yet.');
         return `<div class="evfeed">${evs.map(e => `<div class="ev ${e.read_at ? '' : 'unread'}" data-ev="${e.id}">
-          <div class="row"><b>${esc(e.message)}</b><span class="spacer"></span>${e.read_at ? '' : `<button class="btn sm ghost" data-read="${e.id}" title="Đánh dấu đã đọc">${U.icon('check')}</button>`}</div>
-          <div class="small mute2">Kích hoạt ${dtx(e.fired_at)} · dữ liệu ${e.data_time && /^\d{4}-\d\d-\d\d$/.test(e.data_time) ? F.day(e.data_time) : esc(e.data_time || '—')} · nguồn ${esc(e.source)}${e.read_at ? ' · đã đọc ' + ago(e.read_at) : ''}${e.alert_id == null ? ' · cảnh báo gốc đã xóa' : ''}</div></div>`).join('')}</div>`;
+          <div class="row"><b>${esc(e.message)}</b><span class="spacer"></span>${e.read_at ? '' : `<button class="btn sm ghost" data-read="${e.id}" title="Mark as read">${U.icon('check')}</button>`}</div>
+          <div class="small mute2">Triggered ${dtx(e.fired_at)} · data ${e.data_time && /^\d{4}-\d\d-\d\d$/.test(e.data_time) ? F.day(e.data_time) : esc(e.data_time || '—')} · source ${esc(e.source)}${e.read_at ? ' · read ' + ago(e.read_at) : ''}${e.alert_id == null ? ' · original alert deleted' : ''}</div></div>`).join('')}</div>`;
       }
       function draw() {
         main.innerHTML = `
-          ${U.pageHead('Cảnh báo', `Server Docker kiểm tra mỗi phút trong giờ giao dịch, 10 phút ngoài giờ – vẫn chạy khi bạn đóng web. ${A.lastRun ? 'Lần kiểm tra gần nhất ' + ago(A.lastRun) + '.' : ''} Mỗi điều kiện chỉ gửi một lần cho mỗi phiên/sự kiện.`,
-            `${filter ? `<a class="btn" href="#/alerts">Xem tất cả</a>` : ''}<button class="btn" id="alCheck">${U.icon('refresh')} Kiểm tra ngay</button>${'Notification' in window && Notification.permission === 'default' ? '<button class="btn" id="alNotif">Bật thông báo trình duyệt</button>' : ''}`)}
+          ${U.pageHead('Alerts', `Docker checks every minute during trading hours and every 10 minutes outside them, even when your browser is closed. ${A.lastRun ? 'Last checked ' + ago(A.lastRun) + '.' : ''} One notification per condition per session or event.`,
+            `${filter ? `<a class="btn" href="#/alerts">View all</a>` : ''}<button class="btn" id="alCheck">${U.icon('refresh')} Check now</button>${'Notification' in window && Notification.permission === 'default' ? '<button class="btn" id="alNotif">Enable browser notifications</button>' : ''}`)}
           <div class="grid gside">
-            ${U.card('Tạo cảnh báo', '<div id="alForm"></div>')}
+            ${U.card('Create alert', '<div id="alForm"></div>')}
             <div class="stack">
-              ${U.card(`Điều kiện đang theo dõi${filter ? ' · ' + esc(filter) : ''}`, '<div id="alList"></div>', { flush: true, actions: `<span class="small mute2">${A.items.filter(a => a.active).length} đang bật / ${A.items.length}</span>` })}
-              ${U.card('Thông báo', '<div id="alEv"></div>', { flush: true, actions: U.seg('evf', [['all', 'Tất cả'], ['unread', `Chưa đọc (${A.unread})`]], evOnly ? 'unread' : 'all') + (A.unread ? '<button class="btn sm" id="alReadAll">Đánh dấu đã đọc hết</button>' : '') })}
+              ${U.card(`Alert conditions${filter ? ' · ' + esc(filter) : ''}`, '<div id="alList"></div>', { flush: true, actions: `<span class="small mute2">${A.items.filter(a => a.active).length} active / ${A.items.length}</span>` })}
+              ${U.card('Notifications', '<div id="alEv"></div>', { flush: true, actions: U.seg('evf', [['all', 'All'], ['unread', `Unread (${A.unread})`]], evOnly ? 'unread' : 'all') + (A.unread ? '<button class="btn sm" id="alReadAll">Mark all as read</button>' : '') })}
             </div>
           </div>
-          <div class="mt">${U.note('Cảnh báo chỉ thông báo dữ kiện, <b>không bao giờ tự đặt lệnh</b> mua/bán – kể cả lệnh giả lập. Dữ liệu từ nguồn công khai có thể trễ vài phút; giá/chỉ báo tính trên nến ngày đã điều chỉnh.')}</div>`;
+          <div class="mt">${U.note('Alerts report market data and <b>never place orders</b>, even in paper trading. Public data may lag by a few minutes. Prices and indicators use adjusted daily bars.')}</div>`;
         $('#alForm').innerHTML = formHtml(); bindForm();
         $('#alList').innerHTML = listHtml(); $('#alEv').innerHTML = eventsHtml();
-        $('#alCheck').onclick = async e => { e.target.disabled = true; try { const r = await api('POST', 'api/alerts/check', {}); await refresh(); U.toast(r.skipped ? 'Server đang kiểm tra, thử lại sau ít giây' : `Đã kiểm tra ${r.checked} điều kiện, ${r.fired} thông báo mới`, 'ok'); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); } if (alive) draw(); };
+        $('#alCheck').onclick = async e => { e.target.disabled = true; try { const r = await api('POST', 'api/alerts/check', {}); await refresh(); U.toast(r.skipped ? 'Check in progress. Try again in a few seconds.' : `Checked ${r.checked} conditions, ${r.fired} new notifications`, 'ok'); } catch (err) { U.toast('Error: ' + err.message, 'err'); } if (alive) draw(); };
         const nb = $('#alNotif'); if (nb) nb.onclick = () => Notification.requestPermission().then(() => draw());
         U.onSeg(main, 'evf', v => { evOnly = v === 'unread'; $('#alEv').innerHTML = eventsHtml(); });
-        const ra = $('#alReadAll'); if (ra) ra.onclick = async () => { try { await api('POST', 'api/alerts/events/read', { all: true }); await refresh(); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); } };
+        const ra = $('#alReadAll'); if (ra) ra.onclick = async () => { try { await api('POST', 'api/alerts/events/read', { all: true }); await refresh(); } catch (err) { U.toast('Error: ' + err.message, 'err'); } };
         $('#alList').onclick = async e => {
           const d = e.target.closest('[data-del]'); if (!d) return;
-          const a = A.items.find(x => x.id === +d.dataset.del); if (!a || !confirm(`Xóa cảnh báo "${a.sym}: ${(KINDS[a.kind] || { d: () => a.kind }).d(a.params)}"? Các thông báo đã có vẫn được giữ.`)) return;
-          try { await api('DELETE', 'api/alerts/' + a.id); await refresh(); U.toast('Đã xóa cảnh báo', 'ok'); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); }
+          const a = A.items.find(x => x.id === +d.dataset.del); if (!a || !confirm(`Delete alert "${a.sym}: ${(KINDS[a.kind] || { d: () => a.kind }).d(a.params)}"? Existing notifications will be kept.`)) return;
+          try { await api('DELETE', 'api/alerts/' + a.id); await refresh(); U.toast('Alert deleted', 'ok'); } catch (err) { U.toast('Error: ' + err.message, 'err'); }
         };
         $('#alList').onchange = async e => {
           const t = e.target.closest('[data-tog]'); if (!t) return;
-          try { await api('PUT', 'api/alerts/' + t.dataset.tog, { active: t.checked }); await refresh(); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); t.checked = !t.checked; }
+          try { await api('PUT', 'api/alerts/' + t.dataset.tog, { active: t.checked }); await refresh(); } catch (err) { U.toast('Error: ' + err.message, 'err'); t.checked = !t.checked; }
         };
         $('#alEv').onclick = async e => {
           const r = e.target.closest('[data-read]'); if (!r) return;
-          try { await api('POST', 'api/alerts/events/read', { ids: [+r.dataset.read] }); await refresh(); } catch (err) { U.toast('Lỗi: ' + err.message, 'err'); }
+          try { await api('POST', 'api/alerts/events/read', { ids: [+r.dataset.read] }); await refresh(); } catch (err) { U.toast('Error: ' + err.message, 'err'); }
         };
       }
       function bindForm() {
@@ -193,17 +193,17 @@
         box.onclick = async e => {
           if (!e.target.closest('#alAdd')) return;
           const K = KINDS[form.kind], params = {};
-          for (const p of K.p) { const el = box.querySelector(`[data-a="p_${p.k}"]`); params[p.k] = +el.value; if (!Number.isFinite(params[p.k]) || el.value === '') return U.toast(`Nhập ${p.l.toLowerCase()}`, 'err'); }
+          for (const p of K.p) { const el = box.querySelector(`[data-a="p_${p.k}"]`); params[p.k] = +el.value; if (!Number.isFinite(params[p.k]) || el.value === '') return U.toast(`Enter ${p.l.toLowerCase()}`, 'err'); }
           const sym = K.sector ? (box.querySelector('[data-a="sector"]') || {}).value : form.sym;
-          if (!K.sector && !/^[A-Z0-9]{3,10}$/.test(sym || '')) return U.toast('Mã không hợp lệ', 'err');
+          if (!K.sector && !/^[A-Z0-9]{3,10}$/.test(sym || '')) return U.toast('Invalid ticker', 'err');
           const btn = $('#alAdd'); btn.disabled = true;
           try {
             const a = await api('POST', 'api/alerts', { sym, kind: form.kind, params, freq: form.freq, note: form.note || '' });
             if (!K.sector) LP.data.track(sym);
             await refresh(); form.note = '';
-            U.toast(`Đã tạo cảnh báo ${a.sym}: ${K.d(a.params)}${a.last_state && a.last_state.hit ? ' – điều kiện đang thỏa' : ''}`, 'ok');
+            U.toast(`Alert created ${a.sym}: ${K.d(a.params)}${a.last_state && a.last_state.hit ? ' – condition currently met' : ''}`, 'ok');
             if (filter && a.sym !== filter) { location.hash = K.sector ? '#/alerts' : '#/alerts/' + a.sym; return; } // đang lọc mã khác → chuyển để thấy cảnh báo vừa tạo
-          } catch (err) { U.toast('Không tạo được: ' + err.message, 'err'); }
+          } catch (err) { U.toast('Could not create alert: ' + err.message, 'err'); }
           if (alive) draw();
         };
       }

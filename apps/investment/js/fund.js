@@ -118,7 +118,7 @@
     for (let i = rows.length - 1; i >= 0; i--) { const v = rows[i][key]; if (!ok(v) || v === 0) break; const s = Math.sign(v); if (!sg) sg = s; if (s !== sg) break; k++; }
     return k * sg;
   }
-  const EVT_LABEL = { DIVIDEND: 'Cổ tức tiền', STOCKDIV: 'Cổ tức CP', KINDDIV: 'Cổ tức hiện vật', ISSUE: 'Phát hành thêm', RIGHT: 'Quyền mua', meetingRight: 'Chốt quyền ĐHCĐ', MEETING: 'Họp ĐHCĐ', POLL: 'Lấy ý kiến CĐ', BONUS: 'Cổ phiếu thưởng' };
+  const EVT_LABEL = { DIVIDEND: 'Cash dividend', STOCKDIV: 'Stock dividend', KINDDIV: 'Dividend in kind', ISSUE: 'Additional share issue', RIGHT: 'Rights offering', meetingRight: 'Shareholder meeting record date', MEETING: 'Shareholder meeting', POLL: 'Shareholder vote', BONUS: 'Bonus shares' };
   const nextEvent = sym => S.evts.filter(e => e.code === sym && e.ex && e.ex >= today()).sort((a, b) => a.ex < b.ex ? -1 : 1)[0] || null;
 
   LP.fund = {

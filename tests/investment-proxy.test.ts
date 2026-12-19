@@ -24,9 +24,9 @@ describe('investment proxy boundary', () => {
     expect(response.status).toBe(308);
     expect(response.headers.get('location')).toBe('/investment/?x=1');
   });
-  test('reports an unavailable service in Vietnamese', async () => {
+  test('reports an unavailable service in English', async () => {
     const response = await proxyInvestment(new Request('http://localhost:3000/investment/'), down);
     expect(response.status).toBe(503);
-    expect(await response.text()).toContain('Đầu tư chưa sẵn sàng');
+    expect(await response.text()).toContain('Investments is currently unavailable');
   });
 });
