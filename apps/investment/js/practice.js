@@ -20,6 +20,17 @@
   }
   const idxOf = (bars, day) => { let lo = 0, hi = bars.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (M.dayKey(bars[m].time) <= day) { r = m; lo = m + 1; } else hi = m - 1; } return r; };
 
+  // The provider's rolling window may move between visits. Only translate an intact span.
+  function alignReplay(s, bars) {
+    const start = idxOf(bars, s.startDay), end = idxOf(bars, s.day);
+    if (start < 0 || end < start || M.dayKey(bars[start].time) !== s.startDay ||
+        M.dayKey(bars[end].time) !== s.day || end - start !== s.idx - s.startIdx) return null;
+    const shift = start - s.startIdx;
+    if (s.trades.some(t => t.i < s.startIdx || t.i > s.idx ||
+        (t.day && t.day !== M.dayKey(bars[t.i + shift].time)))) return null;
+    return shift ? { ...s, startIdx: start, idx: end, trades: s.trades.map(t => ({ ...t, i: t.i + shift })) } : s;
+  }
+
   // Replays a session's executions up to bar index `upto`: cash, holdings (with T+2 lots), realised P&L, equity curve
   function simulate(s, bars, upto) {
     let cash = s.capital, qty = 0, cost = 0, realized = 0, fees = 0; const lots = [], eq = [], rounds = [];
@@ -45,7 +56,7 @@
   // Move one session forward: fill the queued order at the open, then check the stop-loss on that bar
   function stepOnce(s, bars) {
     const j = s.idx + 1; if (j >= bars.length) return false;
-    const b = bars[j], st = simulate(s, bars, s.idx);
+    const b = bars[j], st = simulate(s, bars, s.idx), firstFill = s.trades.length;
     if (s.queued) {
       const o = s.queued; s.queued = null;
       if (o.side === 'B') {
@@ -63,6 +74,7 @@
     }
     if (simulate(s, bars, j).qty === 0) s.stop = null;
     s.idx = j; s.day = M.dayKey(b.time);
+    for (let k = firstFill; k < s.trades.length; k++) s.trades[k].day = s.day;
     return true;
   }
 
@@ -125,10 +137,19 @@
     const st0 = RP.load(), s0 = st0.sessions.find(x => x.id === id);
     let bars; try { bars = await replayBars(s0.sym); } catch { bars = []; }
     if (!ctx.alive) return;
-    if (bars.length <= s0.idx) { main.innerHTML = U.empty('Could not load history for this replay.'); return; }
     const get = () => RP.load().sessions.find(x => x.id === id);
     const put = s => { const st = RP.load(), k = st.sessions.findIndex(x => x.id === id); st.sessions[k] = s; RP.save(st); };
     const name = s => s.blind ? 'Hidden symbol' : s.sym;
+    const saved = get();
+    if (!saved) return;
+    const aligned = alignReplay(saved, bars);
+    if (!aligned) {
+      main.innerHTML = U.empty('The available history no longer matches this replay. Your session is saved. Reload to retry.') +
+        '<button class="btn" id="rpNew">Start a separate replay</button>';
+      $('#rpNew').onclick = () => replaySetup(main);
+      return;
+    }
+    if (aligned !== saved) put(aligned);
     main.innerHTML = `${U.pageHead('Market replay', '<span id="rpSub"></span>', `<button class="btn" id="rpQuit">Abandon</button><button class="btn pri" id="rpEnd">Finish & reveal</button>`)}
       <div class="kpis" id="rpKpi"></div>
       <div class="grid g31 mt">
@@ -440,5 +461,5 @@
     }
   };
 
-  LP.practice = { simulate, replayBars, plans, sizeOf, execution, journal, jStats, MISTAKES, EMOTIONS };
+  LP.practice = { simulate, alignReplay, replayBars, plans, sizeOf, execution, journal, jStats, MISTAKES, EMOTIONS };
 })();

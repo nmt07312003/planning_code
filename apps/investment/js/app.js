@@ -10,7 +10,14 @@
     const { p, arg } = parse();
     try { cur && cur.destroy && cur.destroy(); } catch (e) { console.error(e); }
     U.disposeCharts(); U.resetTables();
-    document.querySelectorAll('#nav a[data-p]').forEach(a => a.classList.toggle('on', a.dataset.p === p));
+    document.querySelectorAll('#nav a[data-p]').forEach(a => {
+      const current = a.dataset.p === p;
+      a.classList.toggle('on', current);
+      if (current) {
+        a.setAttribute('aria-current', 'page');
+        a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      } else a.removeAttribute('aria-current');
+    });
     document.title = `${LP.pages[p].title}${arg ? ' · ' + arg : ''} · Investments · Life Planner`;
     main.scrollTop = 0;
     try { cur = LP.pages[p].render(main, arg) || {}; }

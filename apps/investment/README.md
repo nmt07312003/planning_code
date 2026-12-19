@@ -112,3 +112,16 @@ Watchlist, bộ lọc, tài khoản ảo, nhật ký lệnh.
 - `server/finfo.js`: `/api/fund/ratios`, `/api/fund/statements`, `/api/flow/investors`, `/api/flow/market`, `/api/events` (chỉ GET, có cache).
 - `server/alerts.js`: bộ máy cảnh báo và API `/api/alerts…`.
 - Ngoài thư mục này: `Dockerfile.investment`, dịch vụ `investment` trong `docker-compose.yml`, `apps/web/investment-proxy.ts`, `tests/investment-proxy.test.ts`.
+
+## Kiểm tra trước khi cập nhật
+
+Chạy từ thư mục gốc của bản Git trong PowerShell. Lệnh thứ hai dùng Impeccable đã cài trên máy lập trình để rà giao diện đang sửa. Có thể truyền `-Impeccable` kèm đường dẫn đến trình chạy nếu cài ở vị trí khác. Người dùng tải ZIP và chạy Docker không cần cài công cụ này.
+
+```powershell
+node --test tests/investment-blueprint.test.mjs tests/investment-localization.test.mjs
+./tests/investment-ui.ps1
+```
+
+- Xem giao diện ở chiều rộng 390 và 1440 px. Kiểm tra tìm mã, lọc sàn, chuyển tab, bảng giá cuộn riêng, nhập CSV, Replay, Scenarios và Backtest bằng hồ sơ thử.
+- Khi nhập CSV, các dòng cùng tài khoản, ngày, loại, mã, khối lượng và giá có thể là lệnh trùng. Nếu thực sự có hai lần khớp giống nhau, thêm thủ công lần thứ hai sau khi đối chiếu sao kê.
+- Scenarios cần ba xác suất do người dùng nhập, tổng 100%. Kết quả chờ đủ phiên có giá đóng cửa. Backtest định giá vị thế còn mở theo giá cuối kỳ và chỉ dùng giao dịch đã đóng để tính tỷ lệ thắng.

@@ -57,41 +57,59 @@
     const baseBrier = f.baseProbs ? f.baseProbs.reduce((a, p, i) => a + (p / 100 - (i === hit ? 1 : 0)) ** 2, 0) : null;
     return { hit, brier, baseBrier, err: (exp / price - 1) * 100, exp };
   }
+  // Ignore partial daily candles, including during the lunch break.
+  function completedBars(bars, now = M.now()) {
+    return bars.filter(b => b.close > 0 && M.vnSec(M.dayKey(b.time), 15, 0) <= now);
+  }
+  function validProbabilities(sc) {
+    return sc.length === 3 && sc.every(s => Number.isFinite(s.prob) && s.prob >= 0 && s.prob <= 100)
+      && Math.abs(LP.sum(sc, s => s.prob) - 100) < 1e-8;
+  }
   async function resolveDue() {
     const l = FC.load(); let changed = false;
     for (const f of l) {
       if (f.resolved || f.horizon > today()) continue;
       let b; try { b = await D.ensure(f.sym, { trackIt: false }); } catch { continue; }
-      const bar = b.find(x => M.dayKey(x.time) >= f.horizon); if (!bar) continue;
+      const closed = completedBars(b);
+      const start = closed.findIndex(x => M.dayKey(x.time) === f.day0);
+      if (start < 0) continue;
+      const bar = f.horizonN ? closed[start + f.horizonN] : closed.find(x => M.dayKey(x.time) >= f.horizon);
+      if (!bar) continue;
       // prices are adjusted for later corporate actions; scale the actual price back to the creation basis
-      const ref = b.find(x => M.dayKey(x.time) >= f.day0), adj = ref && f.close0 ? f.close0 / ref.close : 1;
+      const ref = closed[start], adj = ref && f.close0 ? f.close0 / ref.close : 1;
       const price = bar.close * adj; f.resolved = { day: M.dayKey(bar.time), price, ...score(f, price) }; changed = true;
     }
-    if (changed) FC.save(l);
+    if (changed) {
+      // Preserve forecasts added in another tab while fetching quotes.
+      const byId = new Map(l.filter(f => f.resolved).map(f => [f.id, f.resolved]));
+      const current = FC.load();
+      for (const f of current) if (!f.resolved && byId.has(f.id)) f.resolved = byId.get(f.id);
+      FC.save(current);
+    }
     return changed;
   }
   LP.pages.forecast = {
     title: 'Scenarios',
     render(main) {
-      let alive = true, bars = null, sym = LS.get('lastStock', 'FPT'), hor = LS.get('fcHor', 63);
+      let request = 0, alive = true, bars = null, sym = LS.get('lastStock', 'FPT'), hor = LS.get('fcHor', 63);
       const draw = () => {
         const l = FC.load(), open = l.filter(f => !f.resolved), done = l.filter(f => f.resolved);
         const avgB = done.length ? LP.mean(done.map(f => f.resolved.brier)) : null, avgBB = done.filter(f => f.resolved.baseBrier != null).length ? LP.mean(done.filter(f => f.resolved.baseBrier != null).map(f => f.resolved.baseBrier)) : null;
         const hitTop = done.filter(f => { const top = f.scenarios.map(s => s.prob).indexOf(Math.max(...f.scenarios.map(s => s.prob))); return top === f.resolved.hit; }).length;
-        main.innerHTML = `${U.pageHead('Scenarios & forecast record', 'Write bear/base/bull scenarios with probabilities, compare them with how the stock behaved historically, and let the app score you when the horizon arrives.')}
+        main.innerHTML = `${U.pageHead('Scenarios & forecast record', 'Enter your own probabilities for three scenarios, compare them with how the stock behaved historically, and let the app score you when the horizon arrives.')}
           <div class="kpis">${tile('Open forecasts', open.length, '')}${tile('Resolved', done.length, done.length ? `most-likely scenario right ${hitTop}/${done.length}` : 'none yet')}
             ${tile('Your Brier score', avgB != null ? F.n(avgB, 3) : '—', '0 = perfect, lower is better')}${tile('Base-rate Brier', avgBB != null ? F.n(avgBB, 3) : '—', avgB != null && avgBB != null ? (avgB < avgBB ? '<span class="up">you beat the base rate</span>' : '<span class="down">the base rate did better</span>') : 'history-only probabilities')}</div>
           <div class="grid gside mt">
             ${U.card('New forecast', `<div class="stack" style="gap:10px">
-              <div class="grid g2"><div class="field"><label>Symbol</label><input id="fcSym" list="fcSyms" value="${esc(sym)}" style="text-transform:uppercase">${symList('fcSyms')}</div>
-              <div class="field"><label>Horizon</label><select id="fcHor">${HOR.map(([n, l]) => `<option value="${n}" ${n === hor ? 'selected' : ''}>${l} (${n} sessions)</option>`).join('')}</select></div></div>
-              <div id="fcBase" class="small mute2">Loading history…</div>
+              <div class="grid g2"><div class="field"><label>Symbol</label><input id="fcSym" aria-label="Forecast ticker" list="fcSyms" value="${esc(sym)}" style="text-transform:uppercase">${symList('fcSyms')}</div>
+              <div class="field"><label>Horizon</label><select id="fcHor" aria-label="Forecast horizon">${HOR.map(([n, l]) => `<option value="${n}" ${n === hor ? 'selected' : ''}>${l} (${n} sessions)</option>`).join('')}</select></div></div>
+              <div id="fcBase" role="status" class="small muted">Loading history…</div>
               <table class="sctbl"><thead><tr><th>Scenario</th><th class="num">Target (k₫)</th><th class="num">Your probability %</th><th class="num">Base rate %</th></tr></thead><tbody>
-                ${['Bear', 'Base', 'Bull'].map((n, i) => `<tr><td class="b ${['down', 'ref', 'up'][i]}">${n}</td><td class="num"><input data-sc="t${i}" type="number" step="0.05" style="width:90px"></td><td class="num"><input data-sc="p${i}" type="number" step="5" value="${[25, 50, 25][i]}" style="width:70px"></td><td class="num" id="fcB${i}">—</td></tr>`).join('')}
+                ${['Bear', 'Base', 'Bull'].map((n, i) => `<tr><td class="b ${['down', 'ref', 'up'][i]}">${n}</td><td class="num"><input data-sc="t${i}" type="number" step="0.05" aria-label="${n} target in thousands of VND" style="width:90px"></td><td class="num"><input data-sc="p${i}" type="number" min="0" max="100" step="any" aria-label="${n} probability in percent" placeholder="%" style="width:70px"></td><td class="num" id="fcB${i}">—</td></tr>`).join('')}
               </tbody></table>
-              <div id="fcSum" class="small"></div>
+              <div id="fcSum" role="status" class="small muted"></div>
               <div class="field"><label>Thesis – what drives each scenario?</label><textarea id="fcTh" rows="3" placeholder="Catalysts, risks, what would change your mind…"></textarea></div>
-              <button class="btn pri" id="fcSave">Save forecast (cannot be back-dated)</button>
+              <button class="btn pri" id="fcSave">Save forecast</button>
             </div>`)}
             <div class="stack">
               ${U.card('Open forecasts', '<div id="fcOpen"></div>', { flush: true })}
@@ -114,28 +132,51 @@
         main.onclick = e => { const d = e.target.closest('[data-fdel]'); if (!d) return; if (!confirm('Delete this forecast?')) return; FC.save(FC.load().filter(f => f.id !== d.dataset.fdel)); draw(); };
         const loadSym = async () => {
           sym = $('#fcSym').value.trim().toUpperCase(); hor = +$('#fcHor').value; LS.set('fcHor', hor);
-          if (!/^[A-Z0-9]{3,10}$/.test(sym)) return;
+          const token = ++request;
+          bars = null;
+          $('#fcSave').disabled = true;
+          $('#fcSum').textContent = '';
+          for (let i = 0; i < 3; i++) {
+            $('#fcB' + i).textContent = '—';
+            main.querySelector('[data-sc="t' + i + '"]').value = '';
+          }
+          if (!/^[A-Z0-9]{3,10}$/.test(sym)) {
+            $('#fcBase').textContent = 'Enter a valid ticker.';
+            return;
+          }
           $('#fcBase').textContent = 'Loading history…';
-          try { bars = await D.history(sym); } catch { bars = null; }
-          if (!alive || !$('#fcBase')) return;
-          if (!bars || bars.length < hor + 60) { $('#fcBase').textContent = 'Not enough history for this horizon.'; return; }
+          const history = await D.history(sym).catch(() => []);
+          if (!alive || token !== request || !$('#fcBase')) return;
+          bars = completedBars(history || []);
+          if (bars.length < hor + 60) { bars = null; $('#fcBase').textContent = 'Not enough history for this horizon.'; return; }
+          if (M.addTD(M.dayKey(bars[bars.length - 1].time), hor) <= today()) {
+            bars = null;
+            $('#fcBase').textContent = 'History is out of date. Refresh quotes before saving a forecast.';
+            return;
+          }
+          $('#fcSave').disabled = false;
           const p0 = bars[bars.length - 1].close, r = baseRates(bars, hor), q = [0.1, 0.5, 0.9].map(p => pctl(r, p));
-          $('#fcBase').innerHTML = `Last close <b>${F.p(p0)}</b>. Over ${F.v(r.length)} past ${hor}-session windows the return ranged: 10th pct <span class="down">${F.pct(q[0], 1)}</span>, median <span class="ref">${F.pct(q[1], 1)}</span>, 90th pct <span class="up">${F.pct(q[2], 1)}</span>.`;
+          $('#fcBase').innerHTML = `Close on ${F.day(M.dayKey(bars[bars.length - 1].time))} <b>${F.p(p0)}</b>. Over ${F.v(r.length)} past ${hor}-session windows the return ranged: 10th pct <span class="down">${F.pct(q[0], 1)}</span>, median <span class="ref">${F.pct(q[1], 1)}</span>, 90th pct <span class="up">${F.pct(q[2], 1)}</span>.`;
           ['t0', 't1', 't2'].forEach((k, i) => { const e = main.querySelector(`[data-sc="${k}"]`); e.value = M.roundTick(p0 * (1 + q[i] / 100), D.metaOf(sym).ex); });
           calc();
         };
         const read = () => [0, 1, 2].map(i => ({ name: ['Bear', 'Base', 'Bull'][i], target: num(main.querySelector(`[data-sc="t${i}"]`).value), prob: num(main.querySelector(`[data-sc="p${i}"]`).value) }));
         const calc = () => {
           if (!bars) return [];
-          const sc = read(), p0 = bars[bars.length - 1].close, errs = [], tot = LP.sum(sc, s => s.prob);
+          const sc = read(), p0 = bars[bars.length - 1].close, errs = [];
           if (sc.some(s => !(s.target > 0))) errs.push('Enter all three targets.');
           else if (!(sc[0].target < sc[1].target && sc[1].target < sc[2].target)) errs.push('Targets must rise from Bear to Base to Bull.');
-          if (Math.abs(tot - 100) > 0.01) errs.push(`Probabilities add up to ${F.n(tot, 0)}%, not 100%.`);
-          if (!errs.length) {
-            const bp = zoneProbs(baseRates(bars, hor), p0, sc); bp.forEach((p, i) => { $('#fcB' + i).textContent = F.n(p, 0); });
+          const targetsValid = !errs.length;
+          if (!validProbabilities(sc)) errs.push('Enter three probabilities from 0 to 100% totaling 100%.');
+          const bp = targetsValid
+            ? zoneProbs(baseRates(bars, hor), p0, sc) : null;
+          if (bp) bp.forEach((p, i) => { $('#fcB' + i).textContent = F.n(p, 0); });
+          if (targetsValid && sc.every(s => s.prob == null)) {
+            $('#fcSum').textContent = 'Enter your Bear, Base and Bull probabilities. They must total 100%.';
+          } else if (!errs.length) {
             const exp = LP.sum(sc, s => s.target * s.prob / 100);
             $('#fcSum').innerHTML = `Expected price <b>${F.p(exp)}</b> (<span class="${cls(exp - p0)}">${F.pct((exp / p0 - 1) * 100, 1)}</span> in ${hor} sessions). ${Math.abs(bp[2] - sc[2].prob) > 20 ? `<span class="ref">Your Bull probability is far from the base rate – what do you know that history does not?</span>` : ''}`;
-          } else { [0, 1, 2].forEach(i => { $('#fcB' + i).textContent = '—'; }); $('#fcSum').innerHTML = `<div class="terr">${errs.map(e => `<div>• ${e}</div>`).join('')}</div>`; }
+          } else { if (!bp) [0, 1, 2].forEach(i => { $('#fcB' + i).textContent = '—'; }); $('#fcSum').innerHTML = `<div class="terr">${errs.map(e => `<div>• ${e}</div>`).join('')}</div>`; }
           return errs;
         };
         $('#fcSym').onchange = loadSym; $('#fcHor').onchange = loadSym;
@@ -144,7 +185,7 @@
           if (!bars) return U.toast('Load a symbol first', 'err');
           if (calc().length) return U.toast('Fix the scenarios first', 'err');
           const sc = read(), last = bars[bars.length - 1], p0 = last.close, d0 = M.dayKey(last.time);
-          const f = { id: LP.uid('f'), sym, createdAt: Date.now(), day0: d0, close0: p0, horizonN: hor, horizon: M.addTD(d0, hor), scenarios: sc, baseProbs: zoneProbs(baseRates(bars, hor), p0, sc), thesis: $('#fcTh').value.trim(), resolved: null };
+          const f = { id: LP.uid('f'), method: 'manual-historical-v1', sym, createdAt: Date.now(), day0: d0, close0: p0, horizonN: hor, horizon: M.addTD(d0, hor), scenarios: sc, baseProbs: zoneProbs(baseRates(bars, hor), p0, sc), thesis: $('#fcTh').value.trim(), resolved: null };
           const l = FC.load(); l.push(f); FC.save(l); D.track(sym); U.toast(`Forecast saved – resolves on ${F.day(f.horizon)}`, 'ok'); draw();
         };
         loadSym();
@@ -182,12 +223,12 @@
   }
   // Simulate trades on bars[from..to]; the account starts flat at `from`
   function run(bars, sig, from, to, o) {
-    const cap0 = o.capital || 100e6; let cash = cap0, q = 0, entry = null, entryIdx = -1, entryCost = 0, want = 0; const eq = [], trades = [];
-    const sell = (i, px, why) => { const net = px * q * 1000 * (1 - FEE - TAX); cash += net; trades.push({ in: entryIdx, out: i, entry, exit: px, ret: (net / entryCost - 1) * 100, why }); q = 0; want = 0; };
+    const cap0 = o.capital || 100e6, fee = o.fee ?? FEE, tax = o.tax ?? TAX; let cash = cap0, q = 0, entry = null, entryIdx = -1, entryCost = 0, want = 0; const eq = [], trades = [];
+    const sell = (i, px, why) => { const net = px * q * 1000 * (1 - fee - tax); cash += net; trades.push({ in: entryIdx, out: i, entry, exit: px, pnl: net - entryCost, ret: (net / entryCost - 1) * 100, why }); q = 0; want = 0; };
     for (let i = from; i <= to; i++) {
       const b = bars[i];
       // orders decided at the previous close fill at this open; an exit waits until T+2
-      if (want === 1 && q === 0) { const qq = Math.floor(cash / (b.open * 1000 * (1 + FEE)) / 100) * 100; want = 0; if (qq > 0) { const v = b.open * qq * 1000; cash -= v * (1 + FEE); q = qq; entry = b.open; entryIdx = i; entryCost = v * (1 + FEE); } }
+      if (want === 1 && q === 0) { const qq = Math.floor(cash / (b.open * 1000 * (1 + fee)) / 100) * 100; want = 0; if (qq > 0) { const v = b.open * qq * 1000; cash -= v * (1 + fee); q = qq; entry = b.open; entryIdx = i; entryCost = v * (1 + fee); } }
       else if (want === -1 && q > 0 && i >= entryIdx + 2) sell(i, b.open, 'signal');
       if (q > 0 && o.stop > 0 && i >= entryIdx + 2) { const sp = entry * (1 - o.stop / 100); if (b.low <= sp) sell(i, Math.min(b.open, sp), 'stop-loss'); }
       eq.push(cash + q * b.close * 1000);
@@ -196,17 +237,18 @@
         else if (sig[i] === -1) want = q > 0 ? -1 : 0;     // exit signal (or cancels a pending entry)
       }
     }
-    if (q > 0) { const b = bars[to], net = b.close * q * 1000 * (1 - FEE - TAX); trades.push({ in: entryIdx, out: to, entry, exit: b.close, ret: (net / entryCost - 1) * 100, why: 'still open at the end' }); }
+    if (q > 0) { const b = bars[to], net = b.close * q * 1000; trades.push({ in: entryIdx, out: to, entry, exit: b.close, pnl: net - entryCost, ret: (net / entryCost - 1) * 100, why: 'still open at the end' }); }
     return { eq, trades, stats: stats(eq, trades, to - from + 1, bars, from, to, cap0) };
   }
   function stats(eq, trades, n, bars, from, to, cap0) {
     const ret = (eq[eq.length - 1] / cap0 - 1) * 100, yrs = n / 250, cagr = yrs > 0.2 ? (Math.pow(eq[eq.length - 1] / cap0, 1 / yrs) - 1) * 100 : null;
     let peak = -Infinity, mdd = 0; const r = []; eq.forEach((v, i) => { peak = Math.max(peak, v); mdd = Math.min(mdd, (v - peak) / peak * 100); if (i) r.push(v / eq[i - 1] - 1); });
     const m = LP.mean(r) || 0, sd = r.length > 1 ? Math.sqrt(LP.sum(r, x => (x - m) ** 2) / (r.length - 1)) : 0;
-    const wins = trades.filter(t => t.ret > 0), gw = LP.sum(wins, t => t.ret), gl = -LP.sum(trades.filter(t => t.ret <= 0), t => t.ret);
     const inMkt = LP.sum(trades, t => t.out - t.in);
+    trades = trades.filter(t => t.why !== 'still open at the end');
+    const wins = trades.filter(t => t.ret > 0), gw = LP.sum(wins, t => t.pnl), gl = -LP.sum(trades.filter(t => t.ret <= 0), t => t.pnl);
     const bh = (bars[to].close / bars[from].close - 1) * 100;
-    return { ret, cagr, mdd, sharpe: sd ? m / sd * Math.sqrt(250) : null, n: trades.length, winRate: trades.length ? wins.length / trades.length * 100 : null, avg: trades.length ? LP.mean(trades.map(t => t.ret)) : null, pf: gl ? gw / gl : gw ? Infinity : null, exposure: n ? inMkt / n * 100 : null, hold: trades.length ? inMkt / trades.length : null, bh, edge: ret - bh };
+    return { ret, cagr, mdd, sharpe: sd ? m / sd * Math.sqrt(250) : null, n: trades.length, winRate: trades.length ? wins.length / trades.length * 100 : null, avg: trades.length ? LP.mean(trades.map(t => t.ret)) : null, pf: gl ? gw / gl : gw ? Infinity : null, exposure: n ? inMkt / n * 100 : null, hold: trades.length ? LP.mean(trades.map(t => t.out - t.in)) : null, bh, edge: ret - bh };
   }
   const combos = grid => Object.entries(grid).reduce((acc, [k, vs]) => acc.flatMap(a => vs.map(v => ({ ...a, [k]: v }))), [{}]);
   const BT = { load: () => LS.get('backtests', []), save: l => LS.set('backtests', l.slice(-30)) };
@@ -214,7 +256,7 @@
   LP.pages.backtest = {
     title: 'Backtest',
     render(main) {
-      const st = Object.assign({ sym: LS.get('lastStock', 'FPT'), key: 'ma', split: 70, stop: 0, opt: false }, LS.get('btView', {}));
+      const st = Object.assign({ sym: LS.get('lastStock', 'FPT'), key: 'ma', capital: 100e6, feePct: FEE * 100, taxPct: TAX * 100, split: 70, stop: 0, opt: false }, LS.get('btView', {}));
       const params = Object.assign({}, LS.get('btParams', {}));
       let alive = true, charts = [];
       const pOf = key => Object.fromEntries(STRATS[key].p.map(([k, , d]) => [k, params[key + '.' + k] ?? d]));
@@ -227,6 +269,11 @@
               <div class="field"><label>Strategy</label><select id="btKey">${Object.entries(STRATS).map(([k, s]) => `<option value="${k}" ${k === st.key ? 'selected' : ''}>${s.name}</option>`).join('')}</select></div></div>
               <div class="grid g3">${S.p.map(([k, l]) => `<div class="field"><label>${l}</label><input data-bp="${k}" type="number" step="any" value="${p[k]}"></div>`).join('')}</div>
               <div class="small mute2" id="btDesc">${S.desc(p)}</div>
+              <div class="field"><label for="btCap">Starting capital (VND)</label><input id="btCap" type="number" min="1" value="${esc(st.capital)}"></div>
+              <div class="grid g2">
+                <div class="field"><label for="btFee">Fee per side (%)</label><input id="btFee" type="number" min="0" max="99" step="any" value="${esc(st.feePct)}"></div>
+                <div class="field"><label for="btTax">Sales tax (%)</label><input id="btTax" type="number" min="0" max="99" step="any" value="${esc(st.taxPct)}"></div>
+              </div>
               <div class="grid g2"><div class="field"><label>Stop-loss % (0 = none)</label><input id="btStop" type="number" step="0.5" value="${st.stop}"></div>
               <div class="field"><label>In-sample share: <b id="btSplitV">${st.split}%</b></label><input id="btSplit" type="range" min="50" max="90" step="5" value="${st.split}"></div></div>
               <label class="row small"><input type="checkbox" id="btOpt" ${st.opt ? 'checked' : ''}> Optimise the parameters on the in-sample part only, then judge them out of sample</label>
@@ -234,22 +281,26 @@
             </div>`)}
             <div class="stack" id="btOut">${U.card(null, U.empty('Choose a rule and press Run.'))}</div>
           </div>
-          <div class="mt">${U.note('How to read it: <b>in-sample</b> is the older part of history the rule may be tuned on; <b>out-of-sample</b> is the newer part it never saw. A rule that only works in-sample was probably fitted to noise. Compare everything with simply buying and holding. Trades fill at the next session\'s open (gaps included); a stop sells on the first session whose low touches it, at the stop or the open if it gaps below; shares are held at least until T+2. The whole account goes into each trade (board lots of 100). ' + LIMITS)}</div>`;
+          <div class="mt">${U.note('How to read it: <b>in-sample</b> is the older part of history the rule may be tuned on; <b>out-of-sample</b> is the newer part it never saw. A rule that only works in-sample was probably fitted to noise. Compare everything with simply buying and holding. Trades fill at the next session\'s open (gaps included); a stop sells on the first session whose low touches it, at the stop or the open if it gaps below; shares are held at least until T+2. The strategy buys whole lots of 100 shares. Equity includes open positions at the closing price. Win rate and profit factor use closed trades only. ' + LIMITS)}</div>`;
         $('#btKey').onchange = e => { st.key = e.target.value; LS.set('btView', st); draw(); };
         main.querySelectorAll('[data-bp]').forEach(e => e.oninput = () => { params[st.key + '.' + e.dataset.bp] = num(e.value); LS.set('btParams', params); $('#btDesc').textContent = S.desc(pOf(st.key)); });
         $('#btSplit').oninput = e => { $('#btSplitV').textContent = e.target.value + '%'; };
         $('#btRun').onclick = go;
       };
       const go = async () => {
+        const capital = num($('#btCap').value), feePct = num($('#btFee').value), taxPct = num($('#btTax').value);
+        if (!Number.isSafeInteger(capital) || capital <= 0 || feePct == null || taxPct == null ||
+            feePct < 0 || taxPct < 0 || feePct + taxPct >= 100) return U.toast('Check capital, fees and sales tax.', 'err');
+        Object.assign(st, { capital, feePct, taxPct });
         st.sym = $('#btSym').value.trim().toUpperCase(); st.stop = num($('#btStop').value) || 0; st.split = +$('#btSplit').value; st.opt = $('#btOpt').checked; LS.set('btView', st);
         const S = STRATS[st.key]; let p = pOf(st.key);
         if (!/^[A-Z0-9]{3,10}$/.test(st.sym)) return U.toast('Invalid symbol', 'err');
-        if (!S.ok(p) || Object.values(p).some(v => !(v > 0))) return U.toast('Check the parameters', 'err');
+        if (st.stop < 0 || st.stop >= 100 || !S.ok(p) || Object.entries(p).some(([key, v]) => !(v > 0) || (key !== 'k' && !Number.isInteger(v)))) return U.toast('Check the parameters', 'err');
         $('#btRun').disabled = true; $('#btOut').innerHTML = U.card(null, U.skel(3));
         let bars; try { bars = await D.history(st.sym); } catch { bars = null; }
         if (!alive) return; $('#btRun').disabled = false;
         if (!bars || bars.length < 300) { $('#btOut').innerHTML = U.card(null, U.empty('Not enough history for this symbol (need at least 300 sessions).')); return; }
-        const warm = 200, n = bars.length, cut = warm + Math.floor((n - warm) * st.split / 100), o = { stop: st.stop, capital: 100e6 };
+        const warm = 200, n = bars.length, cut = warm + Math.floor((n - warm) * st.split / 100), o = { stop: st.stop, capital, fee: feePct / 100, tax: taxPct / 100 };
         let grid = null;
         if (st.opt) {
           grid = combos(S.grid).filter(S.ok).map(gp => { const sg = signals(bars, st.key, gp), is = run(bars, sg, warm, cut - 1, o).stats, oos = run(bars, sg, cut, n - 1, o).stats; return { p: gp, is, oos }; })
@@ -257,7 +308,7 @@
           p = grid[0].p; Object.entries(p).forEach(([k, v]) => { params[st.key + '.' + k] = v; }); LS.set('btParams', params);
         }
         const sg = signals(bars, st.key, p), full = run(bars, sg, warm, n - 1, o), is = run(bars, sg, warm, cut - 1, o), oos = run(bars, sg, cut, n - 1, o);
-        const rec = { id: LP.uid('bt'), sym: st.sym, key: st.key, name: S.name, p, stop: st.stop, at: Date.now(), from: M.dayKey(bars[warm].time), to: M.dayKey(bars[n - 1].time), split: M.dayKey(bars[cut].time), full: full.stats, is: is.stats, oos: oos.stats, optimised: st.opt };
+        const rec = { id: LP.uid('bt'), sym: st.sym, key: st.key, name: S.name, p, ...o, at: Date.now(), from: M.dayKey(bars[warm].time), to: M.dayKey(bars[n - 1].time), split: M.dayKey(bars[cut].time), full: full.stats, is: is.stats, oos: oos.stats, optimised: st.opt };
         const l = BT.load(); l.push(rec); BT.save(l);
         show(bars, warm, cut, n, full, is, oos, p, grid, rec);
       };
@@ -265,7 +316,7 @@
       const show = (bars, warm, cut, n, full, is, oos, p, grid, rec) => {
         charts.forEach(U.disposeChart); charts = [];
         const deg = is.stats.sharpe != null && oos.stats.sharpe != null ? oos.stats.sharpe - is.stats.sharpe : null;
-        const verdict = oos.stats.edge > 0 && (oos.stats.sharpe || 0) > 0 ? ['up', 'Out of sample the rule beat buy & hold. Check that it also holds on other symbols before trusting it.'] : oos.stats.ret > 0 ? ['ref', 'Out of sample the rule made money but did not beat buy & hold.'] : ['down', 'Out of sample the rule lost money.'];
+        const verdict = !oos.trades.length ? ['ref', 'No trades in the out-of-sample period.'] : oos.stats.ret === 0 ? ['ref', 'The rule broke even out of sample.'] : oos.stats.edge > 0 ? ['up', 'The rule outperformed buy and hold in this test period. Both can still lose money.'] : oos.stats.ret > 0 ? ['ref', 'Out of sample the rule made money but did not beat buy & hold.'] : ['down', 'The rule lost money out of sample.'];
         $('#btOut').innerHTML = U.card(`${esc(rec.sym)} · ${esc(rec.name)}`, `<div class="small mute2">${STRATS[rec.key].desc(p)}${rec.stop ? ` Stop-loss ${rec.stop}%.` : ''} ${rec.optimised ? `<b>Parameters chosen on the in-sample period only</b> (best Sharpe of ${grid.length} combinations).` : ''}</div>
             <div class="tbl mt-s"><table><thead><tr><th>Period</th><th class="num">Return</th><th class="num">Buy & hold</th><th class="num">Edge</th><th class="num">CAGR</th><th class="num">Max DD</th><th class="num">Sharpe</th><th class="num">Trades</th><th class="num">Win %</th><th class="num">PF</th><th class="num">In market</th></tr></thead><tbody>
               ${row(`In-sample ${F.day(rec.from)} → ${F.day(M.dayKey(bars[cut - 1].time))}`, is.stats)}${row(`Out-of-sample ${F.day(rec.split)} → ${F.day(rec.to)}`, oos.stats)}${row('Whole period', full.stats)}</tbody></table></div>
@@ -273,12 +324,12 @@
             <div class="small mute2 mt">Equity, whole period (blue) vs buy & hold (grey); the gold line marks where out-of-sample starts</div><div class="chart" id="btEq" style="height:280px"></div>
             <div class="row mt-s"><button class="btn sm" id="btRob">Test the same rule on the whole sector</button><span class="small mute2" id="btRobS"></span></div><div id="btRobBox"></div>`) +
           (grid ? U.card('Optimisation grid (ranked by in-sample Sharpe)', U.table([{ k: 'p', t: 'Parameters', f: r => esc(Object.entries(r.p).map(([k, v]) => `${k}=${v}`).join(', ')) }, { k: 'is', t: 'IS Sharpe', n: 1, sv: r => r.is.sharpe, f: r => F.n(r.is.sharpe) }, { k: 'isr', t: 'IS return', n: 1, sv: r => r.is.ret, cls: r => cls(r.is.ret), f: r => F.pct(r.is.ret, 1) }, { k: 'oos', t: 'OOS Sharpe', n: 1, sv: r => r.oos.sharpe, f: r => F.n(r.oos.sharpe) }, { k: 'oosr', t: 'OOS return', n: 1, sv: r => r.oos.ret, cls: r => cls(r.oos.ret), f: r => F.pct(r.oos.ret, 1) }], grid.slice(0, 15), { nav: false, sort: 'is', maxH: '320px' }) + `<div class="small mute2" style="padding:8px 12px">The OOS columns are shown for honesty only – they were not used to pick the winner. If the in-sample ranking does not carry over, the "best" parameters were luck.</div>`, { flush: true }) : '') +
-          U.card('Trades', U.table([{ k: 'in', t: 'Entry', f: r => F.day(M.dayKey(bars[r.in].time)) }, { k: 'out', t: 'Exit', f: r => F.day(M.dayKey(bars[r.out].time)) }, { k: 'entry', t: 'Buy', n: 1, f: r => F.p(r.entry) }, { k: 'exit', t: 'Sell', n: 1, f: r => F.p(r.exit) }, { k: 'ret', t: 'Return', n: 1, cls: r => cls(r.ret), f: r => F.pct(r.ret, 1) }, { k: 'd', t: 'Sessions', n: 1, sv: r => r.out - r.in, f: r => r.out - r.in }, { k: 'why', t: 'Exit reason' }], full.trades, { nav: false, sort: 'in', maxH: '300px', empty: 'No trades.' }), { flush: true });
+          U.card('Trades', U.table([{ k: 'in', t: 'Entry', f: r => F.day(M.dayKey(bars[r.in].time)) }, { k: 'out', t: 'Through', f: r => F.day(M.dayKey(bars[r.out].time)) }, { k: 'entry', t: 'Buy', n: 1, f: r => F.p(r.entry) }, { k: 'exit', t: 'Exit / mark', n: 1, f: r => F.p(r.exit) }, { k: 'ret', t: 'Return', n: 1, cls: r => cls(r.ret), f: r => F.pct(r.ret, 1) }, { k: 'd', t: 'Sessions', n: 1, sv: r => r.out - r.in, f: r => r.out - r.in }, { k: 'why', t: 'Exit reason' }], full.trades, { nav: false, sort: 'in', maxH: '300px', empty: 'No trades.' }), { flush: true });
         const c = U.chart($('#btEq')); if (c) {
           charts.push(c); const t = i => bars[warm + i].time, base = bars[warm].close;
           c.addLineSeries({ color: '#4B9EFF', lineWidth: 2, title: 'Rule', priceFormat: { type: 'price', precision: 0, minMove: 1 } }).setData(full.eq.map((v, i) => ({ time: t(i), value: v })));
           const bh = c.addLineSeries({ color: '#7D8FA3', lineWidth: 1.3, lineStyle: 2, title: 'Buy & hold', priceFormat: { type: 'price', precision: 0, minMove: 1 } });
-          bh.setData(full.eq.map((_, i) => ({ time: t(i), value: 100e6 * bars[warm + i].close / base })));
+          bh.setData(full.eq.map((_, i) => ({ time: t(i), value: rec.capital * bars[warm + i].close / base })));
           bh.setMarkers([{ time: bars[cut].time, position: 'aboveBar', color: '#E8BA54', shape: 'arrowDown', text: 'out-of-sample' }]);
           c.timeScale().fitContent();
         }
@@ -289,7 +340,7 @@
             if (!alive) return; $('#btRobS').textContent = `${res.length}/${syms.length} · ${s}…`;
             let b; try { b = await D.history(s); } catch { continue; }
             if (!b || b.length < 300) continue;
-            const r = run(b, signals(b, rec.key, p), 200, b.length - 1, { stop: rec.stop, capital: 100e6 }).stats; res.push({ sym: s, ...r });
+            const r = run(b, signals(b, rec.key, p), 200, b.length - 1, rec).stats; res.push({ sym: s, ...r });
           }
           if (!alive || !$('#btRobBox')) return;
           const beat = res.filter(r => r.edge > 0).length;
@@ -303,5 +354,5 @@
     }
   };
 
-  LP.lab = { STRATS, signals, run, backtests: () => BT.load(), forecasts: () => FC.load(), resolveDue };
+  LP.lab = { STRATS, signals, run, completedBars, validProbabilities, score, backtests: () => BT.load(), forecasts: () => FC.load(), resolveDue };
 })();

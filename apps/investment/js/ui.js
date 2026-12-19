@@ -119,10 +119,10 @@
   }
 
   // ================= Khối dựng =================
-  const seg = (name, items, active, cls = '') => `<div class="seg ${cls}" data-seg="${name}">${items.map(([v, l]) => `<button type="button" data-v="${esc(v)}" class="${String(v) === String(active) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const seg = (name, items, active, cls = '') => `<div class="seg ${cls}" data-seg="${name}">${items.map(([v, l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(v) === String(active)}" class="${String(v) === String(active) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   function onSeg(root, name, fn) {
     $$(`[data-seg="${name}"]`, root).forEach(el => {
-      el.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; $$('button', el).forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v); };
+      el.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; $$('button', el).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); fn(b.dataset.v); };
     });
   }
   const card = (title, body, o = {}) => `<section class="card ${o.cls || ''}"${o.id ? ` id="${o.id}"` : ''}>${title != null ? `<header class="card-h"><h3>${title}</h3>${o.actions ? `<div class="card-a">${o.actions}</div>` : ''}</header>` : ''}<div class="card-b${o.flush ? ' flush' : ''}">${body}</div></section>`;
